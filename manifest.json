@@ -1,0 +1,15 @@
+{
+  "name": "Zarell — Luxury Fashion House",
+  "short_name": "Zarell",
+  "description": "A curated luxury fashion house — tailoring, leather goods, shoes and accessories.",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fbf9f5",
+  "theme_color": "#14110e",
+  "lang": "en-AU",
+  "categories": ["shopping", "lifestyle"],
+  "icons": [
+    { "src": "/assets/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

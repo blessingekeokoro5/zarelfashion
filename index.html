@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zarell — Quiet Luxury Fashion House</title>
+  <meta name="description" content="Zarell is a curated luxury fashion house — elevated tailoring, leather goods, shoes and accessories for women and men, designed to last.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="icon" href="/assets/favicon.svg">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="index">
+  <div id="site-header"></div>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container hero-inner reveal">
+      <span class="eyebrow">The Autumn Collection</span>
+      <h1>Quiet luxury,<br>considered design</h1>
+      <p>Elevated essentials, tailoring and leather goods, made to be worn for years, not seasons.</p>
+      <div class="hero-cta">
+        <a class="btn" href="shop.html?cat=New In">Shop New In</a>
+        <a class="btn btn--ghost" href="look.html">Shop the Look</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Categories -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head reveal"><span class="eyebrow">Explore</span><h2>Shop by category</h2></div>
+      <div class="cat-grid">
+        <a class="cat-tile cat-a" href="shop.html?cat=Women"><h3>Women</h3><span class="go">Shop →</span></a>
+        <a class="cat-tile cat-d" href="shop.html?cat=Men"><h3>Men</h3><span class="go">Shop →</span></a>
+        <a class="cat-tile cat-b" href="shop.html?cat=Bags"><h3>Bags</h3><span class="go">Shop →</span></a>
+        <a class="cat-tile cat-c" href="shop.html?cat=Shoes"><h3>Shoes</h3><span class="go">Shop →</span></a>
+        <a class="cat-tile cat-e" href="shop.html?cat=Accessories"><h3>Accessories</h3><span class="go">Shop →</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- New In -->
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="section-head reveal"><span class="eyebrow">Just arrived</span><h2>New In</h2></div>
+      <div class="grid" id="newGrid"></div>
+      <div class="center" style="margin-top:36px"><a class="link-line" href="shop.html?cat=New In">View all new in</a></div>
+    </div>
+  </section>
+
+  <!-- Shop the Look -->
+  <section class="section bg-2" style="background:var(--bg-2)">
+    <div class="container">
+      <div class="section-head reveal"><span class="eyebrow">Styled by us</span><h2>Shop the Look</h2></div>
+      <div class="look-grid" id="looksGrid"></div>
+    </div>
+  </section>
+
+  <!-- Shop the Brand -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head reveal"><span class="eyebrow">Our houses</span><h2>Shop the Brand</h2></div>
+      <div class="brand-grid" id="brandsGrid"></div>
+    </div>
+  </section>
+
+  <!-- On Sale -->
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="section-head reveal"><span class="eyebrow">Limited time</span><h2>Outfits on Sale</h2></div>
+      <div class="grid" id="saleGrid"></div>
+      <div class="center" style="margin-top:36px"><a class="link-line" href="shop.html?cat=Sale">Shop all sale</a></div>
+    </div>
+  </section>
+
+  <!-- Newsletter -->
+  <section class="section newsletter">
+    <div class="container">
+      <span class="eyebrow" style="color:var(--accent)">Become an insider</span>
+      <h2 style="color:#fff;margin-top:8px">Join the Zarell list</h2>
+      <p class="muted" style="color:#cfc9bf">Early access to new collections, private sales and styling notes.</p>
+      <form class="news-form" data-form="Newsletter" data-success="Welcome to Zarell — check your inbox.">
+        <input type="email" placeholder="Email address" required>
+        <button type="submit" class="btn btn--light">Subscribe</button>
+      </form>
+      <div class="form-success" style="display:none;color:#fff;margin-top:12px"></div>
+    </div>
+  </section>
+
+  <div id="site-footer"></div>
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
