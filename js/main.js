@@ -498,9 +498,19 @@ function capsuleStyle() {
   const score = (p) => (pref.indexOf(p.type) >= 0 ? 2 : 0) + (colour && (p.colours || []).some((c) => c.name.toLowerCase().indexOf(colour) >= 0) ? 1 : 0);
   core = core.slice().sort((a, b) => score(b) - score(a));
   let capsule = core.slice(0, 3);
-  const addOne = (cat) => { const x = PRODUCTS.find((p) => p.cat === cat && capsule.indexOf(p) < 0); if (x) capsule.push(x); };
-  if (looking !== "Shoes & bags") { addOne("Bags"); addOne("Shoes"); }
-  if (looking !== "Accessories") addOne("Accessories");
+  const dressy = ["Wedding / Asoebi", "Bridal shower", "Evening"].indexOf(occ) >= 0;
+  const addBest = (cat, prefer) => {
+    const pool = PRODUCTS.filter((p) => p.cat === cat && capsule.indexOf(p) < 0);
+    if (!pool.length) return;
+    const match = (p) => prefer.some((n) => (p.name || "").toLowerCase().indexOf(n) >= 0);
+    const pri = dressy ? pool.filter(match) : pool.filter((p) => !match(p));
+    capsule.push((pri.length ? pri : pool)[0]);
+  };
+  if (looking !== "Shoes & bags") {
+    addBest("Shoes", ["heeled", "sandal"]);              // heels for dressy, flats/sneakers otherwise
+    addBest("Bags", ["mini", "top-handle", "crossbody"]); // clutch/mini for dressy, tote/weekender otherwise
+  }
+  if (looking !== "Accessories") addBest("Accessories", ["earring", "gold"]);
   capsule = capsule.slice(0, 6);
   const results = qs("#capResults");
   results.innerHTML = `

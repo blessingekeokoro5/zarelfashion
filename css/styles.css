@@ -12,6 +12,8 @@
   --accent: #e8712e;      /* vibrant orange */
   --accent-deep: #c85b1c;
   --green: #2e5e46;
+  --emerald: #0f5a3c;     /* matches the footer */
+  --gold: #c19a3e;
   --sale: #d84b2a;
   --radius: 2px;
   --shadow: 0 24px 60px -34px rgba(31,58,46,.4);
@@ -118,9 +120,20 @@ h3 { font-size: 1.3rem; }
 /* Hero */
 .hero { position: relative; min-height: 82vh; overflow: hidden; background: var(--bg-2); }
 .hero-slides { position: absolute; inset: 0; }
-.hero-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; display: flex; align-items: center; }
+.hero-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; display: flex; align-items: center;
+  background-size: cover; background-position: center; background-repeat: no-repeat; }
 .hero-slide.active { opacity: 1; }
 .hero-slide::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(12,28,20,.62) 0%, rgba(12,28,20,.28) 48%, rgba(12,28,20,.05) 100%); }
+/* Brand-colour slides (fallback behind any photo): green (footer) · orange · white · gold */
+.hero-slide.hero-green { background-color: var(--emerald); }
+.hero-slide.hero-orange { background-color: var(--accent-deep); }
+.hero-slide.hero-gold { background-color: var(--gold); }
+.hero-slide.hero-white { background-color: #f6f4ee; }
+.hero-slide.light::after { background: linear-gradient(90deg, rgba(255,255,255,.5), rgba(255,255,255,0) 60%); }
+.hero-slide.light .hs-inner, .hero-slide.light h1 { color: var(--ink); }
+.hero-slide.light p { color: var(--body); }
+.hero-slide.light .eyebrow { color: var(--accent-deep); }
+.hero-slide.light .btn--light { background: var(--ink); color: #fff; border-color: var(--ink); }
 .hs-inner { position: relative; z-index: 1; max-width: 620px; color: #fff; }
 .hero-slide .eyebrow { color: #ffd9b0; }
 .hero-slide h1 { color: #fff; margin: 12px 0 16px; }
@@ -138,11 +151,11 @@ h3 { font-size: 1.3rem; }
 .cat-tile::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, rgba(23,21,15,.55)); z-index: 0; }
 .cat-tile h3 { position: relative; z-index: 1; color: #fff; font-size: 1.8rem; }
 .cat-tile .go { position: relative; z-index: 1; margin-left: auto; font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; }
-.cat-a { background: linear-gradient(150deg, #ec8a45, #c85b1c); }
-.cat-b { background: linear-gradient(150deg, #2e5e46, #1f3a2e); }
-.cat-c { background: linear-gradient(150deg, #5a7a52, #3a5236); }
-.cat-d { background: linear-gradient(150deg, #234a3a, #142820); }
-.cat-e { background: linear-gradient(150deg, #e0a56a, #c07a3e); }
+.cat-a { background: linear-gradient(150deg, #ec8a45, #c85b1c); }   /* orange */
+.cat-b { background: linear-gradient(150deg, #147a52, #0f5a3c); }   /* emerald (footer) */
+.cat-c { background: linear-gradient(150deg, #cca24a, #a67c2e); }   /* gold */
+.cat-d { background: linear-gradient(150deg, #0f5a3c, #0b3f2a); }   /* deep emerald */
+.cat-e { background: linear-gradient(150deg, #e0a56a, #c07a3e); }   /* warm gold-orange */
 @media (max-width: 760px){ .cat-grid { grid-template-columns: 1fr 1fr; } }
 
 /* Product grid + card */
