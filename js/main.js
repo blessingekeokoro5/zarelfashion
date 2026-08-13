@@ -104,6 +104,7 @@ function buildHeader() {
         <ul class="nav-primary">
           <li><a href="index.html">Home</a></li>
           <li><a href="shop.html">Shop</a></li>
+          <li><a href="capsule.html">Capsule</a></li>
           <li><a class="sale" href="shop.html?cat=Sale">Sale</a></li>
           <li><a href="about.html">About</a></li>
           <li><a href="contact.html">Contact</a></li>
@@ -442,6 +443,89 @@ function renderCartPage() {
     </div>`;
 }
 
+/* ---------- Zarell Capsule (personal styling) ---------- */
+function initCapsule() {
+  const file = qs("#capFile"), uploadBtn = qs("#capUploadBtn"), camBtn = qs("#capCamBtn"), skip = qs("#capSkip"), drop = qs("#capDrop");
+  if (uploadBtn && file) uploadBtn.addEventListener("click", () => file.click());
+  if (file) file.addEventListener("change", () => { if (file.files[0]) capPreview(file.files[0]); });
+  if (drop) {
+    drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("drag"); });
+    drop.addEventListener("dragleave", () => drop.classList.remove("drag"));
+    drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("drag"); if (e.dataTransfer.files[0]) capPreview(e.dataTransfer.files[0]); });
+  }
+  if (camBtn) camBtn.addEventListener("click", capCamera);
+  if (skip) skip.addEventListener("click", (e) => { e.preventDefault(); capGoPrefs(""); });
+  const styleBtn = qs("#capStyleBtn"); if (styleBtn) styleBtn.addEventListener("click", capsuleStyle);
+}
+function capPreview(f) {
+  const url = URL.createObjectURL(f);
+  capGoPrefs(/video/.test(f.type) ? `<video src="${url}" autoplay muted loop playsinline></video>` : `<img src="${url}" alt="Your look">`);
+}
+function capGoPrefs(previewHtml) {
+  const stage = qs("#capStage"), prefs = qs("#capPrefs"), prev = qs("#capPreview");
+  if (stage) stage.hidden = true;
+  if (prefs) prefs.hidden = false;
+  if (prev) prev.innerHTML = previewHtml || `<div class="cap-noimg">✦<span>Styled from your preferences</span></div>`;
+}
+function capCamera() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { showToast("Camera isn't supported here"); return; }
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } } }).then((stream) => {
+    const drop = qs("#capDrop");
+    drop.innerHTML = `<div class="cap-cam"><video id="capVideo" autoplay playsinline muted></video></div>
+      <div class="btn-row" style="justify-content:center;margin-top:14px"><button class="btn" type="button" id="capSnap">Capture look</button></div>`;
+    const v = qs("#capVideo"); v.srcObject = stream;
+    qs("#capSnap").addEventListener("click", () => {
+      const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext("2d").drawImage(v, 0, 0);
+      stream.getTracks().forEach((t) => t.stop());
+      capGoPrefs(`<img src="${c.toDataURL("image/jpeg", .9)}" alt="Your look">`);
+    });
+  }).catch(() => showToast("Camera access is needed to capture a look"));
+}
+function capsuleStyle() {
+  const occ = (qs("#capOccasion") || {}).value || "Everyday";
+  const looking = (qs("#capLooking") || {}).value || "A full outfit";
+  const colour = ((qs("#capColour") || {}).value || "").toLowerCase();
+  const byType = (t) => PRODUCTS.filter((p) => t.indexOf(p.type) >= 0);
+  const byCat = (c) => PRODUCTS.filter((p) => c.indexOf(p.cat) >= 0);
+  let core;
+  if (looking === "A dress") core = byType(["Dresses", "Asoebi", "Bridal Shower", "Wedding Gowns"]);
+  else if (looking === "A two-piece / set") core = byType(["Two-Piece", "Three-Piece", "Jumpsuits"]);
+  else if (looking === "Shoes & bags") core = byCat(["Shoes", "Bags"]);
+  else if (looking === "Accessories") core = byCat(["Accessories"]);
+  else core = PRODUCTS.filter((p) => ["Women", "Men"].indexOf(p.cat) >= 0);
+  const occMap = { "Wedding / Asoebi": ["Wedding Gowns", "Asoebi"], "Bridal shower": ["Bridal Shower", "Dresses"], "Evening": ["Dresses", "Two-Piece"], "Work": ["Three-Piece", "Jumpsuits"], "Everyday": [], "Weekend": [] };
+  const pref = occMap[occ] || [];
+  const score = (p) => (pref.indexOf(p.type) >= 0 ? 2 : 0) + (colour && (p.colours || []).some((c) => c.name.toLowerCase().indexOf(colour) >= 0) ? 1 : 0);
+  core = core.slice().sort((a, b) => score(b) - score(a));
+  let capsule = core.slice(0, 3);
+  const addOne = (cat) => { const x = PRODUCTS.find((p) => p.cat === cat && capsule.indexOf(p) < 0); if (x) capsule.push(x); };
+  if (looking !== "Shoes & bags") { addOne("Bags"); addOne("Shoes"); }
+  if (looking !== "Accessories") addOne("Accessories");
+  capsule = capsule.slice(0, 6);
+  const results = qs("#capResults");
+  results.innerHTML = `
+    <div class="cap-result reveal">
+      <div class="section-head" style="margin:36px 0 20px"><span class="eyebrow">Styled for you</span><h2>Your Zarell Capsule</h2>
+        <p class="muted">${capsule.length} pieces curated to complete your ${occ.toLowerCase()} look. Add the whole capsule, or shop each piece.</p></div>
+      <div class="grid" id="capGrid"></div>
+      <div class="center" style="margin-top:28px"><button class="btn" type="button" onclick="capAddAll('${capsule.map((p) => p.id).join(",")}')">Add capsule to bag</button>
+        <a class="btn btn--ghost" href="capsule.html" style="margin-left:10px">Style again</a></div>
+    </div>`;
+  renderProducts("#capGrid", capsule);
+  results.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function capAddAll(ids) {
+  const cart = getCart();
+  ids.split(",").forEach((id) => {
+    const p = findProduct(id); if (!p) return;
+    const colour = (p.colours && p.colours[0] && p.colours[0].name) || "", size = (p.sizes && p.sizes[0]) || "";
+    const key = lineKey(p.id, colour, size);
+    const line = cart.find((i) => lineKey(i.id, i.colour, i.size) === key);
+    if (line) line.qty += 1; else cart.push({ id: p.id, name: p.name, price: p.price, cat: p.cat, ph: p.ph, colour, size, qty: 1 });
+  });
+  saveCart(cart); showToast("Capsule added to your bag ✦");
+}
+
 /* ---------- Boot ---------- */
 document.addEventListener("DOMContentLoaded", () => {
   injectChrome();
@@ -468,4 +552,5 @@ document.addEventListener("DOMContentLoaded", () => {
   } else if (page === "product") { renderProductPage(); }
   else if (page === "cart") { renderCartPage(); }
   else if (page === "look") { renderLookPage(); }
+  else if (page === "capsule") { initCapsule(); }
 });

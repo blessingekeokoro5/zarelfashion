@@ -283,6 +283,20 @@ h3 { font-size: 1.3rem; }
 .eyebrow { color: var(--accent-deep); }
 .brand { letter-spacing: .3em; }
 
+/* Zarell Capsule */
+.cap-drop { border: 1.5px dashed var(--line); border-radius: var(--radius); padding: 48px 24px; text-align: center; background: var(--bg-2); }
+.cap-drop.drag { border-color: var(--accent); background: #fff; }
+.cap-ic { font-size: 2rem; color: var(--accent); }
+.cap-drop h3 { margin: 10px 0 6px; }
+.cap-cam video { width: 100%; max-height: 60vh; border-radius: var(--radius); background: #000; }
+.cap-prefs { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: start; }
+.cap-preview { aspect-ratio: 3/4; border-radius: var(--radius); overflow: hidden; background: var(--bg-2); }
+.cap-preview img, .cap-preview video { width: 100%; height: 100%; object-fit: cover; }
+.cap-noimg { width: 100%; height: 100%; display: grid; place-items: center; align-content: center; gap: 8px; color: var(--muted); font-size: 2rem; }
+.cap-noimg span { font-size: .85rem; }
+.cap-form .field { margin-bottom: 16px; }
+@media (max-width: 700px){ .cap-prefs { grid-template-columns: 1fr; } .cap-preview { max-height: 360px; } }
+
 /* Toast */
 .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(140%); background: var(--ink); color: #fff;
   padding: 13px 22px; border-radius: var(--radius); font-size: .84rem; letter-spacing: .04em; z-index: 200; transition: transform .35s ease; }
