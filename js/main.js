@@ -61,8 +61,21 @@ const ICONS = {
 /* Women's apparel sub-categories (organised under the Women dropdown) */
 const WOMEN_TYPES = ["Jumpsuits", "Two-Piece", "Three-Piece", "Dresses", "Wedding Gowns", "Asoebi", "Bridal Shower"];
 
+function brandsByRegion() {
+  const out = {};
+  ((typeof BRANDS !== "undefined") ? BRANDS : []).forEach((b) => { (out[b.region || "Other"] = out[b.region || "Other"] || []).push(b); });
+  return out;
+}
+function brandColumnHtml() {
+  const grouped = brandsByRegion();
+  const order = (typeof BRAND_REGIONS !== "undefined") ? BRAND_REGIONS : Object.keys(grouped);
+  return `<div class="drop-brands"><h5>Shop by Brand</h5>${order.map((r) => {
+    const list = grouped[r] || [];
+    if (!list.length) return "";
+    return `<div class="drop-region">${r}</div>` + list.map((b) => `<a href="shop.html?brand=${encodeURIComponent(b.name)}">${b.name}</a>`).join("");
+  }).join("")}</div>`;
+}
 function catDropdown(gender) {
-  const brands = (typeof BRANDS !== "undefined") ? BRANDS : [];
   const apparel = gender === "Women"
     ? `<div><h5>Apparel</h5>${WOMEN_TYPES.map((t) => `<a href="shop.html?type=${encodeURIComponent(t)}">${t}</a>`).join("")}</div>`
     : `<div><h5>Clothing</h5><a href="shop.html?cat=${encodeURIComponent(gender)}">All ${gender}</a><a href="shop.html?cat=New In">New In</a><a href="shop.html?cat=Sale">Sale</a></div>`;
@@ -70,7 +83,7 @@ function catDropdown(gender) {
     <div><h5>Shop ${gender}</h5><a href="shop.html?cat=${encodeURIComponent(gender)}">All ${gender}</a><a href="shop.html?cat=New In">New In</a><a href="shop.html?cat=Sale">Sale</a></div>
     ${apparel}
     <div><h5>Categories</h5><a href="shop.html?cat=Bags">Bags</a><a href="shop.html?cat=Shoes">Shoes</a><a href="shop.html?cat=Accessories">Accessories</a><a href="look.html">Shop the Look</a></div>
-    <div><h5>Shop by Brand</h5>${brands.map((b) => `<a href="shop.html?brand=${encodeURIComponent(b.name)}">${b.name}</a>`).join("")}</div>
+    ${brandColumnHtml()}
   </div>`;
 }
 
@@ -87,7 +100,8 @@ function buildHeader() {
           ${g === "Women" ? WOMEN_TYPES.map((t) => `<li><a href="shop.html?type=${encodeURIComponent(t)}">${t}</a></li>`).join("") : ""}
           <li><a href="shop.html?cat=Bags">Bags</a></li><li><a href="shop.html?cat=Shoes">Shoes</a></li><li><a href="shop.html?cat=Accessories">Accessories</a></li>
           <li><a href="look.html">Shop the Look</a></li>
-          ${brands.map((b) => `<li><a href="shop.html?brand=${encodeURIComponent(b.name)}">${b.name}</a></li>`).join("")}
+          <li class="m-sub-h">Shop by Brand</li>
+          ${(typeof BRAND_REGIONS !== "undefined" ? BRAND_REGIONS : []).map((r) => { const list = (brandsByRegion()[r] || []); return list.length ? `<li class="m-sub-r">${r}</li>` + list.map((b) => `<li><a href="shop.html?brand=${encodeURIComponent(b.name)}">${b.name}</a></li>`).join("") : ""; }).join("")}
         </ul></li>`).join("")}
       <li><a class="sale" href="shop.html?cat=Sale">Sale</a></li>
       <li><a href="about.html">About</a></li>
@@ -290,7 +304,7 @@ function renderBrands(sel) {
   const el = qs(sel); if (!el || typeof BRANDS === "undefined") return;
   el.innerHTML = BRANDS.map((b) => `
     <a class="brand-tile reveal ${b.ph}" href="shop.html?brand=${encodeURIComponent(b.name)}">
-      <div><h3>${b.name}</h3><span>${b.tag}</span></div>
+      <div>${b.region ? `<span class="br-region">${b.region}</span>` : ""}<h3>${b.name}</h3><span>${b.tag}</span></div>
     </a>`).join("");
   initReveal();
 }

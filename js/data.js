@@ -34,7 +34,7 @@ const PRODUCTS = [
   { id: "z04", name: "Cashmere Crew Knit", cat: "Men", brand: "Halden", price: 290, was: 390, ph: "p4",
     colours: [{ name: "Charcoal", hex: "#2e2a24" }, { name: "Oat", hex: "#d9cbb3" }], sizes: ["S", "M", "L", "XL"],
     desc: "Grade-A Mongolian cashmere, featherweight warmth with a refined hand." },
-  { id: "z05", name: "Pleated Wool Trousers", cat: "Women", brand: "Aurélie", price: 420, ph: "p5",
+  { id: "z05", name: "Pleated Wool Trousers", cat: "Women", brand: "Marlowe", price: 420, ph: "p5",
     colours: [{ name: "Ink", hex: "#17150f" }, { name: "Stone", hex: "#c9bfae" }], sizes: ["6", "8", "10", "12", "14"],
     desc: "A high-waisted, fluid trouser with a clean, confident line." },
   { id: "z06", name: "Structured Leather Tote", cat: "Bags", brand: "Moreau", price: 1450, ph: "p6", isNew: true,
@@ -67,7 +67,7 @@ const PRODUCTS = [
   { id: "z15", name: "Waxed Canvas Weekender", cat: "Bags", brand: "Moreau", price: 720, ph: "p4",
     colours: [{ name: "Olive", hex: "#6b6b47" }, { name: "Tan", hex: "#a9743f" }],
     desc: "Waxed canvas with bridle-leather trims, made for the long weekend." },
-  { id: "z16", name: "Minimalist Leather Sneaker", cat: "Shoes", brand: "Halden", price: 350, was: 450, ph: "p8",
+  { id: "z16", name: "Minimalist Leather Sneaker", cat: "Shoes", brand: "Hudson & Co", price: 350, was: 450, ph: "p8",
     colours: [{ name: "White", hex: "#f2ece0" }, { name: "Stone", hex: "#c9bfae" }], sizes: ["37", "38", "39", "40", "41", "42", "43"],
     desc: "A clean Italian leather sneaker, luxury for everyday." },
   { id: "z17", name: "Italian Leather Belt", cat: "Accessories", brand: "Moreau", price: 190, ph: "p1",
@@ -110,11 +110,14 @@ const PRODUCTS = [
 
 /* Designer houses stocked (for "Shop the Brand") */
 const BRANDS = [
-  { name: "Aurélie", tag: "Tailoring & outerwear", ph: "cat-a" },
-  { name: "Vesper", tag: "Eveningwear & jewellery", ph: "cat-d" },
-  { name: "Moreau", tag: "Leather goods & shoes", ph: "cat-b" },
-  { name: "Halden", tag: "Knitwear & essentials", ph: "cat-c" }
+  { name: "Aurélie", tag: "Tailoring & outerwear", region: "Australian", ph: "cat-b" },
+  { name: "Marlowe", tag: "Everyday luxe", region: "Australian", ph: "cat-c" },
+  { name: "Vesper", tag: "Eveningwear & jewellery", region: "UK", ph: "cat-a" },
+  { name: "Halden", tag: "Knitwear & essentials", region: "UK", ph: "cat-d" },
+  { name: "Moreau", tag: "Leather goods & shoes", region: "USA", ph: "cat-b" },
+  { name: "Hudson & Co", tag: "Denim & casual", region: "USA", ph: "cat-e" }
 ];
+const BRAND_REGIONS = ["Australian", "UK", "USA"];
 
 /* Curated outfits (for "Shop the Look") */
 const LOOKS = [
