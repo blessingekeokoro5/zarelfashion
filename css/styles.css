@@ -3,17 +3,18 @@
    Palette: bone background, charcoal ink, warm tan accent.
    ============================================================ */
 :root {
-  --bg: #fbf9f5;          /* ivory */
-  --bg-2: #f2eee6;
-  --ink: #14110e;         /* near-black */
-  --body: #4a453d;
-  --muted: #9a9186;
-  --line: #e7e1d6;
-  --accent: #b99653;      /* champagne gold */
-  --accent-deep: #9a7a3f;
-  --sale: #9b3535;
+  --bg: #ffffff;          /* white */
+  --bg-2: #f3f6f1;        /* soft green tint */
+  --ink: #1f3a2e;         /* deep green (text, structure) */
+  --body: #3e4d44;
+  --muted: #8a978d;
+  --line: #e3e8e1;
+  --accent: #e8712e;      /* vibrant orange */
+  --accent-deep: #c85b1c;
+  --green: #2e5e46;
+  --sale: #d84b2a;
   --radius: 2px;
-  --shadow: 0 24px 60px -34px rgba(20,17,14,.4);
+  --shadow: 0 24px 60px -34px rgba(31,58,46,.4);
   --font-head: "Cormorant Garamond", Georgia, "Times New Roman", serif;
   --font-body: "Jost", -apple-system, "Segoe UI", Roboto, sans-serif;
   --tr: .35s ease;
@@ -35,10 +36,10 @@ h3 { font-size: 1.3rem; }
 
 /* Buttons */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--font-body);
-  font-size: .78rem; letter-spacing: .18em; text-transform: uppercase; padding: 15px 30px; border: 1px solid var(--ink);
-  background: var(--ink); color: #fff; cursor: pointer; transition: all var(--tr); border-radius: var(--radius); }
-.btn:hover { background: transparent; color: var(--ink); }
-.btn--ghost { background: transparent; color: var(--ink); }
+  font-size: .78rem; letter-spacing: .18em; text-transform: uppercase; padding: 15px 30px; border: 1px solid var(--accent);
+  background: var(--accent); color: #fff; cursor: pointer; transition: all var(--tr); border-radius: var(--radius); }
+.btn:hover { background: var(--accent-deep); border-color: var(--accent-deep); color: #fff; }
+.btn--ghost { background: transparent; color: var(--ink); border-color: var(--ink); }
 .btn--ghost:hover { background: var(--ink); color: #fff; }
 .btn--light { background: #fff; color: var(--ink); border-color: #fff; }
 .btn--block { width: 100%; }
@@ -69,9 +70,9 @@ h3 { font-size: 1.3rem; }
 
 /* Hero */
 .hero { position: relative; min-height: 78vh; display: flex; align-items: center;
-  background: linear-gradient(120deg, #efece5 0%, #e4ddd0 40%, #d8cbb8 100%); overflow: hidden; }
+  background: linear-gradient(120deg, #f4f7f1 0%, #e8f0e6 45%, #dff0dd 100%); overflow: hidden; }
 .hero::after { content: ""; position: absolute; right: -8%; top: -10%; width: 55%; height: 130%;
-  background: radial-gradient(closest-side, rgba(154,106,79,.28), transparent 70%); }
+  background: radial-gradient(closest-side, rgba(232,113,46,.22), transparent 70%); }
 .hero-inner { position: relative; z-index: 1; max-width: 620px; }
 .hero h1 { margin: 14px 0 18px; }
 .hero p { font-size: 1.05rem; max-width: 460px; margin-bottom: 30px; }
@@ -85,11 +86,11 @@ h3 { font-size: 1.3rem; }
 .cat-tile::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, rgba(23,21,15,.55)); z-index: 0; }
 .cat-tile h3 { position: relative; z-index: 1; color: #fff; font-size: 1.8rem; }
 .cat-tile .go { position: relative; z-index: 1; margin-left: auto; font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; }
-.cat-a { background: linear-gradient(150deg, #b08968, #8a6a4f); }
-.cat-b { background: linear-gradient(150deg, #3a4a3a, #263026); }
-.cat-c { background: linear-gradient(150deg, #6b6b47, #4a4a30); }
-.cat-d { background: linear-gradient(150deg, #2e2a24, #17150f); }
-.cat-e { background: linear-gradient(150deg, #9a958c, #6f6a61); }
+.cat-a { background: linear-gradient(150deg, #ec8a45, #c85b1c); }
+.cat-b { background: linear-gradient(150deg, #2e5e46, #1f3a2e); }
+.cat-c { background: linear-gradient(150deg, #5a7a52, #3a5236); }
+.cat-d { background: linear-gradient(150deg, #234a3a, #142820); }
+.cat-e { background: linear-gradient(150deg, #e0a56a, #c07a3e); }
 @media (max-width: 760px){ .cat-grid { grid-template-columns: 1fr 1fr; } }
 
 /* Product grid + card */
@@ -104,16 +105,16 @@ h3 { font-size: 1.3rem; }
 .card-media .badge.sale { background: var(--sale); }
 .card-media .save { position: absolute; top: 12px; right: 12px; z-index: 2; background: #fff; color: var(--sale); font-size: .62rem; letter-spacing: .1em; padding: 5px 8px; }
 .ph { width: 100%; height: 100%; display: grid; place-items: center; text-align: center; padding: 16px;
-  font-family: var(--font-head); font-size: 1.15rem; color: rgba(255,255,255,.9); transition: transform .6s ease; }
+  font-family: var(--font-head); font-size: 1.15rem; color: rgba(255,255,255,.95); text-shadow: 0 1px 8px rgba(20,30,20,.35); transition: transform .6s ease; }
 .card:hover .ph { transform: scale(1.05); }
-.ph.p1 { background: linear-gradient(150deg, #cdb79a, #a9895f); }
-.ph.p2 { background: linear-gradient(150deg, #d8cfc0, #b6a893); }
-.ph.p3 { background: linear-gradient(150deg, #c9cfc2, #97a08c); }
-.ph.p4 { background: linear-gradient(150deg, #2e2a24, #17150f); }
-.ph.p5 { background: linear-gradient(150deg, #b6b0a4, #857f74); }
-.ph.p6 { background: linear-gradient(150deg, #b98d63, #7c5138); }
-.ph.p7 { background: linear-gradient(150deg, #55603f, #333d24); }
-.ph.p8 { background: linear-gradient(150deg, #9fb3c8, #6b7f96); }
+.ph.p1 { background: linear-gradient(150deg, #ec8a45, #cf7a34); }
+.ph.p2 { background: linear-gradient(150deg, #eef3ea, #d7e5d2); }
+.ph.p3 { background: linear-gradient(150deg, #cfe2cc, #9fc29a); }
+.ph.p4 { background: linear-gradient(150deg, #2e5e46, #1f3a2e); }
+.ph.p5 { background: linear-gradient(150deg, #e8853f, #c85b1c); }
+.ph.p6 { background: linear-gradient(150deg, #6a9560, #40603a); }
+.ph.p7 { background: linear-gradient(150deg, #f2e7d6, #e6cfa8); }
+.ph.p8 { background: linear-gradient(150deg, #f2a86a, #d97f3a); }
 .card-body { padding: 12px 2px 0; }
 .card-cat { font-size: .64rem; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
 .card-name { font-family: var(--font-body); font-size: .92rem; color: var(--ink); margin: 3px 0 4px; font-weight: 400; }
