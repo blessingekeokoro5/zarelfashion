@@ -59,7 +59,15 @@ const ICONS = {
 };
 
 /* Women's apparel sub-categories (organised under the Women dropdown) */
-const WOMEN_TYPES = ["Jumpsuits", "Two-Piece", "Three-Piece", "Dresses", "Wedding Gowns", "Asoebi", "Bridal Shower"];
+const WOMEN_TYPES = ["Jumpsuits", "Two-Piece", "Three-Piece", "Dresses", "Wedding Gowns", "Asoebi", "Bridal Shower", "Wigs & Hair"];
+const MEN_TYPES = ["Shirts", "Blazers", "Pants", "Two-Piece", "Shorts", "Suits"];
+const KIDS_TYPES = ["Tops", "Bottoms", "Dresses", "Sets", "Outerwear", "Shoes"];
+const TYPE_MAP = { Women: WOMEN_TYPES, Men: MEN_TYPES, Kids: KIDS_TYPES };
+function typesColumn(gender) {
+  const types = TYPE_MAP[gender];
+  if (!types) return `<div><h5>Clothing</h5><a href="shop.html?cat=${encodeURIComponent(gender)}">All ${gender}</a><a href="shop.html?cat=New In">New In</a><a href="shop.html?cat=Sale">Sale</a></div>`;
+  return `<div><h5>${gender === "Women" ? "Apparel" : "Clothing"}</h5><a href="shop.html?cat=${encodeURIComponent(gender)}">All ${gender}</a>${types.map((t) => `<a href="shop.html?type=${encodeURIComponent(t)}&cat=${encodeURIComponent(gender)}">${t}</a>`).join("")}</div>`;
+}
 
 function brandsByRegion() {
   const out = {};
@@ -76,12 +84,9 @@ function brandColumnHtml() {
   }).join("")}</div>`;
 }
 function catDropdown(gender) {
-  const apparel = gender === "Women"
-    ? `<div><h5>Apparel</h5>${WOMEN_TYPES.map((t) => `<a href="shop.html?type=${encodeURIComponent(t)}">${t}</a>`).join("")}</div>`
-    : `<div><h5>Clothing</h5><a href="shop.html?cat=${encodeURIComponent(gender)}">All ${gender}</a><a href="shop.html?cat=New In">New In</a><a href="shop.html?cat=Sale">Sale</a></div>`;
   return `<div class="cat-drop">
     <div><h5>Shop ${gender}</h5><a href="shop.html?cat=${encodeURIComponent(gender)}">All ${gender}</a><a href="shop.html?cat=New In">New In</a><a href="shop.html?cat=Sale">Sale</a></div>
-    ${apparel}
+    ${typesColumn(gender)}
     <div><h5>Categories</h5><a href="shop.html?cat=Bags">Bags</a><a href="shop.html?cat=Shoes">Shoes</a><a href="shop.html?cat=Accessories">Accessories</a><a href="look.html">Shop the Look</a></div>
     ${brandColumnHtml()}
   </div>`;
@@ -97,7 +102,7 @@ function buildHeader() {
       <li><a href="shop.html">Shop</a></li>
       ${GENDERS.map((g) => `<li class="m-acc"><div class="m-acc-head"><a href="shop.html?cat=${encodeURIComponent(g)}">${g}</a><button type="button" class="m-chev" onclick="zToggle(this)">▾</button></div>
         <ul class="m-acc-body">
-          ${g === "Women" ? WOMEN_TYPES.map((t) => `<li><a href="shop.html?type=${encodeURIComponent(t)}">${t}</a></li>`).join("") : ""}
+          ${(TYPE_MAP[g] || []).map((t) => `<li><a href="shop.html?type=${encodeURIComponent(t)}&cat=${encodeURIComponent(g)}">${t}</a></li>`).join("")}
           <li><a href="shop.html?cat=Bags">Bags</a></li><li><a href="shop.html?cat=Shoes">Shoes</a></li><li><a href="shop.html?cat=Accessories">Accessories</a></li>
           <li><a href="look.html">Shop the Look</a></li>
           <li class="m-sub-h">Shop by Brand</li>
@@ -156,27 +161,84 @@ function zVoice() {
 function buildFooter() {
   const y = new Date().getFullYear();
   const s = ZARELL.socials || {};
+  const rating = typeof RATING !== "undefined" ? RATING : { score: 4.9, count: 0 };
+  const pays = ["Visa", "Mastercard", "AMEX", "PayPal", "Apple&nbsp;Pay", "G&nbsp;Pay", "Afterpay", "Zip", "Klarna"];
   return `
-    <footer class="site-footer"><div class="container">
+    <footer class="site-footer">
+      <div class="foot-news"><div class="container foot-news-in">
+        <div class="fn-copy"><span class="fn-tag">The List</span>
+          <div><strong>Sign up &amp; save 10% on your first order</strong>
+          <p>New collections, private sales &amp; styling notes, straight to your inbox.</p></div>
+        </div>
+        <form class="fn-form" data-form="Newsletter" data-success="Welcome to Zarell — check your inbox.">
+          <input type="email" placeholder="Your email address" required>
+          <button type="submit" class="btn btn--light">Sign up</button>
+        </form>
+      </div><div class="form-success" style="display:none;color:#fff;text-align:center;margin-top:10px"></div></div>
+
+      <div class="container">
       <div class="footer-grid">
         <div class="footer-brand">
           <a class="brand" href="index.html">${ZARELL.name}</a>
+          <p class="fb-kicker">Luxury Fashion House</p>
           <p>${ZARELL.blurb}</p>
+          <p class="fb-loc">📍 ${ZARELL.location}</p>
           <div class="socials">
             <a href="${s.instagram || "#"}" target="_blank" rel="noopener">Instagram</a>
             <a href="${s.tiktok || "#"}" target="_blank" rel="noopener">TikTok</a>
             <a href="${s.facebook || "#"}" target="_blank" rel="noopener">Facebook</a>
+            <a href="${s.pinterest || "#"}" target="_blank" rel="noopener">Pinterest</a>
           </div>
         </div>
-        <div><h4>Shop</h4>${CATEGORIES.map((c) => `<a href="shop.html?cat=${encodeURIComponent(c)}">${c}</a>`).join("")}</div>
-        <div><h4>Help</h4><a href="contact.html">Contact</a><a href="shop.html">Shipping</a><a href="shop.html">Returns</a><a href="shop.html">Size guide</a></div>
-        <div><h4>Company</h4><a href="about.html">About</a><a href="contact.html">Careers</a><a href="contact.html">Stockists</a></div>
+        <div><h4>Shop</h4>
+          <a href="shop.html?cat=Women">Women</a>
+          <a href="shop.html?cat=Men">Men</a>
+          <a href="shop.html?cat=Kids">Kids</a>
+          <a href="shop.html?type=Wigs & Hair&cat=Women">Wigs &amp; Hair</a>
+          <a href="shop.html?cat=Bags">Bags &amp; Accessories</a>
+          <a href="capsule.html">Zarell Capsule</a>
+        </div>
+        <div><h4>Customer Care</h4>
+          <a href="contact.html">Contact us</a>
+          <a href="contact.html">FAQs</a>
+          <a href="contact.html">Delivery &amp; Shipping</a>
+          <a href="contact.html">Returns &amp; Exchanges</a>
+          <a href="contact.html">Size &amp; Fit Guide</a>
+          <a href="contact.html">Track your order</a>
+        </div>
+        <div><h4>The House</h4>
+          <a href="about.html">About Zarell</a>
+          <a href="look.html">Shop the Look</a>
+          <a href="shop.html?cat=Sale">On Sale</a>
+          <a href="contact.html">Careers</a>
+          <a href="contact.html">Stockists &amp; Wholesale</a>
+          <a href="contact.html">Gift Cards</a>
+        </div>
+        <div><h4>Policies</h4>
+          <a href="contact.html">Terms &amp; Conditions</a>
+          <a href="contact.html">Privacy Policy</a>
+          <a href="contact.html">Returns &amp; Warranty</a>
+          <a href="contact.html">Cookies Policy</a>
+        </div>
+        <div class="foot-trust">
+          <h4>Rating &amp; Trust</h4>
+          <div class="ft-stars">★★★★★</div>
+          <div class="ft-score">${rating.score} / 5</div>
+          <a class="ft-link" href="reviews.html">Read our ${rating.count ? rating.count.toLocaleString() + "+ " : ""}reviews →</a>
+        </div>
       </div>
+
+      <div class="footer-pay">
+        <span class="fp-secure">🔒 Guaranteed safe &amp; secure checkout</span>
+        <div class="fp-icons">${pays.map((p) => `<span class="pay-chip">${p}</span>`).join("")}</div>
+      </div>
+
       <div class="footer-bottom">
         <span>© ${y} ${ZARELL.name}. All rights reserved.</span>
-        <span>${ZARELL.location} · Free shipping over ${money(ZARELL.freeShipOver)}</span>
+        <span>Free shipping over ${money(ZARELL.freeShipOver)} · 30-day returns</span>
       </div>
-    </div></footer>`;
+      </div>
+    </footer>`;
 }
 function injectChrome() {
   const h = qs("#site-header"); if (h) h.innerHTML = buildHeader();
@@ -191,6 +253,50 @@ function injectChrome() {
     let i = 0; setInterval(() => { i = (i + 1) % ANNOUNCEMENTS.length; a.style.opacity = 0; setTimeout(() => { a.textContent = ANNOUNCEMENTS[i]; a.style.opacity = 1; }, 300); }, 4000);
     a.style.transition = "opacity .3s ease";
   }
+  initPromoPopup();
+}
+
+/* 20% welcome offer — appears 5 minutes after the shopper starts scrolling */
+function initPromoPopup() {
+  if (localStorage.getItem("zarell_promo_seen")) return;
+  let started = false, timer = null;
+  const arm = () => {
+    if (started) return; started = true;
+    window.removeEventListener("scroll", arm);
+    timer = setTimeout(showPromoPopup, 5 * 60 * 1000); // 5 minutes
+  };
+  window.addEventListener("scroll", arm, { passive: true });
+}
+function showPromoPopup() {
+  if (localStorage.getItem("zarell_promo_seen") || qs(".promo-pop")) return;
+  const wrap = document.createElement("div");
+  wrap.className = "promo-pop";
+  wrap.innerHTML = `
+    <div class="promo-card" role="dialog" aria-label="20% off your first order">
+      <button class="promo-close" type="button" aria-label="Close">×</button>
+      <div class="promo-top">
+        <span class="pp-eye">A gift for you</span>
+        <h3>20% off</h3>
+        <p>your first order at Zarell</p>
+      </div>
+      <div class="promo-body">
+        <p class="muted" style="margin:0 0 4px">Use code at checkout</p>
+        <span class="pp-code">ZARELL20</span>
+        <a class="btn" href="shop.html">Shop the collection</a>
+        <button class="pp-no" type="button">No thanks, maybe later</button>
+      </div>
+    </div>`;
+  document.body.appendChild(wrap);
+  requestAnimationFrame(() => wrap.classList.add("show"));
+  const close = (remember) => {
+    if (remember) localStorage.setItem("zarell_promo_seen", "1");
+    wrap.classList.remove("show");
+    setTimeout(() => wrap.remove(), 300);
+  };
+  wrap.querySelector(".promo-close").addEventListener("click", () => close(true));
+  wrap.querySelector(".pp-no").addEventListener("click", () => close(true));
+  wrap.querySelector(".btn").addEventListener("click", () => close(true));
+  wrap.addEventListener("click", (e) => { if (e.target === wrap) close(false); });
 }
 
 /* ---------- Product card + grid ---------- */
@@ -308,6 +414,21 @@ function renderBrands(sel) {
     </a>`).join("");
   initReveal();
 }
+function starRow(n) {
+  const full = Math.round(n);
+  return `<span class="rv-stars">${"★".repeat(full)}${"☆".repeat(Math.max(0, 5 - full))}</span>`;
+}
+function renderReviews(sel, limit) {
+  const el = qs(sel); if (!el || typeof REVIEWS === "undefined") return;
+  const list = limit ? REVIEWS.slice(0, limit) : REVIEWS;
+  el.innerHTML = list.map((r) => `
+    <figure class="review-card reveal">
+      ${starRow(r.stars)}
+      <blockquote>"${r.text}"</blockquote>
+      <figcaption><strong>${r.name}</strong><span>${r.loc}${r.item ? " · " + r.item : ""}</span></figcaption>
+    </figure>`).join("");
+  initReveal();
+}
 function renderBrandView(brand) {
   const pills = qs("#shopPills");
   if (pills) pills.innerHTML = `<a class="pill" href="shop.html">← All designers</a><span class="pill active">${brand}</span>`;
@@ -315,10 +436,10 @@ function renderBrandView(brand) {
   renderProducts("#shopGrid", list);
   const c = qs("#shopCount"); if (c) c.textContent = `${list.length} ${list.length === 1 ? "item" : "items"} by ${brand}`;
 }
-function renderTypeView(type) {
+function renderTypeView(type, forCat) {
   const pills = qs("#shopPills");
-  if (pills) pills.innerHTML = `<a class="pill" href="shop.html">← All</a><span class="pill active">${type}</span>`;
-  const list = PRODUCTS.filter((p) => p.type === type);
+  if (pills) pills.innerHTML = `<a class="pill" href="shop.html">← All</a><span class="pill active">${forCat ? forCat + " · " : ""}${type}</span>`;
+  const list = PRODUCTS.filter((p) => p.type === type && (!forCat || p.cat === forCat));
   renderProducts("#shopGrid", list);
   const c = qs("#shopCount"); if (c) c.textContent = `${list.length} ${list.length === 1 ? "item" : "items"} in ${type}`;
   const t = qs("#shopTitle"); if (t) t.textContent = type;
@@ -562,12 +683,15 @@ document.addEventListener("DOMContentLoaded", () => {
     renderLooks("#looksGrid");
     renderBrands("#brandsGrid");
     renderProducts("#saleGrid", PRODUCTS.filter((p) => p.was).slice(0, 4));
+    renderReviews("#reviewsGrid", 3);
+  } else if (page === "reviews") {
+    renderReviews("#reviewsGrid");
   } else if (page === "shop") {
     const params = new URLSearchParams(location.search);
     const brand = params.get("brand");
     const type = params.get("type");
     if (brand) { renderBrandView(brand); }
-    else if (type) { renderTypeView(type); }
+    else if (type) { renderTypeView(type, params.get("cat")); }
     else {
       const wanted = params.get("cat");
       if (wanted) shopCat = wanted;
