@@ -48,24 +48,95 @@ function showToast(msg) {
 }
 
 /* ---------- Header / footer ---------- */
+/* ---- Icons ---- */
+const ICONS = {
+  heart: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 20s-7-4.5-7-9.6A3.6 3.6 0 0 1 12 8a3.6 3.6 0 0 1 7 2.4C19 15.5 12 20 12 20z"/></svg>',
+  user: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></svg>',
+  bag: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 8h12l1 12H5z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+  search: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>',
+  mic: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>',
+  camera: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>'
+};
+
+/* Women's apparel sub-categories (organised under the Women dropdown) */
+const WOMEN_TYPES = ["Jumpsuits", "Two-Piece", "Three-Piece", "Dresses", "Wedding Gowns", "Asoebi", "Bridal Shower"];
+
+function catDropdown(gender) {
+  const brands = (typeof BRANDS !== "undefined") ? BRANDS : [];
+  const apparel = gender === "Women"
+    ? `<div><h5>Apparel</h5>${WOMEN_TYPES.map((t) => `<a href="shop.html?type=${encodeURIComponent(t)}">${t}</a>`).join("")}</div>`
+    : `<div><h5>Clothing</h5><a href="shop.html?cat=${encodeURIComponent(gender)}">All ${gender}</a><a href="shop.html?cat=New In">New In</a><a href="shop.html?cat=Sale">Sale</a></div>`;
+  return `<div class="cat-drop">
+    <div><h5>Shop ${gender}</h5><a href="shop.html?cat=${encodeURIComponent(gender)}">All ${gender}</a><a href="shop.html?cat=New In">New In</a><a href="shop.html?cat=Sale">Sale</a></div>
+    ${apparel}
+    <div><h5>Categories</h5><a href="shop.html?cat=Bags">Bags</a><a href="shop.html?cat=Shoes">Shoes</a><a href="shop.html?cat=Accessories">Accessories</a><a href="look.html">Shop the Look</a></div>
+    <div><h5>Shop by Brand</h5>${brands.map((b) => `<a href="shop.html?brand=${encodeURIComponent(b.name)}">${b.name}</a>`).join("")}</div>
+  </div>`;
+}
+
 function buildHeader() {
-  const cats = CATEGORIES.map((c) => `<li><a class="${c === "Sale" ? "sale" : ""}" href="shop.html?cat=${encodeURIComponent(c)}">${c}</a></li>`).join("");
+  const GENDERS = ["Women", "Men", "Kids"];
+  const catRow = GENDERS.map((g) => `<li class="cat-item"><a href="shop.html?cat=${encodeURIComponent(g)}">${g} <span class="cc">▾</span></a>${catDropdown(g)}</li>`).join("");
+  const brands = (typeof BRANDS !== "undefined") ? BRANDS : [];
+  const mDrawer = `
+    <ul class="m-list">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="shop.html">Shop</a></li>
+      ${GENDERS.map((g) => `<li class="m-acc"><div class="m-acc-head"><a href="shop.html?cat=${encodeURIComponent(g)}">${g}</a><button type="button" class="m-chev" onclick="zToggle(this)">▾</button></div>
+        <ul class="m-acc-body">
+          ${g === "Women" ? WOMEN_TYPES.map((t) => `<li><a href="shop.html?type=${encodeURIComponent(t)}">${t}</a></li>`).join("") : ""}
+          <li><a href="shop.html?cat=Bags">Bags</a></li><li><a href="shop.html?cat=Shoes">Shoes</a></li><li><a href="shop.html?cat=Accessories">Accessories</a></li>
+          <li><a href="look.html">Shop the Look</a></li>
+          ${brands.map((b) => `<li><a href="shop.html?brand=${encodeURIComponent(b.name)}">${b.name}</a></li>`).join("")}
+        </ul></li>`).join("")}
+      <li><a class="sale" href="shop.html?cat=Sale">Sale</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="wishlist.html">Wishlist</a></li>
+      <li><a href="account.html">My Account</a></li>
+    </ul>`;
   return `
     <div class="announce" id="announce">${ANNOUNCEMENTS[0]}</div>
-    <header class="site-header"><div class="container nav">
-      <button class="nav-toggle" id="navToggle" aria-label="Menu">&#9776;</button>
-      <a class="brand" href="index.html">${ZARELL.name}</a>
-      <ul class="nav-links" id="navLinks">
-        ${cats}
-        <li><a href="look.html">Shop the Look</a></li>
-        <li><a class="sale" href="shop.html?cat=Sale">Sale</a></li>
-        <li><a href="about.html">About</a></li>
-        <li><a href="contact.html">Contact</a></li>
-      </ul>
-      <div class="nav-icons">
-        <a href="cart.html" aria-label="Bag">Bag<span class="cart-count" id="cartCount" style="display:none">0</span></a>
+    <header class="site-header">
+      <div class="container nav-top">
+        <button class="nav-toggle" id="navToggle" aria-label="Menu">&#9776;</button>
+        <a class="brand" href="index.html">${ZARELL.name}</a>
+        <ul class="nav-primary">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="shop.html">Shop</a></li>
+          <li><a class="sale" href="shop.html?cat=Sale">Sale</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+        <div class="nav-icons">
+          <a href="wishlist.html" class="ni-ico" aria-label="Wishlist">${ICONS.heart}</a>
+          <a href="account.html" class="ni-ico" aria-label="My account">${ICONS.user}</a>
+          <a href="cart.html" class="ni-ico ni-bag" aria-label="Bag">${ICONS.bag}<span class="cart-count" id="cartCount" style="display:none">0</span></a>
+        </div>
       </div>
-    </div></header>`;
+      <div class="z-search-row">
+        <form class="z-search" onsubmit="return zSearch(event)">
+          <a class="zs-tag" href="look.html">Get inspired</a>
+          <a class="zs-tag" href="shop.html?cat=Sale">🔥 Promotions</a>
+          <input id="zSearchInput" type="search" placeholder="What are you looking for?" autocomplete="off" aria-label="Search products">
+          <button type="button" class="zs-ico" onclick="zVoice()" aria-label="Voice search">${ICONS.mic}</button>
+          <button type="button" class="zs-ico" onclick="showToast('Visual search is coming soon')" aria-label="Search by photo">${ICONS.camera}</button>
+          <button type="submit" class="zs-btn" aria-label="Search">${ICONS.search}</button>
+        </form>
+      </div>
+      <nav class="nav-cats"><div class="container"><ul class="cat-row">${catRow}</ul></div></nav>
+      <div class="m-drawer" id="navLinks">${mDrawer}</div>
+    </header>`;
+}
+function zToggle(btn) { const li = btn.closest(".m-acc"); if (li) li.classList.toggle("open"); }
+function zSearch(e) { e.preventDefault(); const v = (document.getElementById("zSearchInput").value || "").trim(); if (v) location.href = "shop.html?q=" + encodeURIComponent(v); return false; }
+function zVoice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { showToast("Voice search works in Chrome, Edge or Safari"); return; }
+  const r = new SR(); r.lang = "en-AU"; r.interimResults = false;
+  showToast("Listening…");
+  r.onresult = (ev) => { const s = ev.results[0][0].transcript || ""; const i = document.getElementById("zSearchInput"); if (i) i.value = s; if (s) location.href = "shop.html?q=" + encodeURIComponent(s); };
+  try { r.start(); } catch (e) {}
 }
 function buildFooter() {
   const y = new Date().getFullYear();
@@ -127,6 +198,25 @@ function renderProducts(sel, list) {
   const el = qs(sel); if (!el) return;
   el.innerHTML = list.length ? list.map(productCard).join("") : `<p class="muted">Nothing here yet, check back soon.</p>`;
   initReveal();
+}
+
+/* ---------- Hero slideshow ---------- */
+function heroSlideshow() {
+  const slides = document.querySelectorAll("#heroSlides .hero-slide");
+  const dotsWrap = qs("#heroDots");
+  if (!slides.length) return;
+  let i = 0;
+  if (dotsWrap) dotsWrap.innerHTML = [...slides].map((_, k) => `<button aria-label="Slide ${k + 1}" class="${k === 0 ? "active" : ""}" onclick="heroGo(${k})"></button>`).join("");
+  window._heroGo = (n) => {
+    slides[i].classList.remove("active");
+    if (dotsWrap) dotsWrap.children[i] && dotsWrap.children[i].classList.remove("active");
+    i = (n + slides.length) % slides.length;
+    slides[i].classList.add("active");
+    if (dotsWrap) dotsWrap.children[i] && dotsWrap.children[i].classList.add("active");
+  };
+  window.heroGo = window._heroGo;
+  clearInterval(window._heroTimer);
+  window._heroTimer = setInterval(() => window._heroGo(i + 1), 5000);
 }
 
 /* ---------- Reveal on scroll ---------- */
@@ -209,6 +299,14 @@ function renderBrandView(brand) {
   const list = PRODUCTS.filter((p) => p.brand === brand);
   renderProducts("#shopGrid", list);
   const c = qs("#shopCount"); if (c) c.textContent = `${list.length} ${list.length === 1 ? "item" : "items"} by ${brand}`;
+}
+function renderTypeView(type) {
+  const pills = qs("#shopPills");
+  if (pills) pills.innerHTML = `<a class="pill" href="shop.html">← All</a><span class="pill active">${type}</span>`;
+  const list = PRODUCTS.filter((p) => p.type === type);
+  renderProducts("#shopGrid", list);
+  const c = qs("#shopCount"); if (c) c.textContent = `${list.length} ${list.length === 1 ? "item" : "items"} in ${type}`;
+  const t = qs("#shopTitle"); if (t) t.textContent = type;
 }
 
 /* Look detail / listing */
@@ -351,6 +449,7 @@ document.addEventListener("DOMContentLoaded", () => {
   wireForms();
   const page = document.body.dataset.page;
   if (page === "index") {
+    heroSlideshow();
     renderProducts("#newGrid", PRODUCTS.filter((p) => p.isNew).slice(0, 4));
     renderLooks("#looksGrid");
     renderBrands("#brandsGrid");
@@ -358,11 +457,12 @@ document.addEventListener("DOMContentLoaded", () => {
   } else if (page === "shop") {
     const params = new URLSearchParams(location.search);
     const brand = params.get("brand");
+    const type = params.get("type");
     if (brand) { renderBrandView(brand); }
+    else if (type) { renderTypeView(type); }
     else {
       const wanted = params.get("cat");
-      const allowed = ["All", "New In", "Sale"].concat(CATEGORIES);
-      if (wanted && allowed.includes(wanted)) shopCat = wanted;
+      if (wanted) shopCat = wanted;
       filterShop(shopCat);
     }
   } else if (page === "product") { renderProductPage(); }
