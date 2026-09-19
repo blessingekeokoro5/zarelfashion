@@ -3,20 +3,20 @@
    Palette: warm cream background, espresso-brown ink, vibrant orange accent.
    ============================================================ */
 :root {
-  --bg: #faf6ee;          /* warm cream */
-  --bg-2: #f2e9da;        /* deeper cream tint */
-  --ink: #2c2118;         /* espresso brown (text, structure) */
-  --body: #5b4d40;        /* warm brown-grey body text */
-  --muted: #a1937f;       /* warm taupe */
-  --line: #e8ddcb;        /* soft cream border */
-  --accent: #e8712e;      /* vibrant orange */
-  --accent-deep: #c85b1c;
-  --green: #6a5a49;       /* (legacy) warm brown */
-  --emerald: #2c2118;     /* espresso brown — footer / dark sections */
+  --bg: #fdf8ef;          /* bright cream */
+  --bg-2: #f8f0e1;        /* soft cream */
+  --ink: #211d1a;         /* near-black charcoal (text, structure) */
+  --body: #4b453f;        /* dark warm grey */
+  --muted: #9d9384;       /* soft taupe-grey */
+  --line: #ece2d1;        /* light cream border */
+  --accent: #ef6c25;      /* bright orange */
+  --accent-deep: #d1571a;
+  --green: #211d1a;       /* (legacy) charcoal */
+  --emerald: #211d1a;     /* charcoal — dark sections */
   --gold: #c19a3e;
-  --sale: #d84b2a;
+  --sale: #e0522a;
   --radius: 2px;
-  --shadow: 0 24px 60px -34px rgba(60,42,26,.4);
+  --shadow: 0 24px 60px -34px rgba(40,34,26,.35);
   --font-head: "Cormorant Garamond", Georgia, "Times New Roman", serif;
   --font-body: "Jost", -apple-system, "Segoe UI", Roboto, sans-serif;
   --tr: .35s ease;
@@ -127,7 +127,7 @@ h3 { font-size: 1.3rem; }
 .hero-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; display: flex; align-items: center;
   background-size: cover; background-position: center; background-repeat: no-repeat; }
 .hero-slide.active { opacity: 1; }
-.hero-slide::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(40,28,18,.60) 0%, rgba(40,28,18,.26) 48%, rgba(40,28,18,.04) 100%); }
+.hero-slide::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(28,24,20,.55) 0%, rgba(28,24,20,.24) 48%, rgba(28,24,20,.04) 100%); }
 /* Brand-colour slides (fallback behind any photo): green (footer) · orange · white · gold */
 .hero-slide.hero-green { background-color: var(--emerald); }
 .hero-slide.hero-orange { background-color: var(--accent-deep); }
@@ -155,11 +155,11 @@ h3 { font-size: 1.3rem; }
 .cat-tile::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, rgba(23,21,15,.55)); z-index: 0; }
 .cat-tile h3 { position: relative; z-index: 1; color: #fff; font-size: 1.8rem; }
 .cat-tile .go { position: relative; z-index: 1; margin-left: auto; font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; }
-.cat-a { background: linear-gradient(150deg, #ec8a45, #c85b1c); }   /* orange */
-.cat-b { background: linear-gradient(150deg, #6f5d4a, #4a3a2b); }   /* warm brown */
+.cat-a { background: linear-gradient(150deg, #f39a52, #ef6c25); }   /* orange */
+.cat-b { background: linear-gradient(150deg, #35302b, #211d1a); }   /* charcoal */
 .cat-c { background: linear-gradient(150deg, #cca24a, #a67c2e); }   /* gold */
-.cat-d { background: linear-gradient(150deg, #3a2c20, #241a12); }   /* espresso */
-.cat-e { background: linear-gradient(150deg, #e0a56a, #c07a3e); }   /* warm gold-orange */
+.cat-d { background: linear-gradient(150deg, #ef6c25, #c04b12); }   /* deep orange */
+.cat-e { background: linear-gradient(150deg, #f0c46a, #d89a3a); }   /* gold-orange */
 @media (max-width: 760px){ .cat-grid { grid-template-columns: 1fr 1fr; } }
 
 /* Product grid + card */
@@ -177,11 +177,11 @@ h3 { font-size: 1.3rem; }
   font-family: var(--font-head); font-size: 1.15rem; color: rgba(255,255,255,.95); text-shadow: 0 1px 8px rgba(20,30,20,.35); transition: transform .6s ease; }
 .card:hover .ph { transform: scale(1.05); }
 .ph.p1 { background: linear-gradient(150deg, #ec8a45, #cf7a34); }
-.ph.p2 { background: linear-gradient(150deg, #f3ece0, #e4d2ad); }
-.ph.p3 { background: linear-gradient(150deg, #e4d2ad, #c9a86f); }
-.ph.p4 { background: linear-gradient(150deg, #4a3a2b, #2c2118); }
-.ph.p5 { background: linear-gradient(150deg, #e8853f, #c85b1c); }
-.ph.p6 { background: linear-gradient(150deg, #b08968, #7c5a3c); }
+.ph.p2 { background: linear-gradient(150deg, #fbf3e5, #f0e2c8); }
+.ph.p3 { background: linear-gradient(150deg, #f8d9b6, #f0b57e); }
+.ph.p4 { background: linear-gradient(150deg, #35302b, #211d1a); }
+.ph.p5 { background: linear-gradient(150deg, #f39a52, #ef6c25); }
+.ph.p6 { background: linear-gradient(150deg, #f0c46a, #d89a3a); }
 .ph.p7 { background: linear-gradient(150deg, #f2e7d6, #e6cfa8); }
 .ph.p8 { background: linear-gradient(150deg, #f2a86a, #d97f3a); }
 .card-body { padding: 12px 2px 0; }
@@ -245,7 +245,7 @@ h3 { font-size: 1.3rem; }
 .field input, .field textarea, .field select { width: 100%; border: 1px solid var(--line); background: #fff; padding: 13px 15px; font-family: var(--font-body); border-radius: var(--radius); }
 .field input:focus, .field textarea:focus { outline: none; border-color: var(--accent); }
 .form-card { max-width: 560px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 30px; }
-.newsletter { background: #2c2118; color: #f0e7d8; }
+.newsletter { background: #211d1a; color: #f0e7d8; }
 .newsletter .container { text-align: center; }
 .news-form { display: flex; gap: 10px; max-width: 460px; margin: 22px auto 0; }
 .news-form input { flex: 1; border: none; padding: 15px; border-radius: var(--radius); font-family: var(--font-body); }
@@ -255,7 +255,7 @@ h3 { font-size: 1.3rem; }
 .crumb { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
 
 /* Footer */
-.site-footer { background: #2c2118; color: #ddd0bd; margin-top: 20px; border-top: 3px solid var(--accent); }
+.site-footer { background: #211d1a; color: #e6dccb; margin-top: 20px; border-top: 3px solid var(--accent); }
 .footer-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr 1fr; gap: 28px; padding: 56px 0 36px; }
 .footer-grid h4 { color: #fff; font-family: var(--font-body); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 14px; }
 .footer-grid a { display: block; color: #cfc9bf; padding: 5px 0; font-size: .9rem; }
