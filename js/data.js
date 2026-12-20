@@ -10,7 +10,6 @@ const ZARELL = {
   email: "hello@zarell.com",
   // Live chat with the Customer Care team. Outside these hours, or until a live chat key is added,
   // shoppers are asked to raise a ticket instead. tidioKey = your Tidio public key (Tidio › Settings › Developer).
-  liveChat: { tidioKey: "", days: [1, 2, 3, 4, 5], from: 9, to: 17, timeZone: "Australia/Adelaide" },
   location: "Australia",
   currency: "AUD",
   freeShipOver: 250,

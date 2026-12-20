@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Customer Care Desk — Zarell</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="icon" href="/assets/favicon.svg">
+  <style>
+    :root { --ink: #211d1a; --accent: #f07228; --accent-deep: #d1571a; --gold: #c19a3e; --line: #ebe7e3; --bg2: #f6f4f2; --muted: #8f8a85; --ok: #2e8b57; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Jost", -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg2); height: 100vh; display: flex; flex-direction: column; }
+    header { background: var(--ink); color: #fff; display: flex; align-items: center; gap: 18px; padding: 12px 22px; border-bottom: 4px solid var(--accent); }
+    .logo { font-family: "Cormorant Garamond", serif; font-size: 1.5rem; letter-spacing: .3em; }
+    .logo small { display: block; font-family: "Jost"; font-size: .58rem; letter-spacing: .28em; color: var(--gold); margin-top: -2px; }
+    header h1 { font-size: .8rem; letter-spacing: .16em; text-transform: uppercase; font-weight: 400; color: #d8d3cd; }
+    .grow { flex: 1; }
+    .avail { display: flex; align-items: center; gap: 10px; font-size: .85rem; }
+    .switch { position: relative; width: 46px; height: 26px; background: #555; border-radius: 999px; border: none; cursor: pointer; transition: background .2s; }
+    .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .2s; }
+    .switch.on { background: var(--ok); } .switch.on::after { left: 23px; }
+    .btn { background: var(--accent); color: #fff; border: none; padding: 11px 18px; font-family: inherit; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; cursor: pointer; }
+    .btn:hover { background: var(--accent-deep); }
+    .btn.ghost { background: transparent; color: #d8d3cd; border: 1px solid #555; padding: 7px 12px; }
+    .login { margin: auto; background: #fff; border: 1px solid var(--line); padding: 34px; width: 360px; max-width: 92vw; }
+    .login h2 { font-family: "Cormorant Garamond", serif; font-size: 2rem; font-weight: 500; margin-bottom: 6px; }
+    .login p { color: var(--muted); font-size: .9rem; margin-bottom: 18px; }
+    .login input { width: 100%; border: 1px solid var(--line); padding: 12px 14px; font-family: inherit; font-size: 1rem; margin-bottom: 12px; }
+    .login .btn { width: 100%; }
+    .err { color: #c0392b; font-size: .85rem; margin-top: 10px; }
+    .desk { flex: 1; display: grid; grid-template-columns: 320px 1fr; min-height: 0; }
+    .list { background: #fff; border-right: 1px solid var(--line); overflow-y: auto; }
+    .list h3 { font-size: .68rem; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); padding: 16px 18px 8px; font-weight: 500; }
+    .conv { display: block; width: 100%; text-align: left; background: none; border: none; border-bottom: 1px solid var(--line); padding: 14px 18px; cursor: pointer; font-family: inherit; color: inherit; position: relative; }
+    .conv:hover { background: var(--bg2); } .conv.sel { background: #fff4ec; box-shadow: inset 3px 0 0 var(--accent); }
+    .conv b { font-weight: 500; } .conv .t { float: right; font-size: .72rem; color: var(--muted); }
+    .conv p { font-size: .84rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; }
+    .conv.unread b::after { content: "New"; margin-left: 8px; background: var(--ok); color: #fff; font-size: .62rem; padding: 2px 7px; border-radius: 999px; letter-spacing: .08em; }
+    .conv.closed { opacity: .55; }
+    .empty { padding: 30px 18px; color: var(--muted); font-size: .9rem; }
+    .chat { display: flex; flex-direction: column; min-height: 0; }
+    .chat-head { background: #fff; border-bottom: 1px solid var(--line); padding: 14px 22px; display: flex; align-items: center; gap: 14px; }
+    .chat-head .who b { font-size: 1.05rem; font-weight: 500; } .chat-head .who span { display: block; font-size: .82rem; color: var(--muted); }
+    .chat-head .btn { margin-left: auto; padding: 8px 14px; background: var(--ink); }
+    .log { flex: 1; overflow-y: auto; padding: 22px; display: flex; flex-direction: column; gap: 10px; }
+    .m { max-width: 70%; padding: 10px 14px; border-radius: 12px; font-size: .95rem; line-height: 1.5; white-space: pre-wrap; word-wrap: break-word; }
+    .m small { display: block; font-size: .68rem; color: var(--muted); margin-top: 4px; }
+    .m.customer { background: #fff; border: 1px solid var(--line); align-self: flex-start; border-bottom-left-radius: 3px; }
+    .m.agent { background: var(--accent); color: #fff; align-self: flex-end; border-bottom-right-radius: 3px; } .m.agent small { color: rgba(255,255,255,.8); }
+    .m.system { align-self: center; background: none; color: var(--muted); font-size: .8rem; }
+    details.ctx { background: #fff; border: 1px dashed var(--line); padding: 10px 14px; font-size: .84rem; color: var(--muted); align-self: stretch; }
+    details.ctx summary { cursor: pointer; } details.ctx pre { white-space: pre-wrap; font-family: inherit; margin-top: 8px; }
+    .reply { display: flex; gap: 10px; padding: 14px 22px; background: #fff; border-top: 1px solid var(--line); }
+    .reply textarea { flex: 1; border: 1px solid var(--line); padding: 11px 14px; font-family: inherit; font-size: .95rem; resize: none; height: 48px; }
+    .reply textarea:focus { outline: none; border-color: var(--accent); }
+    .placeholder { margin: auto; text-align: center; color: var(--muted); }
+    .placeholder b { display: block; font-family: "Cormorant Garamond", serif; font-size: 1.8rem; color: var(--ink); font-weight: 500; }
+    .back { display: none; background: none; border: 1px solid var(--line); width: 36px; height: 36px; font-size: 1.1rem; cursor: pointer; }
+    @media (max-width: 760px) { .back { display: block; } .desk { grid-template-columns: 1fr; } .desk.has-sel .list { display: none; } .desk:not(.has-sel) .chat { display: none; } header h1 { display: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">ZARELL<small>CUSTOMER CARE</small></div>
+    <h1>Live chat desk</h1>
+    <div class="grow"></div>
+    <div class="avail" id="availBox" hidden><span id="availLbl">Available</span><button class="switch on" id="availSw" aria-label="Toggle availability"></button></div>
+    <button class="btn ghost" id="logout" hidden>Sign out</button>
+  </header>
+
+  <form class="login" id="login">
+    <h2>Team sign in</h2>
+    <p>Sign in to answer live chats. Customers see you as online while this page is open and set to Available.</p>
+    <input type="password" id="pw" placeholder="Desk password" autocomplete="current-password" required>
+    <button class="btn" type="submit">Sign in</button>
+    <div class="err" id="err"></div>
+  </form>
+
+  <div class="desk" id="desk" hidden>
+    <aside class="list" id="list"><h3>Chats</h3><div class="empty">Loading…</div></aside>
+    <section class="chat" id="chat"><div class="placeholder"><b>No chat selected</b>New chats appear on the left. You'll hear a chime when a customer writes.</div></section>
+  </div>
+
+<script>
+(function () {
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const time = (t) => new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "now" : m < 60 ? m + "m" : m < 1440 ? Math.round(m / 60) + "h" : new Date(t).toLocaleDateString(); };
+  let token = sessionStorage.getItem("zarell_desk") || "";
+  let sel = null, since = "", available = true, listTimer = null, chatTimer = null, lastUnread = 0, convCache = [];
+
+  async function api(method, q, body) {
+    const r = await fetch("/api/live" + (q || ""), { method, cache: "no-store", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: body ? JSON.stringify(body) : undefined });
+    if (r.status === 401) { signOut(); throw new Error("unauthorised"); }
+    return r.json();
+  }
+  function chime() { try { const a = new (window.AudioContext || window.webkitAudioContext)(); const o = a.createOscillator(), g = a.createGain(); o.connect(g); g.connect(a.destination); o.frequency.value = 880; g.gain.setValueAtTime(.15, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .5); o.start(); o.stop(a.currentTime + .5); } catch (e) {} }
+
+  $("#login").onsubmit = async (e) => {
+    e.preventDefault(); $("#err").textContent = "";
+    try {
+      const r = await fetch("/api/live", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "login", password: $("#pw").value }) });
+      const j = await r.json();
+      if (r.status === 503) return ($("#err").textContent = "The desk isn't set up yet: add an AGENT_PASSWORD environment variable in Netlify and redeploy.");
+      if (!r.ok) return ($("#err").textContent = "That password isn't right.");
+      token = j.token; sessionStorage.setItem("zarell_desk", token); start();
+    } catch (err) { $("#err").textContent = "Couldn't reach the server. Please try again."; }
+  };
+  function signOut() { token = ""; sessionStorage.removeItem("zarell_desk"); clearTimeout(listTimer); clearTimeout(chatTimer); $("#desk").hidden = true; $("#availBox").hidden = true; $("#logout").hidden = true; $("#login").hidden = false; }
+  $("#logout").onclick = async () => { try { await api("POST", "", { action: "presence", available: false }); } catch (e) {} signOut(); };
+  $("#availSw").onclick = async () => {
+    available = !available; $("#availSw").classList.toggle("on", available); $("#availLbl").textContent = available ? "Available" : "Away";
+    try { await api("POST", "", { action: "presence", available }); } catch (e) {}
+  };
+  window.addEventListener("pagehide", () => { if (token) navigator.sendBeacon && fetch("/api/live", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ action: "presence", available: false }) }); });
+
+  function start() {
+    $("#login").hidden = true; $("#desk").hidden = false; $("#availBox").hidden = false; $("#logout").hidden = false;
+    api("POST", "", { action: "presence", available: true }).catch(() => {});
+    loadList();
+  }
+  async function loadList() {
+    clearTimeout(listTimer);
+    try {
+      const j = await api("GET", "?action=convs");
+      convCache = j.convs || [];
+      const open = convCache.filter((c) => !c.closed), closed = convCache.filter((c) => c.closed);
+      const row = (c) => `<button class="conv ${c.unread && c.id !== sel ? "unread" : ""} ${c.closed ? "closed" : ""} ${c.id === sel ? "sel" : ""}" data-id="${c.id}"><span class="t">${ago(c.last ? c.last.t : c.created)}</span><b>${esc(c.name)}</b><p>${c.last ? (c.last.from === "agent" ? "You: " : "") + esc(c.last.text) : ""}</p></button>`;
+      $("#list").innerHTML = `<h3>Open chats (${open.length})</h3>` + (open.length ? open.map(row).join("") : `<div class="empty">No open chats right now.</div>`) + (closed.length ? `<h3>Recently closed</h3>` + closed.map(row).join("") : "");
+      $("#list").querySelectorAll(".conv").forEach((b) => (b.onclick = () => openConv(b.dataset.id)));
+      const unread = convCache.filter((c) => c.unread && c.id !== sel).length;
+      if (unread > lastUnread) chime();
+      lastUnread = unread;
+      document.title = (unread ? `(${unread}) ` : "") + "Customer Care Desk — Zarell";
+    } catch (e) {}
+    listTimer = setTimeout(loadList, 4000);
+  }
+  function openConv(id) {
+    sel = id; since = ""; $("#desk").classList.add("has-sel");
+    const c = convCache.find((x) => x.id === id) || { name: "", email: "" };
+    $("#chat").innerHTML = `<div class="chat-head"><button type="button" class="back" id="back" aria-label="Back to chats">←</button><div class="who"><b>${esc(c.name)}</b><span>${esc(c.email)}</span></div><button class="btn" id="closeChat">Close chat</button></div>
+      <div class="log" id="log"></div>
+      <form class="reply" id="reply"><textarea id="txt" placeholder="Type your reply… (Enter to send)"></textarea><button class="btn" type="submit">Send</button></form>`;
+    $("#back").onclick = () => { sel = null; $("#desk").classList.remove("has-sel"); };
+    $("#closeChat").onclick = async () => { if (!confirm("Close this chat? The customer will see that it has ended.")) return; await api("POST", "", { action: "close", id }); pollConv(); loadList(); };
+    $("#reply").onsubmit = async (e) => { e.preventDefault(); const t = $("#txt").value.trim(); if (!t) return; $("#txt").value = ""; await api("POST", "", { action: "reply", id, text: t }); pollConv(); };
+    $("#txt").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#reply").requestSubmit(); } });
+    pollConv(true); loadList();
+  }
+  async function pollConv(first) {
+    clearTimeout(chatTimer);
+    const id = sel; if (!id) return;
+    try {
+      const j = await api("GET", `?action=conv&id=${encodeURIComponent(id)}&since=${encodeURIComponent(since)}`);
+      if (id !== sel) return;
+      const log = $("#log");
+      if (first && j.conv && j.conv.transcript) log.insertAdjacentHTML("beforeend", `<details class="ctx"><summary>Earlier chat with the AI assistant${j.conv.page ? " · on " + esc(j.conv.page) : ""}</summary><pre>${esc(j.conv.transcript)}</pre></details>`);
+      (j.messages || []).forEach((m) => { since = m.key; log.insertAdjacentHTML("beforeend", `<div class="m ${m.from}">${esc(m.text)}${m.from !== "system" ? `<small>${m.from === "agent" ? "You" : "Customer"} · ${time(m.t)}</small>` : ""}</div>`); });
+      if ((j.messages || []).length) log.scrollTop = log.scrollHeight;
+      const closed = j.closed; $("#reply").style.display = closed ? "none" : ""; $("#closeChat").style.display = closed ? "none" : "";
+    } catch (e) {}
+    chatTimer = setTimeout(pollConv, 2500);
+  }
+  if (token) start();
+})();
+</script>
+</body>
+</html>

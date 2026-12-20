@@ -4,23 +4,17 @@
    from the built-in replies below so shoppers always get a response.
    ============================================================ */
 (function () {
-  const LC = (typeof ZARELL !== "undefined" && ZARELL.liveChat) || {};
   const EMAIL = (typeof ZARELL !== "undefined" && ZARELL.email) || "";
-  /* Is a Customer Care team member available for live chat right now? */
-  function teamOnline() {
-    if (!LC.tidioKey) return false;
-    try {
-      const parts = new Intl.DateTimeFormat("en-AU", { timeZone: LC.timeZone || "Australia/Adelaide", weekday: "short", hour: "numeric", hour12: false }).formatToParts(new Date());
-      const wd = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[parts.find((x) => x.type === "weekday").value];
-      const hr = parseInt(parts.find((x) => x.type === "hour").value, 10) % 24;
-      return (LC.days || [1, 2, 3, 4, 5]).includes(wd) && hr >= (LC.from ?? 9) && hr < (LC.to ?? 17);
-    } catch (e) { return false; }
+  /* Live chat with the Customer Care team (our own /api/live). The team is "online"
+     while someone has the Customer Care desk (care-desk.html) open and set to Available. */
+  async function teamOnline() {
+    try { const r = await fetch("/api/live?action=status", { cache: "no-store" }); if (!r.ok) return false; return !!(await r.json()).online; }
+    catch (e) { return false; }
   }
-  /* Load the live chat provider (Tidio) once a key is set; keep its own bubble hidden — our button opens it. */
-  if (LC.tidioKey) {
-    document.addEventListener("tidioChat-ready", () => { try { window.tidioChatApi.hide(); window.tidioChatApi.on("close", () => window.tidioChatApi.hide()); } catch (e) {} });
-    const s = document.createElement("script"); s.src = "https://code.tidio.co/" + encodeURIComponent(LC.tidioKey) + ".js"; s.async = true; document.head.appendChild(s);
-  }
+  const LIVE_KEY = "zarell_live";
+  let live = null; try { live = JSON.parse(sessionStorage.getItem(LIVE_KEY) || "null"); } catch (e) {}
+  const saveLive = () => { try { live ? sessionStorage.setItem(LIVE_KEY, JSON.stringify(live)) : sessionStorage.removeItem(LIVE_KEY); } catch (e) {} };
+  let livePoll = null;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const fmt = (s) => esc(s)
     .replace(/\[([^\]]+)\]\((product\.html\?id=[a-z0-9]+|shop\.html[^)\s]*|contact\.html|look\.html|capsule\.html)\)/g, '<a href="$2">$1</a>')
@@ -116,15 +110,106 @@
 
   /* ---- Hand-off: live chat or ticket ---- */
   function transcript() { return history.map((m) => (m.role === "user" ? "Customer: " : "Assistant: ") + m.content).join("\n"); }
-  /* Live chat: hand over to a team member if one is online, otherwise raise a ticket. */
-  function liveChat(lastQ) {
+  /* Live chat: connect to a team member if one is online, otherwise raise a ticket. */
+  async function liveChat(lastQ) {
+    if (live) { setLiveUI(true); return; }
     if (lastQ === undefined) { const u = [...history].reverse().find((m) => m.role === "user"); lastQ = u ? u.content : ""; }
-    if (teamOnline() && window.tidioChatApi) {
-      bubble("bot", fmt("Connecting you to a member of our Customer Care team…"));
-      try { if (lastQ) window.tidioChatApi.messageFromVisitor && window.tidioChatApi.messageFromVisitor(lastQ); window.tidioChatApi.show(); window.tidioChatApi.open(); return; } catch (e) {}
+    const checking = bubble("bot typing", "<span></span><span></span><span></span>");
+    const on = await teamOnline();
+    checking.remove();
+    if (!on) {
+      bubble("bot", fmt("No one from our Customer Care team is online right now. Leave your details below and we'll reply by email, usually within one business day."));
+      return ticketForm(lastQ);
     }
-    bubble("bot", fmt("No one from our Customer Care team is online right now. Leave your details below and we'll reply by email, usually within one business day."));
-    ticketForm(lastQ);
+    const d = bubble("bot care", `<strong>Chat with our Customer Care team</strong><p class="zc-note">A team member is online now.</p>
+      <form class="zc-tf">
+        <input name="name" placeholder="Your name" required autocomplete="name">
+        <input name="email" type="email" placeholder="Email (in case we get disconnected)" required autocomplete="email">
+        <textarea name="message" rows="2" placeholder="Your message" required></textarea>
+        <button class="btn btn--sm btn--block" type="submit">Start live chat</button>
+      </form>`);
+    const f = d.querySelector("form");
+    if (lastQ) f.message.value = lastQ;
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      const btn = f.querySelector("button"); btn.disabled = true; btn.textContent = "Connecting…";
+      try {
+        const r = await fetch("/api/live", { method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "start", name: f.name.value, email: f.email.value, message: f.message.value, transcript: transcript(), page: location.pathname }) });
+        const j = await r.json();
+        if (!r.ok || !j.id) throw new Error(j.error || "start_failed");
+        live = { id: j.id, token: j.token, name: f.name.value.split(" ")[0], since: "" }; saveLive();
+        d.remove();
+        setLiveUI(true);
+        bubble("sys", "You're connected. A member of our team will reply here shortly.");
+        pollLive();
+      } catch (err) {
+        btn.disabled = false; btn.textContent = "Start live chat";
+        d.insertAdjacentHTML("beforeend", `<p class="zc-note">We couldn't connect you just now. Please raise a ticket instead.</p>`);
+      }
+    };
+  }
+  function setLiveUI(on) {
+    const w = document.getElementById("zchat"); if (!w) return;
+    w.classList.toggle("is-live", on);
+    const sub = document.getElementById("zcSub");
+    if (sub) sub.textContent = on ? "Live chat with our team" : (aiOn ? "AI assistant · replies instantly" : "Instant answers · our team is here too");
+    const inp = document.getElementById("zcIn"); if (inp) inp.placeholder = on ? "Message our team…" : "Ask about a piece, sizing, delivery…";
+    const end = document.getElementById("zcEnd"); if (end) end.hidden = !on;
+    clearTimeout(livePoll);
+    if (on) livePoll = setTimeout(pollLive, 300);
+  }
+  let pollBusy = false;
+  async function pollLive() {
+    clearTimeout(livePoll);
+    if (!live) return;
+    if (!pollBusy) {
+      pollBusy = true;
+      try {
+        const r = await fetch(`/api/live?action=poll&id=${encodeURIComponent(live.id)}&token=${encodeURIComponent(live.token)}&since=${encodeURIComponent(live.since || "")}`, { cache: "no-store" });
+        if (r.status === 404) { endLive(true); return; }
+        const j = await r.json();
+        const panelOpen = document.getElementById("zcPanel") && document.getElementById("zcPanel").classList.contains("open");
+        (j.messages || []).forEach((m) => {
+          live.since = m.key;
+          if (m.from === "customer" && live.mine && live.mine[m.key]) return;
+          if (m.from === "customer" && live.shown && live.shown[m.key]) return;
+          live.shown = live.shown || {}; live.shown[m.key] = 1;
+          if (m.from === "agent") { bubble("agent", `<span class="zc-who">Zarell team</span>` + fmt(m.text)); if (!panelOpen) unread(1); }
+          else if (m.from === "system") bubble("sys", esc(m.text));
+          else bubble("user", esc(m.text));
+        });
+        saveLive();
+        if (j.closed) { bubble("sys", "This chat has ended. You can keep chatting with our AI assistant, or start a new live chat any time."); endLive(false); return; }
+      } catch (e) {}
+      pollBusy = false;
+    }
+    const open = document.getElementById("zcPanel") && document.getElementById("zcPanel").classList.contains("open");
+    livePoll = setTimeout(pollLive, open ? 2500 : 8000);
+  }
+  async function sendLive(text) {
+    bubble("user", esc(text));
+    clearTimeout(livePoll); pollBusy = true;
+    try {
+      const r = await fetch("/api/live", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "send", id: live.id, token: live.token, text }) });
+      const j = await r.json();
+      if (r.ok && j.key) { live.mine = live.mine || {}; live.mine[j.key] = 1; saveLive(); }
+      else if (r.status === 409 || r.status === 404) { bubble("sys", "This chat has ended."); endLive(false); }
+    } catch (e) { bubble("sys", "Message not sent. Please check your connection."); }
+    pollBusy = false;
+    if (live) pollLive();
+  }
+  async function endLive(silent) {
+    pollBusy = false;
+    if (live && !silent) {
+      try { await fetch("/api/live", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "end", id: live.id, token: live.token }) }); } catch (e) {}
+    }
+    live = null; saveLive(); setLiveUI(false);
+  }
+  function unread(n) {
+    const f = document.getElementById("zcFab"); if (!f) return;
+    let b = f.querySelector(".zc-badge"); if (!b) { b = document.createElement("span"); b.className = "zc-badge"; b.textContent = "0"; f.appendChild(b); }
+    b.textContent = String((parseInt(b.textContent, 10) || 0) + n);
   }
   function handoffCard(lastQ) {
     const d = bubble("bot care", `<strong>How would you like our team to help?</strong>
@@ -166,6 +251,7 @@
   async function send(text) {
     text = (text || "").trim(); if (!text) return;
     const chips = document.getElementById("zcChips"); if (chips) chips.remove();
+    if (live) return sendLive(text);
     bubble("user", esc(text));
     history.push({ role: "user", content: text });
     const typing = bubble("bot typing", "<span></span><span></span><span></span>");
@@ -185,6 +271,7 @@
         <div class="zc-head">
           <div class="zc-av">Z</div>
           <div><strong>Zarell Customer Care</strong><span id="zcSub">AI assistant · replies instantly</span></div>
+          <button class="zc-end" id="zcEnd" type="button" hidden>End chat</button>
           <button class="zc-x" id="zcX" aria-label="Close chat">×</button>
         </div>
         <div class="zc-log" id="zcLog"></div>
@@ -205,6 +292,8 @@
           history.forEach((m) => bubble(m.role === "user" ? "user" : "bot", m.role === "user" ? esc(m.content) : fmt(m.content)));
         } else bubble("bot", fmt("Welcome to Zarell ✦ Discover pieces from designers around the world. What are you shopping for today?"));
       }
+      const b = document.querySelector("#zcFab .zc-badge"); if (b) b.remove();
+      if (live) { const c = document.getElementById("zcChips"); if (c) c.remove(); setLiveUI(true); }
       setTimeout(() => document.getElementById("zcIn").focus(), 100);
     };
     const close = () => { panel.classList.remove("open"); w.classList.remove("is-open"); };
@@ -214,6 +303,8 @@
     document.querySelectorAll("#zcChips button").forEach((b) => b.addEventListener("click", () => send(b.textContent)));
     document.getElementById("zcLive").addEventListener("click", () => { if (!panel.classList.contains("open")) open(); const c = document.getElementById("zcChips"); if (c) c.remove(); liveChat(); });
     document.getElementById("zcTicket").addEventListener("click", () => { if (!panel.classList.contains("open")) open(); const c = document.getElementById("zcChips"); if (c) c.remove(); ticketForm(""); });
+    document.getElementById("zcEnd").addEventListener("click", () => { bubble("sys", "You ended the live chat."); endLive(false); });
+    if (live) { live.shown = {}; live.mine = {}; live.since = ""; setLiveUI(true); }
     window.zarellChat = open;
     window.zarellTicket = (msg) => { open(); const c = document.getElementById("zcChips"); if (c) c.remove(); ticketForm(typeof msg === "string" ? msg : ""); };
     window.zarellLiveChat = () => { open(); const c = document.getElementById("zcChips"); if (c) c.remove(); liveChat(); };

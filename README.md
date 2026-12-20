@@ -28,6 +28,13 @@ Real photos: drop images in `/assets` and swap the `.ph` gradient blocks for `<i
 Products show drawn illustrations (in each product's colour) from `js/art.js` until you add photos.
 To use a real photo, add `img: "assets/products/your-photo.jpg"` to that product in `js/data.js`.
 
+## Live chat (built in)
+- Shoppers tap **Live chat** in the chat window. If a team member is online they chat in real time; if not, they're offered a ticket.
+- Team desk: **/care-desk.html** (not linked anywhere, hidden from search engines). Sign in with the desk password.
+  You show as *online* while the desk is open and set to **Available**; switch to **Away** or close it to go offline.
+- Set it up: Netlify → Environment variables → add `AGENT_PASSWORD` (choose a strong password, scope: Functions) → redeploy.
+- Server: `netlify/functions/live.mjs` (`/api/live`), chats stored in Netlify Blobs store `livechat`.
+
 ## Customer Care (AI chat, live chat, tickets)
 - AI assistant (`netlify/functions/chat.mjs`, `/api/chat`) uses Claude Haiku through **Netlify AI Gateway**:
   no API key needed on a credit-based Netlify plan (Free / Personal / Pro). On an older plan, add your own

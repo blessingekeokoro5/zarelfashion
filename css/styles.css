@@ -753,3 +753,14 @@ h1 em, h2 em { font-style: italic; color: var(--accent-deep); }
 }
 .ha1 .pimg { object-position: center 72%; }
 .ha2 .pimg { object-position: center 30%; }
+
+/* Live chat */
+.zc-msg.agent { background: #fff; border: 1px solid var(--accent); border-bottom-left-radius: 3px; align-self: flex-start; }
+.zc-who { display: block; font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-deep); margin-bottom: 3px; }
+.zc-msg.sys { align-self: center; background: none; color: var(--muted); font-size: .76rem; text-align: center; padding: 2px 10px; max-width: 100%; }
+.zc-note { font-size: .8rem; color: var(--muted); margin: 4px 0 0; }
+.zc-end { margin-left: auto; background: var(--accent); border: none; color: #fff; font-family: var(--font-body); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; padding: 7px 10px; border-radius: 999px; cursor: pointer; }
+.zc-end + .zc-x { margin-left: 8px; }
+#zchat.is-live .zc-av { background: #2e8b57; }
+#zchat.is-live #zcLive { opacity: .5; pointer-events: none; }
+.zc-badge { position: absolute; top: -4px; right: -4px; min-width: 22px; height: 22px; border-radius: 999px; background: #2e8b57; color: #fff; font-size: .72rem; display: grid; place-items: center; border: 2px solid #fff; }
