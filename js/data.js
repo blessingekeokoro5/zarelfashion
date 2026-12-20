@@ -13,16 +13,17 @@ const ZARELL = {
   location: "Australia",
   currency: "AUD",
   freeShipOver: 250,
-  socials: { instagram: "#", facebook: "#", tiktok: "#", pinterest: "#" },
+  socials: { instagram: "#", tiktok: "#", youtube: "#", snapchat: "#", facebook: "#", pinterest: "#" },  // ← paste your profile links here
   formAccessKey: ""  // ← add your Web3Forms access key for contact/newsletter delivery
 };
 
 /* Shopping categories (drive the nav & filters) */
-const CATEGORIES = ["Women", "Men", "Dresses", "Wedding", "Bubu Gowns", "Bags", "Slides", "Shoes", "Hair & Wigs"];
+const CATEGORIES = ["Women", "Men", "Dresses", "Wedding", "Bubu Gowns", "Bags", "Slides", "Shoes", "Sunglasses", "Jewellery", "Hair & Wigs"];
 
 /* Sub-categories shown as filter chips (shop.html?cat=…&type=…) */
 const SUBTYPES = {
   "Wedding": ["Wedding Dresses", "Asoebi Dresses", "Bridal Accessories"],
+  "Jewellery": ["Earrings", "Necklaces", "Bracelets", "Rings"],
   "Hair & Wigs": ["Braided Wigs", "Weavon Wigs", "Lace Wigs", "Closure Wigs", "Bundles"]
 };
 
@@ -232,7 +233,47 @@ const PRODUCTS = [
     desc: "Silky bone-straight human-hair weavon on a comfortable unit, sleek and swingy." },
   { id: "z83", name: "Body Wave Weavon Wig", cat: "Hair & Wigs", type: "Weavon Wigs", brand: "Lagos Atelier", price: 440, ph: "p3",
     colours: [{ name: "Natural Black", hex: "#1c1712" }, { name: "Chestnut", hex: "#6a4326" }], sizes: ["18\"", "22\"", "26\""],
-    desc: "Soft, bouncy body-wave human hair with natural movement." }
+    desc: "Soft, bouncy body-wave human hair with natural movement." },
+
+  /* --- Sunglasses (placeholders) --- */
+  { id: "z90", name: "Oversized Square Sunglasses", cat: "Sunglasses", brand: "Vesper", price: 280, ph: "p4", isNew: true,
+    colours: [{ name: "Black", hex: "#17150f" }, { name: "Tortoise", hex: "#6b4a2a" }],
+    desc: "Bold oversized acetate frames with UV400 lenses, instant glamour." },
+  { id: "z91", name: "Cat-Eye Sunglasses", cat: "Sunglasses", brand: "Vesper", price: 260, ph: "p2", isNew: true,
+    colours: [{ name: "Black", hex: "#17150f" }, { name: "Ivory", hex: "#efe7d8" }],
+    desc: "A sharp, lifted cat-eye in polished acetate, retro with a modern edge." },
+  { id: "z92", name: "Gold Aviator Sunglasses", cat: "Sunglasses", brand: "Hudson & Co", price: 240, ph: "p6",
+    colours: [{ name: "Gold", hex: "#c9a24e" }, { name: "Silver", hex: "#b9bcc0" }],
+    desc: "Fine metal aviators with gradient lenses, the forever classic." },
+  { id: "z93", name: "Acetate Round Sunglasses", cat: "Sunglasses", brand: "Moreau", price: 240, was: 300, ph: "p3",
+    colours: [{ name: "Tortoise", hex: "#6b4a2a" }, { name: "Black", hex: "#17150f" }],
+    desc: "Hand-polished round frames with a timeless silhouette." },
+
+  /* --- Jewellery (placeholders) --- */
+  { id: "z95", name: "18k Gold Vermeil Hoops", cat: "Jewellery", type: "Earrings", brand: "Vesper", price: 180, ph: "p2", isNew: true,
+    colours: [{ name: "Gold", hex: "#c9a24e" }, { name: "Silver", hex: "#b9bcc0" }],
+    desc: "Hand-finished gold vermeil hoops, the everyday finishing touch." },
+  { id: "z96", name: "Pearl Drop Earrings", cat: "Jewellery", type: "Earrings", brand: "Vesper", price: 140, ph: "p7",
+    colours: [{ name: "Pearl", hex: "#efe9dc" }],
+    desc: "Lustrous freshwater pearls on a fine gold hook." },
+  { id: "z97", name: "Herringbone Chain Necklace", cat: "Jewellery", type: "Necklaces", brand: "Vesper", price: 220, ph: "p6", isNew: true,
+    colours: [{ name: "Gold", hex: "#c9a24e" }],
+    desc: "A liquid-smooth herringbone chain that sits beautifully at the collarbone." },
+  { id: "z98", name: "Gemstone Pendant Necklace", cat: "Jewellery", type: "Necklaces", brand: "Lagos Atelier", price: 190, ph: "p2",
+    colours: [{ name: "Emerald", hex: "#1f5c45" }, { name: "Ruby", hex: "#9b1d2e" }],
+    desc: "A single faceted stone on a delicate chain, a quiet statement." },
+  { id: "z99", name: "Chunky Gold Cuff Bracelet", cat: "Jewellery", type: "Bracelets", brand: "Sahel", price: 210, ph: "p3",
+    colours: [{ name: "Gold", hex: "#c9a24e" }],
+    desc: "A sculptural open cuff with a high-polish finish." },
+  { id: "z100", name: "Crystal Tennis Bracelet", cat: "Jewellery", type: "Bracelets", brand: "Vesper", price: 260, was: 320, ph: "p7",
+    colours: [{ name: "Silver", hex: "#c7cacf" }, { name: "Gold", hex: "#c9a24e" }],
+    desc: "A continuous line of hand-set crystals, made to sparkle." },
+  { id: "z101", name: "Gold Signet Ring", cat: "Jewellery", type: "Rings", brand: "Moreau", price: 150, ph: "p6",
+    colours: [{ name: "Gold", hex: "#c9a24e" }], sizes: ["5", "6", "7", "8", "9"],
+    desc: "A classic polished signet, ready to be stacked or worn alone." },
+  { id: "z102", name: "Solitaire Cocktail Ring", cat: "Jewellery", type: "Rings", brand: "Vesper", price: 170, ph: "p2", isNew: true,
+    colours: [{ name: "Silver", hex: "#c7cacf" }, { name: "Gold", hex: "#c9a24e" }], sizes: ["5", "6", "7", "8", "9"],
+    desc: "A single sparkling stone on a fine band, made for celebrations." }
 ];
 
 /* Designer houses stocked (for "Shop the Brand") */

@@ -59,7 +59,7 @@
     const found = findProducts(q);
     if (found.length)
       return "Here's what I found:\n" + found.map((p) => `• [${p.name}](product.html?id=${p.id}) · $${p.price}`).join("\n") + "\nWould you like help with sizing or colours?";
-    return "I'm not sure about that one, but our team can help straight away on WhatsApp. You can also browse [Dresses](shop.html?cat=Dresses), [Wedding](shop.html?cat=Wedding), [Bubu Gowns](shop.html?cat=Bubu%20Gowns), [Women](shop.html?cat=Women), [Men](shop.html?cat=Men), [Bags](shop.html?cat=Bags), [Slides](shop.html?cat=Slides), [Shoes](shop.html?cat=Shoes) or [Hair & Wigs](shop.html?cat=Hair%20%26%20Wigs).";
+    return "I'm not sure about that one, but our team can help straight away on WhatsApp. You can also browse [Dresses](shop.html?cat=Dresses), [Wedding](shop.html?cat=Wedding), [Bubu Gowns](shop.html?cat=Bubu%20Gowns), [Women](shop.html?cat=Women), [Men](shop.html?cat=Men), [Bags](shop.html?cat=Bags), [Slides](shop.html?cat=Slides), [Shoes](shop.html?cat=Shoes), [Sunglasses](shop.html?cat=Sunglasses), [Jewellery](shop.html?cat=Jewellery) or [Hair & Wigs](shop.html?cat=Hair%20%26%20Wigs).";
   }
 
   async function ask(q) {

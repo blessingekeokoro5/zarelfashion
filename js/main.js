@@ -88,7 +88,7 @@ const ICONS = {
 const WOMEN_TYPES = ["Jumpsuits", "Two-Piece", "Three-Piece"];
 const MEN_TYPES = ["Shirts", "Blazers", "Pants", "Two-Piece", "Shorts", "Suits"];
 const TYPE_MAP = { Women: WOMEN_TYPES, Men: MEN_TYPES };
-const SHOP_CATS = ["Bubu Gowns", "Bags", "Slides", "Shoes"];
+const SHOP_CATS = ["Bubu Gowns", "Bags", "Slides", "Shoes", "Sunglasses"];
 const WOMEN_CATS = ["Women", "Dresses", "Wedding", "Bubu Gowns"];
 const typeUrl = (c, t) => `shop.html?cat=${encodeURIComponent(c)}&type=${encodeURIComponent(t)}`;
 function subDropdown(c, title) { return `<div class="cat-drop cat-drop--sm"><div><h5>${title}</h5><a href="${catUrl(c)}">All ${c}</a>${SUBTYPES[c].map((t) => `<a href="${typeUrl(c, t)}">${t}</a>`).join("")}</div></div>`; }   /* "Women" shows all of these */
@@ -126,7 +126,7 @@ function catDropdown(gender) {
   return `<div class="cat-drop">
     <div><h5>Shop ${gender}</h5><a href="shop.html?cat=${encodeURIComponent(gender)}">All ${gender}</a>${gender === "Women" ? `<a href="${catUrl("Dresses")}">Dresses</a><a href="${catUrl("Bubu Gowns")}">Bubu Gowns</a>` : ""}<a href="shop.html?cat=New In">New In</a><a href="shop.html?cat=Sale">Sale</a></div>
     ${typesColumn(gender)}
-    <div><h5>Categories</h5>${SHOP_CATS.map((c) => `<a href="${catUrl(c)}">${c}</a>`).join("")}<a href="look.html">Shop the Look</a></div>
+    <div><h5>Categories</h5>${SHOP_CATS.concat(["Jewellery"]).map((c) => `<a href="${catUrl(c)}">${c}</a>`).join("")}<a href="look.html">Shop the Look</a></div>
     ${brandColumnHtml()}
   </div>`;
 }
@@ -137,6 +137,7 @@ function buildHeader() {
     + `<li class="cat-item"><a href="${catUrl("Dresses")}">Dresses <span class="cc">▾</span></a>${dressDropdown()}</li>`
     + `<li class="cat-item"><a href="${catUrl("Wedding")}">Wedding <span class="cc">▾</span></a>${subDropdown("Wedding", "Shop Wedding")}</li>`
     + SHOP_CATS.map((c) => `<li class="cat-item"><a href="${catUrl(c)}">${c}</a></li>`).join("")
+    + `<li class="cat-item"><a href="${catUrl("Jewellery")}">Jewellery <span class="cc">▾</span></a>${subDropdown("Jewellery", "Shop Jewellery")}</li>`
     + `<li class="cat-item"><a href="${catUrl("Hair & Wigs")}">Hair &amp; Wigs <span class="cc">▾</span></a>${subDropdown("Hair & Wigs", "Shop Hair")}</li>`;
   const brands = (typeof BRANDS !== "undefined") ? BRANDS : [];
   const mDrawer = `
@@ -156,7 +157,7 @@ function buildHeader() {
           <li class="m-sub-h">By Style</li>${DRESS_STYLES.map((t) => `<li><a href="${dressUrl("style", t)}">${t}</a></li>`).join("")}
           <li class="m-sub-h">By Length</li>${DRESS_LENGTHS.map((l) => `<li><a href="${dressUrl("length", l)}">${l}</a></li>`).join("")}
         </ul></li>
-      ${["Wedding", "Hair & Wigs"].map((c) => `<li class="m-acc"><div class="m-acc-head"><a href="${catUrl(c)}">${c}</a><button type="button" class="m-chev" onclick="zToggle(this)">▾</button></div>
+      ${["Wedding", "Jewellery", "Hair & Wigs"].map((c) => `<li class="m-acc"><div class="m-acc-head"><a href="${catUrl(c)}">${c}</a><button type="button" class="m-chev" onclick="zToggle(this)">▾</button></div>
         <ul class="m-acc-body">${SUBTYPES[c].map((t) => `<li><a href="${typeUrl(c, t)}">${t}</a></li>`).join("")}</ul></li>`).join("")}
       ${SHOP_CATS.map((c) => `<li><a href="${catUrl(c)}">${c}</a></li>`).join("")}
       <li><a class="sale" href="shop.html?cat=Sale">Sale</a></li>
@@ -209,91 +210,79 @@ function zVoice() {
   r.onresult = (ev) => { const s = ev.results[0][0].transcript || ""; const i = document.getElementById("zSearchInput"); if (i) i.value = s; if (s) location.href = "shop.html?q=" + encodeURIComponent(s); };
   try { r.start(); } catch (e) {}
 }
+const SOCIAL_ICONS = {
+  instagram: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg>',
+  tiktok: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M16.6 3c.4 2.2 1.8 3.6 4 3.9v3.1c-1.5 0-2.9-.4-4-1.2v6.4c0 3.4-2.6 5.8-5.8 5.8S5 18.5 5 15.3c0-3.3 2.8-5.9 6.3-5.6v3.2c-1.6-.3-3.1.8-3.1 2.4 0 1.4 1.1 2.5 2.5 2.5 1.5 0 2.6-1.1 2.6-2.9V3h3.3z"/></svg>',
+  youtube: '<svg viewBox="0 0 24 24" width="26" height="22" fill="currentColor"><path d="M22.5 7.2c-.2-1.4-1-2.4-2.4-2.6C18 4.3 12 4.3 12 4.3s-6 0-8.1.3C2.5 4.8 1.7 5.8 1.5 7.2 1.2 9 1.2 12 1.2 12s0 3 .3 4.8c.2 1.4 1 2.4 2.4 2.6 2.1.3 8.1.3 8.1.3s6 0 8.1-.3c1.4-.2 2.2-1.2 2.4-2.6.3-1.8.3-4.8.3-4.8s0-3-.3-4.8zM9.8 15.3V8.7l5.7 3.3-5.7 3.3z"/></svg>',
+  snapchat: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2.5c3.1 0 5.3 2.4 5.3 5.4v2.4c.5.2 1.1 0 1.6-.2.6-.2 1.2.5.7 1-.6.6-1.6.9-2.3 1.2.3 1.4 1.8 3.3 3.8 3.9.5.1.4.8 0 1-.8.4-1.8.5-2.4.7-.2.6-.1 1.4-.9 1.4-.7 0-1.4-.3-2.4 0-1.2.4-2 1.8-3.4 1.8s-2.2-1.4-3.4-1.8c-1-.3-1.7 0-2.4 0-.8 0-.7-.8-.9-1.4-.6-.2-1.6-.3-2.4-.7-.4-.2-.5-.9 0-1 2-.6 3.5-2.5 3.8-3.9-.7-.3-1.7-.6-2.3-1.2-.5-.5.1-1.2.7-1 .5.2 1.1.4 1.6.2V7.9c0-3 2.2-5.4 5.3-5.4z"/></svg>',
+  facebook: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2a10 10 0 0 0-1.6 19.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.3v7A10 10 0 0 0 12 2z"/></svg>',
+  pinterest: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.6 19.3c-.1-.8-.2-2 0-2.9l1.2-5s-.3-.6-.3-1.5c0-1.4.8-2.5 1.8-2.5.9 0 1.3.7 1.3 1.5 0 .9-.6 2.2-.9 3.4-.2 1 .5 1.9 1.6 1.9 1.9 0 3.3-2 3.3-4.9 0-2.6-1.8-4.4-4.5-4.4-3 0-4.8 2.3-4.8 4.6 0 .9.4 1.9.8 2.4.1.1.1.2.1.3l-.3 1.2c0 .2-.2.3-.4.2-1.4-.6-2.2-2.6-2.2-4.2 0-3.4 2.5-6.6 7.2-6.6 3.8 0 6.7 2.7 6.7 6.3 0 3.8-2.4 6.8-5.7 6.8-1.1 0-2.2-.6-2.5-1.3l-.7 2.6c-.2 1-.9 2.2-1.4 2.9A10 10 0 1 0 12 2z"/></svg>'
+};
 function buildFooter() {
   const y = new Date().getFullYear();
   const s = ZARELL.socials || {};
+  const wa = ZARELL.whatsapp ? `https://wa.me/${ZARELL.whatsapp}` : "contact.html";
   const pays = ["Visa", "Mastercard", "AMEX", "PayPal", "Apple&nbsp;Pay", "G&nbsp;Pay", "Afterpay", "Zip", "Klarna"];
+  const socials = ["instagram", "tiktok", "youtube", "snapchat", "facebook", "pinterest"]
+    .map((k) => `<a href="${s[k] || "#"}" target="_blank" rel="noopener" aria-label="${k.charAt(0).toUpperCase() + k.slice(1)}">${SOCIAL_ICONS[k]}</a>`).join("");
   return `
-    <footer class="site-footer">
-      <div class="foot-news"><div class="container foot-news-in">
-        <div class="fn-copy"><span class="fn-tag">The List</span>
-          <div><strong>Sign up &amp; save 10% on your first order</strong>
-          <p>New collections, private sales &amp; styling notes, straight to your inbox.</p></div>
-        </div>
-        <form class="fn-form" data-form="Newsletter" data-success="Welcome to Zarell — check your inbox.">
-          <input type="email" placeholder="Your email address" required>
-          <button type="submit" class="btn btn--light">Sign up</button>
-        </form>
-      </div><div class="form-success" style="display:none;color:#fff;text-align:center;margin-top:10px"></div></div>
-
+    <footer class="site-footer ft2">
       <div class="container">
-      <div class="footer-grid">
-        <div class="footer-brand">
-          <a class="brand" href="index.html">${ZARELL.name}</a>
-          <p class="fb-kicker">Luxury Fashion House</p>
-          <p>${ZARELL.blurb}</p>
-          <p class="fb-loc">📍 ${ZARELL.location}</p>
-          <div class="socials">
-            <a href="${s.instagram || "#"}" target="_blank" rel="noopener">Instagram</a>
-            <a href="${s.tiktok || "#"}" target="_blank" rel="noopener">TikTok</a>
-            <a href="${s.facebook || "#"}" target="_blank" rel="noopener">Facebook</a>
-            <a href="${s.pinterest || "#"}" target="_blank" rel="noopener">Pinterest</a>
+        <div class="ft2-top">
+          <div class="ft2-brand">
+            <h4>Shop faster with us</h4>
+            <a class="ft2-wa" href="${wa}?text=${encodeURIComponent("Hi Zarell, I'd like to shop")}" target="_blank" rel="noopener">
+              <svg viewBox="0 0 32 32" width="26" height="26" fill="currentColor"><path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 7L3 29l6.4-2c2 1.1 4.3 1.7 6.6 1.7 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm6 15.4c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.6 5.8 5 .8.3 1.4.5 1.9.7.8.3 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg>
+              <span><small>Order &amp; chat on</small>WhatsApp</span></a>
+            <a class="ft2-chat" href="#" onclick="window.zarellChat && zarellChat(); return false;">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5h16v11H9l-5 4z"/></svg>
+              <span><small>Ask our</small>Zarell Assistant</span></a>
+          </div>
+          <div class="ft2-col"><h4>Help</h4>
+            <a href="contact.html">Help Centre</a>
+            <a href="${wa}" target="_blank" rel="noopener">Track Order</a>
+            <a href="about.html#imported">Shipping Info</a>
+            <a href="contact.html">Returns</a>
+            <a href="contact.html">Contact Us</a>
+          </div>
+          <div class="ft2-col"><h4>Company</h4>
+            <a href="about.html">About Zarell</a>
+            <a href="about.html#imported">How We Source</a>
+            <a href="reviews.html">Client Reviews</a>
+            <a href="contact.html">Careers</a>
+            <a href="contact.html">Stockists &amp; Wholesale</a>
+          </div>
+          <div class="ft2-col"><h4>Quick Links</h4>
+            <a href="shop.html?cat=New In">New In</a>
+            <a href="contact.html">Size Guide</a>
+            <a href="look.html">Shop the Look</a>
+            <a href="capsule.html">Zarell Capsule</a>
+            <a href="contact.html">Gift Cards</a>
+          </div>
+          <div class="ft2-sign">
+            <h4>Sign up for discounts + updates</h4>
+            <form class="ft2-form" data-form="Newsletter" data-success="Thank you, you are on the list. Watch out for your welcome offer.">
+              <input type="text" placeholder="Phone number or email" required aria-label="Phone number or email">
+              <button type="submit" aria-label="Sign up">›</button>
+              <div class="form-success" style="display:none"></div>
+            </form>
+            <p class="ft2-fine">Save 10% on your first order and hear about new arrivals and private sales first. By signing up you agree to receive marketing messages from Zarell by email or SMS. You can unsubscribe at any time; reply STOP to opt out of texts. See our <a href="contact.html">Terms</a> and <a href="contact.html">Privacy Policy</a>.</p>
+            <div class="ft2-social">${socials}</div>
           </div>
         </div>
-        <div><h4>Shop</h4>
-          <a href="shop.html?cat=Women">Women</a>
-          <a href="shop.html?cat=Men">Men</a>
-          <a href="shop.html?cat=Dresses">Dresses</a>
-          <a href="shop.html?cat=Wedding">Wedding &amp; Asoebi</a>
-          <a href="shop.html?cat=Bubu%20Gowns">Bubu Gowns</a>
-          <a href="shop.html?cat=Bags">Bags</a>
-          <a href="shop.html?cat=Slides">Slides</a>
-          <a href="shop.html?cat=Shoes">Shoes</a>
-          <a href="shop.html?cat=Hair%20%26%20Wigs">Hair &amp; Wigs</a>
-          <a href="capsule.html">Zarell Capsule</a>
-        </div>
-        <div><h4>Customer Care</h4>
-          <a href="https://wa.me/${ZARELL.whatsapp}" target="_blank" rel="noopener">WhatsApp us</a>
-          <a href="contact.html">Contact us</a>
-          <a href="contact.html">FAQs</a>
-          <a href="contact.html">Delivery &amp; Shipping</a>
-          <a href="contact.html">Returns &amp; Exchanges</a>
-          <a href="contact.html">Size &amp; Fit Guide</a>
-          <a href="contact.html">Track your order</a>
-        </div>
-        <div><h4>The House</h4>
-          <a href="about.html">About Zarell</a>
-          <a href="look.html">Shop the Look</a>
-          <a href="shop.html?cat=Sale">On Sale</a>
-          <a href="contact.html">Careers</a>
-          <a href="contact.html">Stockists &amp; Wholesale</a>
-          <a href="contact.html">Gift Cards</a>
-        </div>
-        <div><h4>Policies</h4>
-          <a href="contact.html">Terms &amp; Conditions</a>
-          <a href="contact.html">Privacy Policy</a>
-          <a href="contact.html">Returns &amp; Warranty</a>
-          <a href="contact.html">Cookies Policy</a>
-        </div>
-        <div class="foot-trust">
-          <h4>Shop with confidence</h4>
-          <span class="ft-li">✦ Imported from overseas</span>
-          <span class="ft-li">✦ Free express shipping over ${money(ZARELL.freeShipOver)}</span>
-          <span class="ft-li">✦ 30-day returns</span>
-          <a class="ft-link" href="reviews.html">Client reviews →</a>
-        </div>
-      </div>
 
-      <div class="footer-pay">
-        <span class="fp-secure">🔒 Guaranteed safe &amp; secure checkout</span>
-        <div class="fp-icons">${pays.map((p) => `<span class="pay-chip">${p}</span>`).join("")}</div>
-      </div>
+        <div class="footer-pay">
+          <span class="fp-secure">🔒 Guaranteed safe &amp; secure checkout</span>
+          <div class="fp-icons">${pays.map((p) => `<span class="pay-chip">${p}</span>`).join("")}</div>
+        </div>
 
-      <div class="footer-bottom">
-        <span>© ${y} ${ZARELL.name}. All rights reserved.</span>
-        <span>Free shipping over ${money(ZARELL.freeShipOver)} · 30-day returns</span>
+        <div class="ft2-bottom">
+          <span>© ${y} ${ZARELL.name}. All rights reserved.</span>
+          <nav><a href="contact.html">Promo T&amp;Cs</a><a href="contact.html">Privacy Policy</a><a href="contact.html">Terms of Service</a><a href="contact.html">Returns Policy</a></nav>
+        </div>
       </div>
-      </div>
+      <button class="ft2-top-btn" type="button" aria-label="Back to top" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg></button>
     </footer>`;
 }
 function injectChrome() {

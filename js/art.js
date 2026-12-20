@@ -49,6 +49,15 @@ const ZART = {
   tiara: { b: "M36 176 Q100 154 164 176 L164 188 Q100 168 36 188 Z M58 170 L68 130 L80 164 Z M88 162 L100 100 L112 162 Z M120 164 L132 130 L142 170 Z", d: "M100 130 h0.1 M68 150 h0.1 M132 150 h0.1 M52 178 h0.1 M76 172 h0.1 M124 172 h0.1 M148 178 h0.1" },
   drops: { b: "M66 146 Q48 176 66 194 Q84 176 66 146 Z M134 146 Q116 176 134 194 Q152 176 134 146 Z", d: "M66 104 L66 146 M134 104 L134 146 M60 104 Q66 96 72 104 M128 104 Q134 96 140 104" },
   gele: { b: "M36 158 Q50 70 100 58 Q150 70 164 158 Q100 176 36 158 Z", d: "M100 60 L100 168 M72 70 L60 160 M128 70 L140 160 M86 64 L80 166 M114 64 L120 166 M40 150 Q100 166 160 150" },
+  cateye: { b: "M22 118 Q24 100 90 108 Q92 146 60 150 Q28 148 22 118 Z M178 118 Q176 100 110 108 Q108 146 140 150 Q172 148 178 118 Z", d: "M90 114 Q100 104 110 114 M22 112 L10 102 M178 112 L190 102" },
+  aviator: { b: "M28 112 L90 112 Q94 160 62 166 Q30 162 28 112 Z M110 112 L172 112 Q170 162 138 166 Q106 160 110 112 Z", d: "M28 106 L172 106 M90 112 Q100 102 110 112 M28 106 L14 96 M172 106 L186 96" },
+  round: { r: '<circle cx="62" cy="134" r="32"/><circle cx="138" cy="134" r="32"/>', d: "M94 130 Q100 120 106 130 M30 126 L14 114 M170 126 L186 114" },
+  necklace: { h: "M44 50 Q100 210 156 50", b: "M100 158 Q84 182 100 202 Q116 182 100 158 Z", d: "M100 150 L100 158" },
+  chain: { h: "M40 50 Q100 220 160 50", d: "M44 62 L48 64 M54 88 L58 90 M66 112 L70 114 M80 132 L84 133 M96 142 L104 142 M116 132 L120 133 M130 112 L134 114 M142 88 L146 90 M152 62 L156 64" },
+  cuff: { r: '<path d="M44 150 A58 34 0 1 1 156 150"/>', d: "M60 124 Q100 106 140 124" },
+  tennis: { r: '<ellipse cx="100" cy="142" rx="64" ry="30"/>', d: "M40 132 h0.1 M52 120 h0.1 M68 114 h0.1 M86 112 h0.1 M104 112 h0.1 M122 113 h0.1 M138 118 h0.1 M152 128 h0.1 M158 144 h0.1 M48 156 h0.1 M64 166 h0.1 M84 172 h0.1 M104 172 h0.1 M124 170 h0.1 M142 162 h0.1" },
+  ring: { r: '<circle cx="100" cy="158" r="42"/>', b: "M84 100 L116 100 L124 110 L100 130 L76 110 Z", d: "M84 100 L92 110 L100 100 L108 110 L116 100 M76 110 L124 110" },
+  signet: { r: '<circle cx="100" cy="158" r="42"/>', b: "M72 108 Q100 92 128 108 L124 126 Q100 134 76 126 Z", d: "M90 114 Q100 108 110 114" },
   slide: { b: "M92 184 Q96 128 136 124 Q170 126 178 184 Z", s: "M22 184 L176 184 Q188 184 188 194 Q188 204 176 204 L26 204 Q14 204 14 194 Q14 184 22 184 Z", d: "M104 162 Q138 146 172 162 M100 176 Q138 160 176 176 M22 184 Q60 178 96 182" },
   sneaker: { b: "M26 176 Q26 140 56 136 L96 134 Q122 110 152 140 Q178 150 178 176 Z", d: "M24 178 L180 178 L180 192 L24 192 Z M98 128 L124 150 M104 126 L130 146 M110 124 L136 142 M60 150 Q80 160 96 150" },
   hoops: { r: '<circle cx="68" cy="140" r="36"/><circle cx="132" cy="140" r="36"/>', d: "M68 98 L68 106 M132 98 L132 106" },
@@ -68,6 +77,15 @@ function zartKey(p) {
   const nm = p.name.toLowerCase();
   if (p.type === "Braided Wigs") return "braids";
   if (p.type === "Weavon Wigs") return /wave/.test(nm) ? "wave" : "hair";
+  if (/cat-eye/.test(nm)) return "cateye";
+  if (/aviator/.test(nm)) return "aviator";
+  if (/round sunglasses/.test(nm)) return "round";
+  if (/pendant/.test(nm)) return "necklace";
+  if (/chain|necklace/.test(nm)) return "chain";
+  if (/cuff/.test(nm)) return "cuff";
+  if (/tennis/.test(nm)) return "tennis";
+  if (/signet/.test(nm)) return "signet";
+  if (/cocktail ring/.test(nm)) return "ring";
   if (/veil/.test(nm)) return "veil";
   if (/tiara/.test(nm)) return "tiara";
   if (/earring/.test(nm)) return "drops";

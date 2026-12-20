@@ -647,3 +647,41 @@ h1 em, h2 em { font-style: italic; color: var(--accent-deep); }
 .cat-panel-in .drop-brands { column-count: 2; column-gap: 28px; }
 .cat-panel-in .drop-brands h5 { column-span: all; }
 .cat-panel-in .drop-brands .drop-region { break-after: avoid; }
+
+/* Footer v2 */
+.ft2 { background: #111; color: #d8d3cd; position: relative; border-top: 4px solid var(--accent); margin-top: 0; }
+.ft2 h4 { color: #fff; font-family: var(--font-body); font-size: .78rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 16px; }
+.ft2-top { display: grid; grid-template-columns: 1.3fr .8fr .9fr .9fr 1.8fr; gap: 36px; padding: 54px 0 40px; }
+.ft2-col a { display: block; color: #d8d3cd; padding: 5px 0; font-size: .95rem; }
+.ft2-col a:hover, .ft2-bottom a:hover, .ft2-fine a:hover { color: var(--accent); }
+.ft2-brand { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.ft2-brand h4 { margin-bottom: 4px; }
+.ft2-wa, .ft2-chat { display: inline-flex; align-items: center; gap: 10px; border: 1px solid rgba(255,255,255,.7); border-radius: 8px; padding: 7px 16px 7px 12px; color: #fff; min-width: 190px; transition: all var(--tr); }
+.ft2-wa span, .ft2-chat span { display: flex; flex-direction: column; font-size: 1.05rem; line-height: 1.1; font-weight: 500; }
+.ft2-wa small, .ft2-chat small { font-size: .62rem; letter-spacing: .04em; font-weight: 400; opacity: .85; }
+.ft2-wa:hover { background: #25d366; border-color: #25d366; }
+.ft2-chat:hover { background: var(--accent); border-color: var(--accent); }
+.ft2-form { position: relative; display: flex; background: #fff; border-radius: 3px; padding: 6px 6px 6px 18px; align-items: center; flex-wrap: wrap; }
+.ft2-form input { flex: 1; min-width: 0; border: none; padding: 12px 0; font-family: var(--font-body); font-size: .95rem; background: none; }
+.ft2-form input:focus { outline: none; }
+.ft2-form button { width: 42px; height: 42px; border-radius: 50%; border: none; background: #f1eeeb; color: var(--ink); font-size: 1.5rem; line-height: 1; cursor: pointer; transition: all var(--tr); }
+.ft2-form button:hover { background: var(--accent); color: #fff; }
+.ft2-form .form-success { flex-basis: 100%; color: var(--accent-deep); font-size: .85rem; padding: 4px 0 6px; }
+.ft2-fine { font-size: .74rem; line-height: 1.6; color: #bdb6ae; margin: 14px 0 0; }
+.ft2-fine a { text-decoration: underline; color: #e9e4de; }
+.ft2-social { display: flex; gap: 22px; align-items: center; margin-top: 26px; }
+.ft2-social a { color: #fff; opacity: .9; transition: all var(--tr); }
+.ft2-social a:hover { color: var(--accent); opacity: 1; transform: translateY(-2px); }
+.ft2 .footer-pay { border-top: 1px solid rgba(255,255,255,.12); }
+.ft2-bottom { border-top: 1px solid rgba(255,255,255,.12); padding: 20px 0 26px; display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; font-size: .8rem; }
+.ft2-bottom nav { display: flex; gap: 22px; flex-wrap: wrap; }
+.ft2-bottom a { color: #d8d3cd; }
+.ft2-top-btn { position: absolute; right: 28px; top: -26px; width: 52px; height: 52px; border-radius: 50%; border: 3px solid #111; background: #fff; color: #111; display: grid; place-items: center; cursor: pointer; box-shadow: 0 8px 20px rgba(0,0,0,.25); transition: all var(--tr); }
+.ft2-top-btn:hover { background: var(--accent); color: #fff; }
+@media (max-width: 1080px) { .ft2-top { grid-template-columns: 1fr 1fr 1fr; } .ft2-brand { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; } .ft2-brand h4 { width: 100%; } .ft2-sign { grid-column: 1 / -1; } }
+@media (max-width: 600px) { .ft2-top { grid-template-columns: 1fr 1fr; gap: 28px 20px; } .ft2-col:last-of-type { grid-column: 1 / -1; } .ft2-bottom { flex-direction: column; } .ft2-top-btn { right: 16px; } }
+
+.cat-row { gap: 20px; }
+.cat-item > a { font-size: .74rem; letter-spacing: .12em; }
+@media (max-width: 1280px) { .cat-row { gap: 14px; } .cat-item > a { font-size: .68rem; letter-spacing: .08em; } }
+@media (max-width: 1100px) and (min-width: 981px) { .cat-row { justify-content: flex-start; overflow-x: auto; } }
