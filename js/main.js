@@ -105,7 +105,7 @@ const catUrl = (c) => "shop.html?cat=" + encodeURIComponent(c);
 function typesColumn(gender) {
   const types = TYPE_MAP[gender];
   if (!types) return `<div><h5>Clothing</h5><a href="shop.html?cat=${encodeURIComponent(gender)}">All ${gender}</a><a href="shop.html?cat=New In">New In</a><a href="shop.html?cat=Sale">Sale</a></div>`;
-  return `<div><h5>${gender === "Women" ? "Apparel" : "Clothing"}</h5><a href="shop.html?cat=${encodeURIComponent(gender)}">All ${gender}</a>${types.map((t) => `<a href="shop.html?type=${encodeURIComponent(t)}&cat=${encodeURIComponent(gender)}">${t}</a>`).join("")}</div>`;
+  return `<div><h5>${gender === "Women" ? "Apparel" : "Clothing"}</h5>${types.map((t) => `<a href="shop.html?type=${encodeURIComponent(t)}&cat=${encodeURIComponent(gender)}">${t}</a>`).join("")}</div>`;
 }
 
 function brandsByRegion() {
@@ -194,7 +194,8 @@ function buildHeader() {
           <button type="submit" class="zs-btn" aria-label="Search">${ICONS.search}</button>
         </form>
       </div>
-      <nav class="nav-cats"><div class="container"><ul class="cat-row">${catRow}</ul></div></nav>
+      <nav class="nav-cats" id="navCats"><div class="container"><ul class="cat-row">${catRow}</ul></div>
+        <div class="cat-panel" id="catPanel"><div class="container"><div class="cat-panel-in" id="catPanelIn"></div></div></div></nav>
       <div class="m-drawer" id="navLinks">${mDrawer}</div>
     </header>`;
 }
@@ -299,6 +300,27 @@ function injectChrome() {
   const h = qs("#site-header"); if (h) h.innerHTML = buildHeader();
   const f = qs("#site-footer"); if (f) f.innerHTML = buildFooter();
   updateCartCount(); updateWishCount();
+  // desktop category menus open in the header (pushing the page down) instead of covering it
+  const nav = qs("#navCats"), panel = qs("#catPanel"), panelIn = qs("#catPanelIn");
+  if (nav && panel && panelIn) {
+    let shown = null, t = null;
+    const close = () => { panel.classList.remove("open"); nav.querySelectorAll(".cat-item.active").forEach((x) => x.classList.remove("active")); shown = null; };
+    nav.querySelectorAll(".cat-item").forEach((li) => {
+      li.addEventListener("mouseenter", () => {
+        clearTimeout(t);
+        const drop = li.querySelector(".cat-drop");
+        if (!drop) { close(); return; }
+        if (shown === li) return;
+        nav.querySelectorAll(".cat-item.active").forEach((x) => x.classList.remove("active"));
+        li.classList.add("active");
+        panelIn.className = "cat-panel-in " + drop.className.replace("cat-drop", "").trim();
+        panelIn.innerHTML = drop.innerHTML;
+        panel.classList.add("open"); shown = li;
+      });
+    });
+    nav.addEventListener("mouseleave", () => { t = setTimeout(close, 150); });
+    nav.addEventListener("mouseenter", () => clearTimeout(t));
+  }
   // mobile nav
   const t = qs("#navToggle"), links = qs("#navLinks");
   if (t && links) t.addEventListener("click", () => links.classList.toggle("open"));

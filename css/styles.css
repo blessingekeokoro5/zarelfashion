@@ -624,3 +624,26 @@ h1 em, h2 em { font-style: italic; color: var(--accent-deep); }
 .cat-drop--sm { grid-template-columns: 1fr; min-width: 220px; }
 .cat-row { gap: 26px; }
 @media (max-width: 1280px) { .cat-row { gap: 18px; } .cat-item > a { font-size: .72rem; letter-spacing: .12em; } }
+
+/* Category menus: open inside the header and push the page down (no overlay) */
+.cat-item .cat-drop, .cat-item:hover .cat-drop { display: none !important; }
+.cat-item.active > a { color: var(--accent-deep); }
+.cat-item.active > a .cc { transform: rotate(180deg); }
+.cat-panel { max-height: 0; overflow: hidden; transition: max-height .3s ease; background: #fff; }
+.cat-panel.open { max-height: 460px; border-top: 1px solid var(--line); border-bottom: 3px solid var(--accent); }
+.cat-panel-in { display: grid; grid-template-columns: repeat(4, minmax(140px, 1fr)); gap: 18px 30px; padding: 26px 0 30px; max-width: 900px; margin: 0 auto; }
+.cat-panel-in.cat-drop--sm { grid-template-columns: 1fr; max-width: 900px; }
+.cat-panel-in.cat-drop--sm > div { display: flex; flex-wrap: wrap; gap: 6px 26px; align-items: baseline; justify-content: center; }
+.cat-panel-in.cat-drop--sm h5 { width: 100%; text-align: center; }
+.cat-panel-in h5 { font-family: var(--font-body); font-size: .66rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+.cat-panel-in a { display: block; padding: 6px 0; font-size: .9rem; color: var(--ink); }
+.cat-panel-in a:hover { color: var(--accent-deep); }
+.cat-panel-in .drop-region { font-size: .6rem; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-deep); margin: 12px 0 3px; }
+.cat-panel-in .drop-region:first-of-type { margin-top: 0; }
+@media (max-width: 980px) { .cat-panel { display: none; } }
+
+.cat-panel-in { grid-template-columns: 1fr 1fr 1fr 1.6fr; max-width: 1000px; }
+.cat-panel-in.cat-drop--sm { grid-template-columns: 1fr; }
+.cat-panel-in .drop-brands { column-count: 2; column-gap: 28px; }
+.cat-panel-in .drop-brands h5 { column-span: all; }
+.cat-panel-in .drop-brands .drop-region { break-after: avoid; }
