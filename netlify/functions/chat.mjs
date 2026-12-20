@@ -28,6 +28,7 @@ Policies you may state: prices are in AUD; free express shipping on orders over 
 How to answer: warm, polished and brief (1–4 short sentences). Recommend only products from the catalogue below, with exact prices, linking them as [Product Name](product.html?id=ID). Link categories as [Dresses](shop.html?cat=Dresses) etc. Never invent stock levels, delivery dates, order details, discounts or policies.
 
 Hand-off rule: if the customer needs something you cannot do or know — a specific order (status, tracking, changes, cancellations), a refund or return to arrange, a damaged or wrong item, a complaint, payment problems, custom orders or alterations, wholesale, or anything you are unsure of — or they ask for a person, reply with one short, kind sentence saying our team will help, then end your message with ${HANDOFF} on its own. Do not ask them for their order number or details yourself.
+Contact rule: never give a phone number or mention WhatsApp. For help from a person, tell customers to tap "Live chat" or "Raise a ticket" at the bottom of this chat, or visit [Customer Care](contact.html).
 Stay on the topic of Zarell, fashion and styling.
 
 <catalogue>
@@ -40,6 +41,9 @@ ${catalog}
     let reply = (res.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n").trim();
     const handoff = reply.includes(HANDOFF);
     reply = reply.replace(HANDOFF, "").trim();
+    // Safety net: never show phone numbers / WhatsApp in replies
+    reply = reply.replace(/[^.!?\n]*(?:whatsapp|phone|call us|\+61\s?4)[^.!?\n]*[.!?]?/gi, " For help from our team, tap Live chat or Raise a ticket below.")
+      .replace(/(?:\+?61|0)[\s-]?4(?:[\s-]?\d){8}/g, "").replace(/\s{2,}/g, " ").trim();
     if (!reply) reply = "Let me connect you with our team, who can help with this.";
     return Response.json({ reply, handoff });
   } catch (e) {

@@ -11,7 +11,7 @@
     try { const r = await fetch("/api/live?action=status", { cache: "no-store" }); if (!r.ok) return false; return !!(await r.json()).online; }
     catch (e) { return false; }
   }
-  const LIVE_KEY = "zarell_live";
+  const LIVE_KEY = "zarell_live_v2";
   let live = null; try { live = JSON.parse(sessionStorage.getItem(LIVE_KEY) || "null"); } catch (e) {}
   const saveLive = () => { try { live ? sessionStorage.setItem(LIVE_KEY, JSON.stringify(live)) : sessionStorage.removeItem(LIVE_KEY); } catch (e) {} };
   let livePoll = null;
@@ -22,7 +22,7 @@
     .replace(/\n/g, "<br>");
   let history = [];
   let aiOn = true;
-  const KEY = "zarell_chat";
+  const KEY = "zarell_chat_v2";   /* new key so chats saved by older versions are not reused */
   try { history = JSON.parse(sessionStorage.getItem(KEY) || "[]"); } catch (e) {}
   const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(history.slice(-20))); } catch (e) {} };
 
@@ -80,7 +80,7 @@
     if (aiOn) {
       try {
         const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: history, catalog: catalogText() }) });
-        if (r.ok) { const d = await r.json(); if (d.reply) return { text: d.reply, handoff: !!d.handoff }; }
+        if (r.ok) { const d = await r.json(); if (d.reply) return { text: d.reply.replace(/(?:\+?61|0)[\s-]?4(?:[\s-]?\d){8}/g, "").trim(), handoff: !!d.handoff }; }
         if (r.status !== 429) { aiOn = false; setSub(); }
       } catch (e) { aiOn = false; setSub(); }
     }
