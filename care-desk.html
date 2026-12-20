@@ -59,13 +59,28 @@
     .placeholder { margin: auto; text-align: center; color: var(--muted); }
     .placeholder b { display: block; font-family: "Cormorant Garamond", serif; font-size: 1.8rem; color: var(--ink); font-weight: 500; }
     .back { display: none; background: none; border: 1px solid var(--line); width: 36px; height: 36px; font-size: 1.1rem; cursor: pointer; }
-    @media (max-width: 760px) { .back { display: block; } .desk { grid-template-columns: 1fr; } .desk.has-sel .list { display: none; } .desk:not(.has-sel) .chat { display: none; } header h1 { display: none; } }
+    .tabs { display: flex; gap: 4px; } .tabs button { background: none; border: 1px solid transparent; color: #d8d3cd; font-family: inherit; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; padding: 8px 14px; cursor: pointer; }
+    .tabs button.on { border-color: #555; color: #fff; }
+    .orders { flex: 1; overflow-y: auto; } .ord-wrap { max-width: 1100px; margin: 0 auto; padding: 24px; }
+    .ord-bar { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; } .ord-bar h2 { font-family: "Cormorant Garamond", serif; font-weight: 500; font-size: 2rem; flex: 1; }
+    .ord-bar input { width: 340px; max-width: 100%; border: 1px solid var(--line); padding: 10px 14px; font-family: inherit; }
+    .oc { background: #fff; border: 1px solid var(--line); margin-bottom: 12px; }
+    .oc-h { display: flex; align-items: center; gap: 16px; padding: 14px 18px; cursor: pointer; } .oc-h > div { flex: 1; display: grid; } .oc-h span { font-size: .82rem; color: var(--muted); }
+    .st { font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); }
+    .st.paid, .st.processing { border-color: var(--accent); color: var(--accent-deep); background: #fff4ec; } .st.shipped, .st.delivered { border-color: var(--ok); color: var(--ok); background: #edf7f1; } .st.pending { color: var(--muted); }
+    .oc-b { border-top: 1px solid var(--line); padding: 16px 18px; display: none; grid-template-columns: 1.2fr 1fr; gap: 24px; font-size: .9rem; } .oc.open .oc-b { display: grid; }
+    .oc-b h4 { font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); font-weight: 500; margin-bottom: 8px; }
+    .oc-it { display: flex; gap: 10px; align-items: center; padding: 6px 0; } .oc-it img { width: 44px; height: 58px; object-fit: cover; } .oc-it div { flex: 1; }
+    .oc-b label { display: block; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 10px 0 4px; }
+    .oc-b select, .oc-b input { width: 100%; border: 1px solid var(--line); padding: 9px 12px; font-family: inherit; font-size: .9rem; }
+    .oc-b .btn { margin-top: 12px; } .oc-note { font-size: .8rem; color: var(--muted); margin-top: 8px; }
+    @media (max-width: 760px) { .oc-b { grid-template-columns: 1fr; } .tabs button { padding: 6px 8px; font-size: .68rem; } .back { display: block; } .desk { grid-template-columns: 1fr; } .desk.has-sel .list { display: none; } .desk:not(.has-sel) .chat { display: none; } header h1 { display: none; } }
   </style>
 </head>
 <body>
   <header>
     <div class="logo">ZARELL<small>CUSTOMER CARE</small></div>
-    <h1>Live chat desk</h1>
+    <nav class="tabs"><button class="on" data-tab="chats">Live chats</button><button data-tab="orders">Orders</button></nav>
     <div class="grow"></div>
     <div class="avail" id="availBox" hidden><span id="availLbl">Available</span><button class="switch on" id="availSw" aria-label="Toggle availability"></button></div>
     <button class="btn ghost" id="logout" hidden>Sign out</button>
@@ -79,6 +94,7 @@
     <div class="err" id="err"></div>
   </form>
 
+  <div class="orders" id="ordersView" hidden><div class="ord-wrap"><div class="ord-bar"><h2>Orders</h2><input id="ordSearch" placeholder="Search order number, name or email"></div><div id="ordList"><p class="empty">Loading…</p></div></div></div>
   <div class="desk" id="desk" hidden>
     <aside class="list" id="list"><h3>Chats</h3><div class="empty">Loading…</div></aside>
     <section class="chat" id="chat"><div class="placeholder"><b>No chat selected</b>New chats appear on the left. You'll hear a chime when a customer writes.</div></section>
@@ -118,8 +134,36 @@
   };
   window.addEventListener("pagehide", () => { if (token) navigator.sendBeacon && fetch("/api/live", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ action: "presence", available: false }) }); });
 
+  let view = "chats", orders = [];
+  document.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => { view = b.dataset.tab; document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("on", x === b)); $("#desk").hidden = view !== "chats"; $("#ordersView").hidden = view !== "orders"; if (view === "orders") loadOrders(); }));
+  const SL = { pending: "Awaiting payment", paid: "Confirmed", processing: "Being prepared", shipped: "Shipped", delivered: "Delivered", cancelled: "Cancelled" };
+  async function loadOrders() {
+    try { orders = (await api("GET", "?action=orders")).orders || []; } catch (e) { return; }
+    drawOrders();
+  }
+  $("#ordSearch").addEventListener("input", drawOrders);
+  function drawOrders() {
+    const q = ($("#ordSearch").value || "").toLowerCase();
+    const list = orders.filter((o) => !q || [o.orderNo, o.name, o.email].join(" ").toLowerCase().includes(q));
+    $("#ordList").innerHTML = list.length ? list.map((o) => `<div class="oc" data-no="${esc(o.orderNo)}"><div class="oc-h"><div><b>${esc(o.orderNo)}</b><span>${esc(o.name)} · ${esc(o.email)} · ${new Date(o.created).toLocaleString("en-AU", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</span></div><span class="st ${o.status}">${SL[o.status] || o.status}</span><b>$${Number(o.total).toFixed(2)}</b></div>
+      <div class="oc-b"><div><h4>Items</h4>${o.items.map((i) => `<div class="oc-it">${i.img ? `<img src="${esc(i.img)}" alt="">` : ""}<div>${i.qty} × ${esc(i.name)}<br><span style="color:var(--muted);font-size:.8rem">${esc(i.opts || "")}</span></div><span>$${(i.price * i.qty).toFixed(2)}</span></div>`).join("")}
+        <h4 style="margin-top:14px">Deliver to</h4><p>${esc(o.name)}${o.phone ? " · " + esc(o.phone) : ""}<br>${esc(o.address.line1)}${o.address.line2 ? ", " + esc(o.address.line2) : ""}<br>${esc(o.address.city)} ${esc(o.address.state)} ${esc(o.address.postcode)}</p></div>
+        <form class="oc-f"><h4>Update order</h4>
+          <label>Status</label><select name="status">${["paid", "processing", "shipped", "delivered", "cancelled"].map((k) => `<option value="${k}" ${o.status === k ? "selected" : ""}>${SL[k]}</option>`).join("")}</select>
+          <label>Carrier</label><select name="carrier">${["Australia Post", "StarTrack", "Aramex", "CouriersPlease", "Other"].map((c) => `<option ${o.tracking && o.tracking.carrier === c ? "selected" : ""}>${c}</option>`).join("")}</select>
+          <label>Tracking number</label><input name="number" value="${esc((o.tracking && o.tracking.number) || "")}" placeholder="e.g. 33ABC1234567">
+          <label>Tracking link (only for "Other" carriers)</label><input name="url" value="${esc((o.tracking && o.tracking.url) || "")}" placeholder="https://…">
+          <button class="btn" type="submit">Save &amp; notify customer</button><p class="oc-note">Marking an order Shipped or Delivered emails the customer automatically.</p></form></div></div>`).join("")
+      : `<p class="empty">${orders.length ? "No orders match your search." : "No orders yet. Paid orders from checkout will appear here."}</p>`;
+    document.querySelectorAll(".oc-h").forEach((h) => (h.onclick = () => h.parentElement.classList.toggle("open")));
+    document.querySelectorAll(".oc-f").forEach((f) => (f.onsubmit = async (e) => {
+      e.preventDefault(); const no = f.closest(".oc").dataset.no; const b = f.querySelector("button"); b.disabled = true; b.textContent = "Saving…";
+      try { await api("POST", "", { action: "order-update", orderNo: no, status: f.status.value, tracking: f.number.value ? { carrier: f.carrier.value, number: f.number.value, url: f.url.value } : undefined }); await loadOrders(); const c = document.querySelector(`.oc[data-no="${no}"]`); if (c) c.classList.add("open"); }
+      catch (err) { b.disabled = false; b.textContent = "Save & notify customer"; alert("Couldn't save. Please try again."); }
+    }));
+  }
   function start() {
-    $("#login").hidden = true; $("#desk").hidden = false; $("#availBox").hidden = false; $("#logout").hidden = false;
+    $("#login").hidden = true; $("#desk").hidden = view !== "chats"; $("#ordersView").hidden = view !== "orders"; $("#availBox").hidden = false; $("#logout").hidden = false;
     api("POST", "", { action: "presence", available: true }).catch(() => {});
     loadList();
   }

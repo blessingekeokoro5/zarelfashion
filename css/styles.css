@@ -937,3 +937,25 @@ h1 em, h2 em { font-style: italic; color: var(--accent-deep); }
   .hs-f3 { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .hs-img img { animation: none !important; transform: none; } .hs-copy > *, .hs-float { transition: none; } }
+
+/* Track order */
+.track-form { max-width: 720px; }
+.track-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.trk { max-width: 720px; margin-top: 20px; }
+.trk-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; margin-bottom: 22px; }
+.trk-head h2 { font-size: 2rem; margin: 2px 0; } .trk-head small { color: var(--muted); }
+.trk-steps { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); position: relative; margin: 8px 0 18px; }
+.trk-steps li { position: relative; text-align: center; padding-top: 30px; font-size: .86rem; color: var(--muted); }
+.trk-steps li::before { content: ""; position: absolute; top: 10px; left: -50%; right: 50%; height: 3px; background: var(--line); }
+.trk-steps li:first-child::before { display: none; }
+.trk-steps li.done::before { background: var(--accent); }
+.trk-steps li span { position: absolute; top: 2px; left: 50%; transform: translateX(-50%); width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 3px solid var(--line); z-index: 1; }
+.trk-steps li.done span { background: var(--accent); border-color: var(--accent); }
+.trk-steps li.now span { box-shadow: 0 0 0 5px rgba(240,114,40,.2); }
+.trk-steps b { display: block; color: var(--ink); font-weight: 500; } .trk-steps li:not(.done) b { color: var(--muted); }
+.trk-parcel { display: flex; align-items: center; justify-content: space-between; gap: 14px; border: 1px solid var(--accent); background: #fff8f3; padding: 16px 18px; }
+.trk-parcel div { display: grid; } .trk-parcel span { font-size: .86rem; color: var(--muted); }
+.ord-st.shipped, .ord-st.delivered { background: #edf7f1; border-color: #2e8b57; color: #2e8b57 !important; }
+.ord-st.processing { background: #fff4ec; border-color: var(--accent); color: var(--accent-deep) !important; }
+@media (max-width: 600px) { .track-fields { grid-template-columns: 1fr; } .trk-steps { font-size: .75rem; } .trk-head { flex-direction: column; } }
+.track-form, .trk { margin-left: auto; margin-right: auto; }

@@ -245,7 +245,7 @@ function buildFooter() {
           <div class="ft2-col"><h4>Help</h4>
             <a href="contact.html">Customer Care</a>
             <a href="#" onclick="window.zarellTicket && zarellTicket(); return false;">Raise a Ticket</a>
-            <a href="#" onclick="window.zarellTicket && zarellTicket('Where is my order? My order number is: '); return false;">Track Order</a>
+            <a href="track.html">Track Order</a>
             <a href="about.html#our-promise">Shipping Info</a>
             <a href="contact.html">Returns</a>
             <a href="contact.html">Contact Us</a>

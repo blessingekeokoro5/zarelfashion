@@ -44,10 +44,11 @@
       main.innerHTML = card("My orders", `<p class="muted">Loading your orders…</p>`);
       let orders = [];
       try { orders = (await zAuth.api("GET", null, "?action=orders")).orders || []; } catch (e) {}
-      const label = { paid: "Paid · being prepared", pending: "Awaiting payment", cancelled: "Cancelled", shipped: "Shipped", delivered: "Delivered" };
+      const label = { paid: "Order confirmed", processing: "Being prepared", pending: "Awaiting payment", cancelled: "Cancelled", shipped: "Shipped", delivered: "Delivered" };
       main.innerHTML = card("My orders", orders.length ? orders.map((o) => `<div class="ord">
           <div class="ord-head"><div><b>${esc(o.orderNo)}</b><span>${new Date(o.created).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" })}</span></div>
             <span class="ord-st ${o.status}">${label[o.status] || esc(o.status)}</span><b>$${Number(o.total).toFixed(2)}</b></div>
+          <div class="ord-it" style="justify-content:space-between"><span>${o.tracking && o.tracking.number ? esc(o.tracking.carrier) + " · " + esc(o.tracking.number) : "Tracking number sent by email once shipped"}</span><a class="link-line" href="track.html?order=${encodeURIComponent(o.orderNo)}">Track order</a></div>
           <div class="ord-items">${o.items.map((i) => `<div class="ord-it">${i.img ? `<img src="${esc(i.img)}" alt="">` : ""}<div><b>${esc(i.name)}</b><span>${esc(i.opts || "")} · Qty ${i.qty}</span></div><span>$${(i.price * i.qty).toFixed(2)}</span></div>`).join("")}</div>
         </div>`).join("") : `<div class="acct-empty">${ACCT_ICONS.orders}<p>You haven't placed any orders yet.</p><a class="btn" href="shop.html?cat=New In">Start shopping</a></div>`);
     } else if (known === "gift-cards") {

@@ -5,9 +5,8 @@
 //   GET  /api/checkout?session_id=…  → confirms payment with Stripe, marks the order "paid", returns the order.
 // Prices always come from js/data.js on the server. Set STRIPE_SECRET_KEY in Netlify (scope: Functions).
 import catalog from "../../js/data.js";
-import { randomInt } from "node:crypto";
 import { store, validEmail, sessionFrom } from "../lib/session.mjs";
-import { saveOrder, refreshOrder } from "../lib/orders.mjs";
+import { saveOrder, refreshOrder, newOrderNo } from "../lib/orders.mjs";
 import { sendMail, layout, esc, CARE_EMAIL, mailReady } from "../lib/mail.mjs";
 
 const { PRODUCTS, ZARELL } = catalog;
@@ -36,7 +35,7 @@ export default async (req) => {
         <tr><td style="padding-top:10px;color:#8f8a85">Shipping</td><td style="text-align:right;padding-top:10px">${o.shipping ? "$" + o.shipping.toFixed(2) : "Free"}</td></tr>
         <tr><td style="font-weight:bold;padding-top:6px">Total</td><td style="text-align:right;font-weight:bold;padding-top:6px">$${o.total.toFixed(2)} AUD</td></tr></table>
         <p style="font-size:13px;margin-top:16px"><b>Delivering to</b><br>${esc(o.name)}<br>${addr}</p>`;
-      sendMail({ to: o.email, replyTo: CARE_EMAIL(), subject: `Your Zarell order ${o.orderNo} is confirmed`, html: layout("Thank you for your order", body + `<p style="font-size:13px;color:#8f8a85">We'll email your delivery estimate as soon as your order ships.</p>`) }).catch(() => {});
+      sendMail({ to: o.email, replyTo: CARE_EMAIL(), subject: `Your Zarell order ${o.orderNo} is confirmed`, html: layout("Thank you for your order", body + `<p style="font-size:13px;color:#8f8a85">We'll email your delivery estimate as soon as your order ships. Track it any time at ${url.origin}/track.html</p>`) }).catch(() => {});
       sendMail({ to: CARE_EMAIL(), replyTo: o.email, subject: `New order ${o.orderNo} — $${o.total.toFixed(2)} — ${o.name}`, html: layout(`New order ${o.orderNo}`, body + `<p style="font-size:13px">Customer: ${esc(o.email)}${o.phone ? " · " + esc(o.phone) : ""}</p>`) }).catch(() => {});
     }
     return json({ order: o });
@@ -65,8 +64,7 @@ export default async (req) => {
 
   const subtotal = lines.reduce((n, l) => n + l.price * l.qty, 0);
   const shipping = subtotal >= ((ZARELL && ZARELL.freeShipOver) || 250) ? 0 : SHIP_FEE;
-  const d = new Date(), pad = (n) => String(n).padStart(2, "0");
-  const orderNo = `ZR${String(d.getFullYear()).slice(2)}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${randomInt(10000, 100000)}`;
+  const orderNo = await newOrderNo(s);
   const origin = url.origin;
 
   const f = new URLSearchParams();

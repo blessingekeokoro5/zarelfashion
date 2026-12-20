@@ -71,6 +71,11 @@ To use a real photo, add `img: "assets/products/your-photo.jpg"` to that product
   Notify Me List, Notifications, My Info, Addresses.
 - `netlify/functions/auth.mjs` (`/api/auth`); accounts and orders are stored in Netlify Blobs store `accounts`.
 
+## Order tracking
+- Order numbers start with **ZFH-11020** (e.g. ZFH-110204821). Shoppers track at **/track.html** with order number + email.
+- Update orders in the desk (**/care-desk.html → Orders**): set Being prepared / Shipped (with carrier + tracking number) / Delivered.
+  Shipped and Delivered email the customer automatically.
+
 ## Tickets
 - `netlify/functions/ticket.mjs` (`/api/ticket`) emails each ticket to the Customer Care inbox and confirms to the customer.
 

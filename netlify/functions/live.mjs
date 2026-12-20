@@ -12,6 +12,8 @@
 // Storage: Netlify Blobs store "livechat". Every message is its own key (no read-modify-write).
 import { getStore } from "@netlify/blobs";
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { store as accountsStore } from "../lib/session.mjs";
+import { refreshOrder, updateOrderStatus } from "../lib/orders.mjs";
 
 const ONLINE_MS = 45_000;           // team counts as online if the desk checked in within 45 s
 const MAX_TEXT = 1000;
@@ -125,6 +127,20 @@ export default async (req, context) => {
     }
     if (!(await agentOk(req, s))) return json({ error: "unauthorised" }, 401);
 
+    if (action === "orders") {
+      const a = accountsStore();
+      const { blobs } = await a.list({ prefix: "orders/" });
+      const list = [];
+      for (const b of blobs) { let o = await a.get(b.key, { type: "json" }); if (o) list.push(o); }
+      list.sort((x, y) => y.created - x.created);
+      const out = [];
+      for (const o of list.slice(0, 60)) out.push(o.status === "pending" && Date.now() - o.created < 86400_000 ? await refreshOrder(o, a) : o);
+      return json({ orders: out });
+    }
+    if (action === "order-update") {
+      const o = await updateOrderStatus(String(body.orderNo || ""), { status: body.status, tracking: body.tracking }, accountsStore());
+      return o ? json({ order: o }) : json({ error: "not_found" }, 404);
+    }
     if (action === "presence") {
       await s.setJSON("presence/agent", { t: now(), available: body.available !== false });
       return json({ ok: true });
