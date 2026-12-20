@@ -16,7 +16,7 @@ export default async (req) => {
   if (!t.name || !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(t.email) || !t.message) return Response.json({ error: "missing_details" }, { status: 400 });
   const d = new Date(), p = (n) => String(n).padStart(2, "0");
   const ticket = `ZR-${String(d.getFullYear()).slice(2)}${p(d.getMonth() + 1)}${p(d.getDate())}-${randomInt(1000, 10000)}`;
-  const saved = { ticket, ...t, created: Date.now(), status: "open" };
+  const saved = { ticket, ...t, source: "website", created: Date.now(), updated: Date.now(), status: "open" };
 
   try { await getStore("tickets").setJSON(`ticket/${ticket}`, saved); } catch (e) { console.error("ticket store", e && e.message); }
   if (!mailReady()) return Response.json({ ok: false, ticket, error: "mail_not_configured" }, { status: 503 });

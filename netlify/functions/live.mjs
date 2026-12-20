@@ -11,7 +11,8 @@
 //              POST /api/live { action:"reply"|"close"|"presence", … }
 // Storage: Netlify Blobs store "livechat". Every message is its own key (no read-modify-write).
 import { getStore } from "@netlify/blobs";
-import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { randomBytes, timingSafeEqual } from "node:crypto";
+import { agentOk, tokenOk, issueToken, checkLogin } from "../lib/desk-auth.mjs";
 import { store as accountsStore } from "../lib/session.mjs";
 import { refreshOrder, updateOrderStatus } from "../lib/orders.mjs";
 import { sendMail, layout, esc, CARE_EMAIL, mailReady } from "../lib/mail.mjs";
@@ -43,6 +44,27 @@ async function sendTranscript(s, id, c) {
     : `<p style="margin:8px 0;font-size:14px"><b style="color:${m.from === "agent" ? "#d1571a" : "#211d1a"}">${m.from === "agent" ? "Zarell team" : esc(c.name)}</b> <span style="color:#8f8a85;font-size:11px">${new Date(m.t).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit", timeZone: "Australia/Adelaide" })}</span><br>${m.image ? "[photo]" : esc(m.text).replace(/\n/g, "<br>")}</p>`).join("");
   await sendMail({ to: c.email, replyTo: CARE_EMAIL(), subject: "Your chat with Zarell Customer Care",
     html: layout("Thanks for chatting with us", `<p style="font-size:14px">Hi ${esc(c.name.split(" ")[0])}, here's a copy of your chat. Need anything else? Just reply to this email.</p><div style="border-top:1px solid #ebe7e3;margin-top:14px;padding-top:6px">${rows}</div>`) });
+}
+
+/** Tells the shopper once per chat when no one is at the desk, so they know a reply may come by email. */
+async function awayNotice(s, id, c) {
+  if (await online(s)) return;
+  const { modified } = await s.set(`away-noted/${id}`, String(now()), { onlyIfNew: true });
+  if (modified) await addMsg(s, id, "system", `Our team has stepped away for a moment. Stay here or close the chat — we'll reply here and email ${c.email} too, so you won't miss it.`);
+}
+/** True when the shopper hasn't had the chat open for 2 minutes. */
+async function shopperGone(s, id) { return now() - (Number(await s.get(`cpoll/${id}`)) || 0) > 120_000; }
+/** Emails a team reply to the shopper (at most one email every 10 minutes per chat). */
+async function emailReply(s, id, c, text) {
+  if (!mailReady()) return false;
+  const last = Number(await s.get(`reply-mailed/${id}`)) || 0;
+  if (now() - last < 600_000) return false;
+  await s.set(`reply-mailed/${id}`, String(now()));
+  const r = await sendMail({ to: c.email, replyTo: CARE_EMAIL(), subject: "Zarell Customer Care replied to your chat",
+    html: layout("You have a reply from our team", `<p style="font-size:14px">Hi ${esc(c.name.split(" ")[0])},</p>
+      <p style="font-size:14px;border-left:3px solid #f07228;padding-left:12px;white-space:pre-wrap">${esc(text)}</p>
+      <p style="font-size:14px">Just reply to this email to continue the conversation.</p>`) });
+  return r.ok;
 }
 
 const ONLINE_MS = 45_000;           // team counts as online if the desk checked in within 45 s
@@ -79,27 +101,6 @@ async function convFor(s, id, token) {
   return timingSafeEqual(Buffer.from(c.token), Buffer.from(String(token))) ? c : null;
 }
 
-/* Team sign-in. Two ways in:
-   1. Netlify team login — while the site uses Netlify's team login protection, anyone signed in to your
-      Netlify team (context.user) can open the desk without a password.
-   2. AGENT_PASSWORD env var — needed once the site is public.
-   Desk tokens are "<expiry>.<hmac>", signed with a secret kept in Blobs (created automatically). */
-let deskSecret = null;
-async function getSecret(s) {
-  if (deskSecret) return deskSecret;
-  let v = await s.get("config/secret");
-  if (!v) { await s.set("config/secret", randomBytes(32).toString("hex"), { onlyIfNew: true }); v = await s.get("config/secret"); }
-  return (deskSecret = v);
-}
-const sign = (exp, secret) => createHmac("sha256", secret).update("zarell-desk:" + exp).digest("hex");
-async function agentOk(req, s) {
-  const tok = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
-  const [exp, mac] = tok.split(".");
-  if (!exp || !mac || Number(exp) < now()) return false;
-  const good = sign(exp, await getSecret(s));
-  return mac.length === good.length && timingSafeEqual(Buffer.from(mac), Buffer.from(good));
-}
-
 export default async (req, context) => {
   const url = new URL(req.url);
   let body = {};
@@ -118,6 +119,7 @@ export default async (req, context) => {
       const token = randomBytes(18).toString("hex");
       await s.setJSON(`conv/${id}`, { id, token, name, email, created: now(), page: clean(body.page, 200), transcript: clean(body.transcript, 4000) }, { onlyIfNew: true });
       await addMsg(s, id, "customer", message);
+      await awayNotice(s, id, { name, email });
       if (mailReady()) {
         const desk = `${url.origin}/care-desk.html#${id}`;
         sendMail({ to: CARE_EMAIL(), replyTo: email, subject: `New live chat — ${name}`,
@@ -134,7 +136,9 @@ export default async (req, context) => {
       if (action === "send") {
         if (await s.get(`closed/${id}`)) return json({ error: "closed" }, 409);
         const text = clean(body.text, MAX_TEXT).trim(); if (!text) return json({ error: "empty" }, 400);
-        return json({ key: await addMsg(s, id, "customer", text) });
+        const key = await addMsg(s, id, "customer", text);
+        await awayNotice(s, id, c);
+        return json({ key });
       }
       if (action === "end") {
         if (!(await s.get(`closed/${id}`))) { await addMsg(s, id, "system", `${c.name} left the chat.`); await s.set(`closed/${id}`, String(now())); }
@@ -160,29 +164,19 @@ export default async (req, context) => {
         return new Response(e.data, { headers: { "content-type": (e.metadata && e.metadata.type) || "image/jpeg", "cache-control": "private, max-age=86400" } });
       }
       const since = url.searchParams.get("since") || "";
+      const lp = Number(await s.get(`cpoll/${id}`)) || 0;
+      if (now() - lp > 20_000) await s.set(`cpoll/${id}`, String(now()));
       return json({ messages: await readMsgs(s, id, since), online: await online(s), closed: !!(await s.get(`closed/${id}`)), agentTyping: await typingOf(s, id, "agent") });
     }
 
     /* ---------- team ---------- */
     if (action === "login") {
-      const user = context && context.user;            // signed in to the Netlify team (team login protection)
-      let ok = !!(user && user.id);
-      let who = user ? (user.email || "Netlify team") : "";
-      if (!ok && body.password) {
-        const pwSecret = Netlify.env.get("AGENT_PASSWORD");
-        if (!pwSecret) return json({ error: "desk_not_configured" }, 503);
-        const pw = String(body.password);
-        ok = pw.length === pwSecret.length && timingSafeEqual(Buffer.from(pw), Buffer.from(pwSecret));
-        if (!ok) return json({ error: "wrong_password" }, 401);
-        who = "Customer Care";
-      }
-      if (!ok) return json({ error: Netlify.env.get("AGENT_PASSWORD") ? "password_required" : "desk_not_configured" }, 401);
-      const exp = String(now() + 12 * 3600_000);
-      return json({ token: `${exp}.${sign(exp, await getSecret(s))}`, who });
+      const r = await checkLogin(body, context, s);
+      if (!r.ok) return json({ error: r.error }, r.status);
+      return json({ token: await issueToken(s), who: r.who });
     }
     if (action === "agent-img") {
-      const fake = new Request(req.url, { headers: { authorization: "Bearer " + (url.searchParams.get("auth") || "") } });
-      if (!(await agentOk(fake, s))) return json({ error: "unauthorised" }, 401);
+      if (!(await tokenOk(url.searchParams.get("auth"), s))) return json({ error: "unauthorised" }, 401);
       const id = url.searchParams.get("id") || "", k = url.searchParams.get("k") || "";
       if (!/^[a-z0-9-]{8,40}$/.test(id) || !/^[a-z0-9-]{8,40}$/.test(k)) return json({ error: "bad_request" }, 400);
       const e = await s.getWithMetadata(`img/${id}/${k}`, { type: "arrayBuffer" });
@@ -223,8 +217,11 @@ export default async (req, context) => {
         const lastKey = mk.map((b) => b.key).sort().pop();
         const last = lastKey ? await s.get(lastKey, { type: "json" }) : null;
         const seen = (await s.get(`seen/${id}`)) || "";
+        const waitKey = mk.map((b) => b.key).filter((k) => k > seen).sort()[0];
+        const waitMsg = waitKey && last && last.from === "customer" ? await s.get(waitKey, { type: "json" }) : null;
         list.push({ id, name: c.name, email: c.email, created: c.created, closed: !!(await s.get(`closed/${id}`)),
-          last, count: mk.length, rating: await s.get(`rating/${id}`, { type: "json" }), unread: !!(lastKey && lastKey > seen && last && last.from === "customer") });
+          last, count: mk.length, rating: await s.get(`rating/${id}`, { type: "json" }), unread: !!(lastKey && lastKey > seen && last && last.from === "customer"),
+          waitingSince: waitMsg && waitMsg.from === "customer" ? waitMsg.t : (last && last.from === "customer" ? last.t : null) });
       }
       return json({ convs: list, available: prev ? prev.available !== false : true });
     }
@@ -241,7 +238,8 @@ export default async (req, context) => {
       const text = clean(body.text, MAX_TEXT).trim(); if (!text) return json({ error: "empty" }, 400);
       const key = await addMsg(s, id, "agent", text);
       await s.set(`seen/${id}`, key);
-      return json({ key });
+      const emailed = body.email === true || (body.email !== false && await shopperGone(s, id)) ? await emailReply(s, id, c, text) : false;
+      return json({ key, emailed });
     }
     if (action === "close") {
       if (!(await s.get(`closed/${id}`))) { await addMsg(s, id, "system", "Our team has closed this chat. Thank you for chatting with Zarell!"); await s.set(`closed/${id}`, String(now())); }

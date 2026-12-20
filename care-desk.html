@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
-  <title>Customer Care Desk — Zarell</title>
+  <title>Zarell | Customer Care Service</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
-  <link rel="icon" href="/assets/favicon.svg">
+  <link rel="icon" href="/assets/desk-icon-192.png">
   <link rel="manifest" href="/desk-manifest.json">
   <meta name="theme-color" content="#211d1a">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,283 +17,756 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="apple-touch-icon" href="/assets/desk-icon-192.png">
   <style>
-    :root { --ink: #211d1a; --accent: #f07228; --accent-deep: #d1571a; --gold: #c19a3e; --line: #ebe7e3; --bg2: #f6f4f2; --muted: #8f8a85; --ok: #2e8b57; }
+    :root { --ink: #211d1a; --accent: #f07228; --accent-deep: #d1571a; --gold: #c19a3e; --line: #ebe7e3; --bg2: #f6f4f2; --muted: #8f8a85; --ok: #2e8b57; --bad: #c0392b; --side: 230px; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: "Jost", -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg2); height: 100vh; display: flex; flex-direction: column; }
-    header { background: var(--ink); color: #fff; display: flex; align-items: center; gap: 18px; padding: 12px 22px; border-bottom: 4px solid var(--accent); }
-    .logo { font-family: "Cormorant Garamond", serif; font-size: 1.5rem; letter-spacing: .3em; }
-    .logo small { display: block; font-family: "Jost"; font-size: .58rem; letter-spacing: .28em; color: var(--gold); margin-top: -2px; }
-    header h1 { font-size: .8rem; letter-spacing: .16em; text-transform: uppercase; font-weight: 400; color: #d8d3cd; }
+    html, body { height: 100%; }
+    body { font-family: "Jost", -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg2); display: flex; flex-direction: column; overflow: hidden; }
+    button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+    [hidden] { display: none !important; }
+    .serif { font-family: "Cormorant Garamond", serif; font-weight: 500; }
+
+    /* header */
+    header { background: var(--ink); color: #fff; display: flex; align-items: center; gap: 12px; padding: 10px 20px; padding-top: max(10px, env(safe-area-inset-top)); border-bottom: 4px solid var(--accent); flex: none; }
+    .logo { font-family: "Cormorant Garamond", serif; font-size: 1.45rem; letter-spacing: .3em; line-height: 1; white-space: nowrap; }
+    .logo small { display: block; font-family: "Jost"; font-size: .56rem; letter-spacing: .26em; color: var(--gold); margin-top: 4px; }
     .grow { flex: 1; }
-    .avail { display: flex; align-items: center; gap: 10px; font-size: .85rem; }
-    .switch { position: relative; width: 46px; height: 26px; background: #555; border-radius: 999px; border: none; cursor: pointer; transition: background .2s; }
-    .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .2s; }
+    .hbtn { background: transparent; color: #d8d3cd; border: 1px solid #4a4440; padding: 7px 11px; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; white-space: nowrap; }
+    .hbtn:hover { border-color: #8f8a85; color: #fff; } .hbtn.on { background: var(--ok); border-color: var(--ok); color: #fff; }
+    .avail { display: flex; align-items: center; gap: 8px; font-size: .82rem; white-space: nowrap; }
+    .switch { position: relative; width: 44px; height: 24px; background: #6b625c; border-radius: 999px; border: none; cursor: pointer; transition: background .2s; flex: none; }
+    .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: left .2s; }
     .switch.on { background: var(--ok); } .switch.on::after { left: 23px; }
-    .btn { background: var(--accent); color: #fff; border: none; padding: 11px 18px; font-family: inherit; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; cursor: pointer; }
-    .btn:hover { background: var(--accent-deep); }
-    .btn.ghost { background: transparent; color: #d8d3cd; border: 1px solid #555; padding: 7px 12px; }
-    .login { margin: auto; background: #fff; border: 1px solid var(--line); padding: 34px; width: 360px; max-width: 92vw; }
-    .login h2 { font-family: "Cormorant Garamond", serif; font-size: 2rem; font-weight: 500; margin-bottom: 6px; }
-    .login p { color: var(--muted); font-size: .9rem; margin-bottom: 18px; }
-    .login input { width: 100%; border: 1px solid var(--line); padding: 12px 14px; font-family: inherit; font-size: 1rem; margin-bottom: 12px; }
-    .login .btn { width: 100%; }
-    .err { color: #c0392b; font-size: .85rem; margin-top: 10px; }
-    .desk { flex: 1; display: grid; grid-template-columns: 320px 1fr; min-height: 0; }
+    .more { position: relative; } .more-menu { position: absolute; right: 0; top: calc(100% + 8px); background: #fff; color: var(--ink); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0,0,0,.15); min-width: 220px; z-index: 50; }
+    .more-menu button { display: block; width: 100%; text-align: left; background: none; border: none; border-bottom: 1px solid var(--line); padding: 12px 16px; cursor: pointer; font-size: .9rem; } .more-menu button:hover { background: var(--bg2); }
+
+    /* buttons + forms */
+    .btn { background: var(--accent); color: #fff; border: none; padding: 10px 16px; font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; cursor: pointer; white-space: nowrap; }
+    .btn:hover { background: var(--accent-deep); } .btn:disabled { opacity: .55; cursor: default; }
+    .btn.dark { background: var(--ink); } .btn.dark:hover { background: #3a332e; }
+    .btn.line { background: #fff; color: var(--ink); border: 1px solid var(--line); } .btn.line:hover { border-color: var(--ink); }
+    .btn.sm { padding: 7px 11px; font-size: .68rem; }
+    .field { display: block; margin-bottom: 12px; } .field > span { display: block; font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 5px; }
+    .field input, .field select, .field textarea, .inp { width: 100%; border: 1px solid var(--line); padding: 10px 12px; background: #fff; font-size: .95rem; }
+    .field textarea { resize: vertical; min-height: 110px; line-height: 1.5; }
+    .field input:focus, .field select:focus, .field textarea:focus, .inp:focus { outline: none; border-color: var(--accent); }
+    .err { color: var(--bad); font-size: .86rem; margin-top: 8px; min-height: 1em; }
+    .note { font-size: .82rem; color: var(--muted); line-height: 1.5; }
+
+    /* login */
+    .login { margin: auto; background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--accent); padding: 34px; width: 400px; max-width: 92vw; }
+    .login h2 { font-family: "Cormorant Garamond", serif; font-size: 2rem; font-weight: 500; }
+    .login > p { color: var(--muted); font-size: .9rem; margin: 4px 0 20px; }
+    .login .btn { width: 100%; padding: 13px; }
+
+    /* app shell */
+    .app { flex: 1; display: grid; grid-template-columns: var(--side) 1fr; min-height: 0; }
+    .side { background: #fff; border-right: 1px solid var(--line); display: flex; flex-direction: column; padding: 14px 0; overflow-y: auto; }
+    .side button { display: flex; align-items: center; gap: 12px; background: none; border: none; text-align: left; padding: 12px 22px; cursor: pointer; font-size: .95rem; color: #4a4440; position: relative; }
+    .side button:hover { background: var(--bg2); } .side button.on { color: var(--ink); background: #fff4ec; box-shadow: inset 3px 0 0 var(--accent); font-weight: 500; }
+    .side .ic { width: 20px; text-align: center; font-size: 1.05rem; }
+    .badge { margin-left: auto; background: var(--accent); color: #fff; font-size: .68rem; border-radius: 999px; padding: 1px 8px; min-width: 22px; text-align: center; }
+    .side .sep { height: 1px; background: var(--line); margin: 10px 22px; }
+    .side .who { margin-top: auto; padding: 14px 22px 4px; font-size: .76rem; color: var(--muted); word-break: break-all; }
+    main { min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+    .view { flex: 1; min-height: 0; overflow-y: auto; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 26px 28px 60px; }
+    .bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    .bar h1 { font-family: "Cormorant Garamond", serif; font-weight: 500; font-size: 2.1rem; flex: 1; min-width: 180px; }
+    .bar .inp { width: 300px; max-width: 100%; }
+    .pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .pills button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 14px; cursor: pointer; font-size: .84rem; }
+    .pills button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .empty { padding: 30px 18px; color: var(--muted); font-size: .92rem; text-align: center; }
+
+    /* today */
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 22px; }
+    .stat { background: #fff; border: 1px solid var(--line); padding: 16px 18px; text-align: left; cursor: pointer; }
+    .stat:hover { border-color: var(--accent); }
+    .stat b { display: block; font-family: "Cormorant Garamond", serif; font-size: 2.2rem; font-weight: 500; line-height: 1.1; }
+    .stat span { font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+    .stat.hot b { color: var(--accent-deep); }
+    .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+    .card { background: #fff; border: 1px solid var(--line); }
+    .card > h2 { font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; font-weight: 500; color: var(--muted); padding: 14px 18px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 10px; }
+    .card > h2 button { margin-left: auto; background: none; border: none; color: var(--accent-deep); cursor: pointer; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; }
+    .row { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--line); cursor: pointer; background: none; border-left: none; border-right: none; border-top: none; width: 100%; text-align: left; }
+    .row:last-child { border-bottom: none; } .row:hover { background: var(--bg2); }
+    .row .m1 { flex: 1; min-width: 0; } .row .m1 b { font-weight: 500; } .row .m1 p { font-size: .84rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .row .t { font-size: .76rem; color: var(--muted); white-space: nowrap; }
+    .setup { background: #fff4ec; border: 1px solid var(--accent); padding: 14px 18px; margin-bottom: 20px; font-size: .9rem; line-height: 1.6; }
+    .setup > b { display: block; margin-bottom: 4px; } .setup li { margin-left: 18px; }
+
+    /* tags */
+    .st { font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); white-space: nowrap; }
+    .st.open, .st.paid, .st.processing { border-color: var(--accent); color: var(--accent-deep); background: #fff4ec; }
+    .st.replied, .st.shipped, .st.delivered { border-color: var(--ok); color: var(--ok); background: #edf7f1; }
+    .st.closed, .st.pending, .st.cancelled { color: var(--muted); }
+    .wait { color: var(--bad); font-size: .74rem; white-space: nowrap; } .wait.soft { color: var(--accent-deep); }
+
+    /* split views (chats, tickets) */
+    .split { flex: 1; display: grid; grid-template-columns: 340px minmax(0, 1fr); min-height: 0; }
     .list { background: #fff; border-right: 1px solid var(--line); overflow-y: auto; }
-    .list h3 { font-size: .68rem; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); padding: 16px 18px 8px; font-weight: 500; }
-    .conv { display: block; width: 100%; text-align: left; background: none; border: none; border-bottom: 1px solid var(--line); padding: 14px 18px; cursor: pointer; font-family: inherit; color: inherit; position: relative; }
-    .conv:hover { background: var(--bg2); } .conv.sel { background: #fff4ec; box-shadow: inset 3px 0 0 var(--accent); }
-    .conv b { font-weight: 500; } .conv .t { float: right; font-size: .72rem; color: var(--muted); }
-    .conv p { font-size: .84rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; }
-    .conv.unread b::after { content: "New"; margin-left: 8px; background: var(--ok); color: #fff; font-size: .62rem; padding: 2px 7px; border-radius: 999px; letter-spacing: .08em; }
-    .conv.closed { opacity: .55; }
-    .empty { padding: 30px 18px; color: var(--muted); font-size: .9rem; }
-    .chat { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
-    .chat-head { background: #fff; border-bottom: 1px solid var(--line); padding: 14px 22px; display: flex; align-items: center; gap: 14px; }
-    .chat-head .who b { font-size: 1.05rem; font-weight: 500; } .chat-head .who span { display: block; font-size: .82rem; color: var(--muted); }
-    .chat-head .btn { margin-left: auto; padding: 8px 14px; background: var(--ink); }
-    .log { flex: 1; overflow-y: auto; padding: 22px; display: flex; flex-direction: column; gap: 10px; }
-    .m { max-width: 70%; padding: 10px 14px; border-radius: 12px; font-size: .95rem; line-height: 1.5; white-space: pre-wrap; word-wrap: break-word; }
+    .list .lh { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: #fff; z-index: 2; }
+    .list .lh .pills { margin: 8px 0 0; }
+    .list h3 { font-size: .66rem; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); padding: 14px 16px 6px; font-weight: 500; }
+    .item { display: block; width: 100%; text-align: left; background: none; border: none; border-bottom: 1px solid var(--line); padding: 13px 16px; cursor: pointer; }
+    .item:hover { background: var(--bg2); } .item.sel { background: #fff4ec; box-shadow: inset 3px 0 0 var(--accent); }
+    .item .l1 { display: flex; align-items: center; gap: 8px; } .item .l1 b { font-weight: 500; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .item .l1 .t { font-size: .72rem; color: var(--muted); }
+    .item p { font-size: .84rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; }
+    .item .l3 { display: flex; gap: 8px; align-items: center; margin-top: 5px; }
+    .item.unread b::after { content: "New"; margin-left: 8px; background: var(--ok); color: #fff; font-size: .6rem; padding: 2px 7px; border-radius: 999px; letter-spacing: .08em; vertical-align: 2px; }
+    .item.closed { opacity: .6; }
+    .pane { display: flex; flex-direction: column; min-height: 0; min-width: 0; background: var(--bg2); }
+    .placeholder { margin: auto; text-align: center; color: var(--muted); padding: 30px; }
+    .placeholder b { display: block; font-family: "Cormorant Garamond", serif; font-size: 1.8rem; color: var(--ink); font-weight: 500; }
+    .phead { background: #fff; border-bottom: 1px solid var(--line); padding: 12px 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .phead .who { flex: 1; min-width: 160px; } .phead .who b { font-size: 1.05rem; font-weight: 500; } .phead .who span { display: block; font-size: .82rem; color: var(--muted); }
+    .back { display: none; background: none; border: 1px solid var(--line); width: 36px; height: 36px; font-size: 1.1rem; cursor: pointer; flex: none; }
+    .tools { display: flex; gap: 6px; flex-wrap: wrap; padding: 8px 20px; background: #fff; border-bottom: 1px solid var(--line); }
+    .log { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+    .m { max-width: 72%; padding: 10px 14px; border-radius: 12px; font-size: .95rem; line-height: 1.5; white-space: pre-wrap; word-wrap: break-word; }
     .m small { display: block; font-size: .68rem; color: var(--muted); margin-top: 4px; }
     .m.customer { background: #fff; border: 1px solid var(--line); align-self: flex-start; border-bottom-left-radius: 3px; }
-    .m.agent { background: var(--accent); color: #fff; align-self: flex-end; border-bottom-right-radius: 3px; } .m.agent small { color: rgba(255,255,255,.8); }
-    .m.system { align-self: center; background: none; color: var(--muted); font-size: .8rem; }
+    .m.agent { background: var(--accent); color: #fff; align-self: flex-end; border-bottom-right-radius: 3px; } .m.agent small { color: rgba(255,255,255,.85); }
+    .m.system { align-self: center; background: none; color: var(--muted); font-size: .8rem; text-align: center; max-width: 90%; }
+    .m img { display: block; max-width: 240px; max-height: 260px; border-radius: 8px; margin-bottom: 4px; cursor: zoom-in; }
     details.ctx { background: #fff; border: 1px dashed var(--line); padding: 10px 14px; font-size: .84rem; color: var(--muted); align-self: stretch; }
     details.ctx summary { cursor: pointer; } details.ctx pre { white-space: pre-wrap; font-family: inherit; margin-top: 8px; }
-    .reply { display: flex; gap: 10px; padding: 14px 22px; background: #fff; border-top: 1px solid var(--line); }
-    .reply textarea { flex: 1; border: 1px solid var(--line); padding: 11px 14px; font-family: inherit; font-size: .95rem; resize: none; height: 48px; }
+    .typing { align-self: flex-start; color: var(--muted); font-size: .82rem; font-style: italic; padding: 0 4px; }
+    .rate { font-size: .8rem; color: var(--gold); } .rate em { color: var(--muted); font-style: normal; }
+    .qr { display: flex; gap: 6px; padding: 10px 20px 0; background: #fff; border-top: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+    .qr::-webkit-scrollbar { display: none; }
+    .qr button { flex: none; border: 1px solid var(--line); background: var(--bg2); border-radius: 999px; padding: 6px 12px; font-size: .8rem; cursor: pointer; white-space: nowrap; }
+    .qr button:hover { border-color: var(--accent); color: var(--accent-deep); }
+    .reply { display: flex; gap: 10px; padding: 10px 20px 14px; padding-bottom: max(14px, env(safe-area-inset-bottom)); background: #fff; align-items: flex-end; }
+    .reply textarea { flex: 1; border: 1px solid var(--line); padding: 11px 14px; font-size: .95rem; resize: none; height: 48px; min-width: 0; }
     .reply textarea:focus { outline: none; border-color: var(--accent); }
-    .placeholder { margin: auto; text-align: center; color: var(--muted); }
-    .placeholder b { display: block; font-family: "Cormorant Garamond", serif; font-size: 1.8rem; color: var(--ink); font-weight: 500; }
-    .back { display: none; background: none; border: 1px solid var(--line); width: 36px; height: 36px; font-size: 1.1rem; cursor: pointer; }
-    .tabs { display: flex; gap: 4px; } .tabs button { background: none; border: 1px solid transparent; color: #d8d3cd; font-family: inherit; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; padding: 8px 14px; cursor: pointer; }
-    .tabs button.on { border-color: #555; color: #fff; }
-    .orders { flex: 1; overflow-y: auto; } .ord-wrap { max-width: 1100px; margin: 0 auto; padding: 24px; }
-    .ord-bar { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; } .ord-bar h2 { font-family: "Cormorant Garamond", serif; font-weight: 500; font-size: 2rem; flex: 1; }
-    .ord-bar input { width: 340px; max-width: 100%; border: 1px solid var(--line); padding: 10px 14px; font-family: inherit; }
+    .attach { background: none; border: 1px solid var(--line); width: 48px; height: 48px; cursor: pointer; color: var(--muted); flex: none; }
+    .reply-opts { display: flex; align-items: center; gap: 8px; padding: 0 20px 4px; background: #fff; font-size: .8rem; color: var(--muted); }
+
+    /* ticket detail */
+    .tdet { flex: 1; overflow-y: auto; padding: 20px; }
+    .tdet .box { background: #fff; border: 1px solid var(--line); padding: 16px 18px; margin-bottom: 14px; }
+    .tdet h4 { font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); font-weight: 500; margin-bottom: 8px; display: flex; gap: 8px; align-items: center; }
+    .tdet .msg { white-space: pre-wrap; line-height: 1.6; }
+    .kv { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 4px 12px; font-size: .88rem; } .kv dt { color: var(--muted); } .kv dd { word-break: break-word; }
+    .hist { border-left: 3px solid var(--accent); padding: 4px 0 4px 12px; margin-top: 10px; white-space: pre-wrap; font-size: .9rem; line-height: 1.5; }
+    .hist small { display: block; color: var(--muted); font-size: .72rem; }
+    .tcols > div { min-width: 0; } .tcols { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+    .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+    /* orders */
     .oc { background: #fff; border: 1px solid var(--line); margin-bottom: 12px; }
-    .oc-h { display: flex; align-items: center; gap: 16px; padding: 14px 18px; cursor: pointer; } .oc-h > div { flex: 1; display: grid; } .oc-h span { font-size: .82rem; color: var(--muted); }
-    .st { font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); }
-    .st.paid, .st.processing { border-color: var(--accent); color: var(--accent-deep); background: #fff4ec; } .st.shipped, .st.delivered { border-color: var(--ok); color: var(--ok); background: #edf7f1; } .st.pending { color: var(--muted); }
+    .oc-h { display: flex; align-items: center; gap: 14px; padding: 14px 18px; cursor: pointer; flex-wrap: wrap; } .oc-h > div { flex: 1; display: grid; min-width: 180px; } .oc-h span { font-size: .82rem; color: var(--muted); }
     .oc-b { border-top: 1px solid var(--line); padding: 16px 18px; display: none; grid-template-columns: 1.2fr 1fr; gap: 24px; font-size: .9rem; } .oc.open .oc-b { display: grid; }
     .oc-b h4 { font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); font-weight: 500; margin-bottom: 8px; }
     .oc-it { display: flex; gap: 10px; align-items: center; padding: 6px 0; } .oc-it img { width: 44px; height: 58px; object-fit: cover; } .oc-it div { flex: 1; }
-    .oc-b label { display: block; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 10px 0 4px; }
-    .oc-b select, .oc-b input { width: 100%; border: 1px solid var(--line); padding: 9px 12px; font-family: inherit; font-size: .9rem; }
-    .oc-b .btn { margin-top: 12px; } .oc-note { font-size: .8rem; color: var(--muted); margin-top: 8px; }
-    .qr { display: flex; gap: 6px; padding: 10px 22px 0; background: #fff; border-top: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
-    .qr::-webkit-scrollbar { display: none; }
-    .qr button { flex: none; border: 1px solid var(--line); background: var(--bg2); border-radius: 999px; padding: 6px 12px; font-family: inherit; font-size: .8rem; cursor: pointer; white-space: nowrap; }
-    .qr button:hover { border-color: var(--accent); color: var(--accent-deep); } .qr .add { background: #fff; color: var(--muted); }
-    .reply { border-top: none; align-items: flex-end; }
-    .attach { background: none; border: 1px solid var(--line); width: 48px; height: 48px; cursor: pointer; color: var(--muted); flex: none; }
-    .m img { display: block; max-width: 240px; max-height: 260px; border-radius: 8px; margin-bottom: 4px; cursor: zoom-in; }
-    .typing { align-self: flex-start; color: var(--muted); font-size: .82rem; font-style: italic; padding: 0 4px; }
-    .rate { font-size: .8rem; color: var(--gold); } .rate em { color: var(--muted); font-style: normal; }
-    .conv .rate { display: block; margin-top: 3px; }
-    .hint { background: #fff4ec; border: 1px solid var(--accent); padding: 10px 14px; margin: 12px 18px; font-size: .82rem; line-height: 1.5; }
-    .hint button { background: none; border: none; color: var(--accent-deep); text-decoration: underline; cursor: pointer; font-family: inherit; }
-    #alertsBtn.on { color: #fff; border-color: var(--ok); background: var(--ok); }
-    @media (max-width: 760px) { header { flex-wrap: wrap; gap: 10px; padding: 10px 14px; } .logo { font-size: 1.2rem; } #alertsBtn { padding: 6px 9px; font-size: .68rem; } .avail span { display: none; } .log { padding: 14px; } .reply, .qr { padding-left: 14px; padding-right: 14px; } .m { max-width: 86%; } }
-    @media (max-width: 760px) { .oc-b { grid-template-columns: 1fr; } .tabs button { padding: 6px 8px; font-size: .68rem; } .back { display: block; } .desk { grid-template-columns: 1fr; } .desk.has-sel .list { display: none; } .desk:not(.has-sel) .chat { display: none; } header h1 { display: none; } }
+
+    /* quick replies editor */
+    .tpl { background: #fff; border: 1px solid var(--line); padding: 14px 16px; margin-bottom: 10px; display: grid; grid-template-columns: 200px minmax(0, 1fr) auto; gap: 10px; align-items: start; }
+    .tpl textarea { min-height: 64px; }
+
+    /* customer */
+    .chist .row { cursor: default; }
+
+    /* modal */
+    .modal { position: fixed; inset: 0; background: rgba(33,29,26,.55); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
+    .modal .mbox { background: #fff; width: 560px; max-width: 100%; max-height: 92vh; overflow-y: auto; border-top: 4px solid var(--accent); }
+    .modal .mh { display: flex; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--line); } .modal .mh h2 { font-family: "Cormorant Garamond", serif; font-weight: 500; font-size: 1.6rem; flex: 1; }
+    .modal .mh button { background: none; border: none; font-size: 1.4rem; cursor: pointer; color: var(--muted); }
+    .modal .mb { padding: 18px 20px 22px; }
+    #qrBox { margin: 12px 0; } #qrBox svg { width: 180px; height: 180px; }
+    .code { font-family: ui-monospace, Menlo, monospace; background: var(--bg2); padding: 8px 10px; word-break: break-all; font-size: .85rem; }
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 12px 20px; font-size: .9rem; z-index: 200; box-shadow: 0 8px 24px rgba(0,0,0,.2); max-width: 90vw; }
+    .hint { background: #fff4ec; border: 1px solid var(--accent); padding: 10px 14px; margin: 12px; font-size: .82rem; line-height: 1.5; }
+    .hint button { background: none; border: none; color: var(--accent-deep); text-decoration: underline; cursor: pointer; }
+
+    /* tablets */
+    @media (max-width: 1100px) {
+      :root { --side: 64px; }
+      .side button { justify-content: center; padding: 14px 0; } .side button .lbl, .side .who, .side .sep { display: none; }
+      .side .badge { position: absolute; top: 6px; right: 6px; font-size: .6rem; padding: 0 6px; min-width: 18px; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .split { grid-template-columns: 290px minmax(0, 1fr); }
+      .tcols { grid-template-columns: 1fr; }
+    }
+    /* phones */
+    @media (max-width: 760px) {
+      header { padding: 8px 12px; padding-top: max(8px, env(safe-area-inset-top)); gap: 8px; }
+      .logo { font-size: 1.15rem; } .logo small { font-size: .48rem; }
+      .hide-sm { display: none !important; }
+      .avail .lbl { display: none; }
+      .app { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; }
+      .side { grid-row: 2; flex-direction: row; padding: 0; padding-bottom: env(safe-area-inset-bottom); border-right: none; border-top: 1px solid var(--line); overflow-x: auto; justify-content: space-around; }
+      .side button { flex: 1; flex-direction: column; gap: 2px; padding: 8px 4px; font-size: .62rem; min-width: 58px; }
+      .side button .lbl { display: block; } .side button.on { box-shadow: inset 0 3px 0 var(--accent); }
+      .side .badge { top: 3px; right: calc(50% - 22px); }
+      .wrap { padding: 18px 14px 40px; } .bar h1 { font-size: 1.7rem; } .bar .inp { width: 100%; }
+      .grid2 { grid-template-columns: 1fr; }
+      .split { grid-template-columns: 1fr; } .split.has-sel .list { display: none; } .split:not(.has-sel) .pane { display: none; }
+      .back { display: block; } .log { padding: 14px; } .m { max-width: 86%; }
+      .phead, .tools, .reply, .qr, .reply-opts { padding-left: 12px; padding-right: 12px; }
+      .tdet { padding: 12px; }
+      .tools { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .tools .btn { flex: none; } .oc-b { grid-template-columns: 1fr; }
+      .tpl { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
   <header>
-    <div class="logo">ZARELL<small>CUSTOMER CARE</small></div>
-    <nav class="tabs"><button class="on" data-tab="chats">Live chats</button><button data-tab="orders">Orders</button></nav>
+    <div class="logo">ZARELL<small>CUSTOMER CARE SERVICE</small></div>
     <div class="grow"></div>
-    <button class="btn ghost" id="alertsBtn" hidden title="Get alerts for new chats">🔔 Alerts</button>
-    <div class="avail" id="availBox" hidden><span id="availLbl">Available</span><button class="switch on" id="availSw" aria-label="Toggle availability"></button></div>
-    <button class="btn ghost" id="logout" hidden>Sign out</button>
+    <div class="avail" id="availBox" hidden><span class="lbl" id="availLbl">Available</span><button class="switch on" id="availSw" aria-label="Available or away"></button></div>
+    <button class="hbtn" id="alertsBtn" hidden>🔔 <span class="hide-sm">Phone alerts: off</span></button>
+    <div class="more" id="moreBox" hidden><button class="hbtn" id="moreBtn" aria-label="More">☰ <span class="hide-sm">Menu</span></button>
+      <div class="more-menu" id="moreMenu" hidden>
+        <button data-m="security">🔒 Security &amp; sign-in</button>
+        <button data-m="export">⬇ Export records</button>
+        <button data-m="site">⌂ View website</button>
+        <button data-m="logout">Sign out</button>
+      </div></div>
   </header>
 
-  <form class="login" id="login">
-    <h2>Team sign in</h2>
-    <p>Sign in to answer live chats. Customers see you as online while this page is open and set to Available.</p>
-    <input type="password" id="pw" placeholder="Desk password" autocomplete="current-password" required>
-    <button class="btn" type="submit">Sign in</button>
-    <div class="err" id="err"></div>
+  <form class="login" id="login" hidden>
+    <h2>Customer Care Service</h2>
+    <p>Sign in to the Zarell team desk.</p>
+    <div id="step1">
+      <label class="field"><span>Email</span><input type="email" id="lEmail" autocomplete="username" required></label>
+      <label class="field"><span>Password</span><input type="password" id="lPw" autocomplete="current-password" required></label>
+    </div>
+    <div id="step2" hidden>
+      <label class="field"><span>6-digit code from your authenticator app</span><input id="lCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}"></label>
+    </div>
+    <button class="btn" type="submit" id="lBtn">Sign in</button>
+    <div class="err" id="lErr"></div>
   </form>
 
-  <div class="orders" id="ordersView" hidden><div class="ord-wrap"><div class="ord-bar"><h2>Orders</h2><input id="ordSearch" placeholder="Search order number, name or email"></div><div id="ordList"><p class="empty">Loading…</p></div></div></div>
-  <div class="desk" id="desk" hidden>
-    <aside class="list" id="list"><h3>Chats</h3><div class="empty">Loading…</div></aside>
-    <section class="chat" id="chat"><div class="placeholder"><b>No chat selected</b>New chats appear on the left. You'll hear a chime when a customer writes.</div></section>
+  <div class="app" id="app" hidden>
+    <nav class="side" id="side">
+      <button data-v="today" class="on"><span class="ic">⌂</span><span class="lbl">Today</span></button>
+      <button data-v="chats"><span class="ic">💬</span><span class="lbl">Live chats</span><span class="badge" id="bChats" hidden></span></button>
+      <button data-v="tickets"><span class="ic">✉</span><span class="lbl">Tickets</span><span class="badge" id="bTickets" hidden></span></button>
+      <button data-v="orders"><span class="ic">📦</span><span class="lbl">Orders</span><span class="badge" id="bOrders" hidden></span></button>
+      <button data-v="customers"><span class="ic">👤</span><span class="lbl">Customers</span></button>
+      <button data-v="replies"><span class="ic">⚡</span><span class="lbl">Quick replies</span></button>
+      <div class="who" id="whoAmI"></div>
+    </nav>
+    <main>
+      <section class="view" id="v-today"><div class="wrap"><div class="bar"><h1 id="hello">Today</h1><button class="btn line sm" id="refreshToday">↻ Refresh</button></div><div id="todayBody"><p class="empty">Loading…</p></div></div></section>
+
+      <section class="split" id="v-chats" hidden>
+        <aside class="list" id="chatList"><div class="empty">Loading…</div></aside>
+        <div class="pane" id="chatPane"><div class="placeholder"><b>No chat selected</b>New chats appear on the left. You'll hear a chime when a customer writes.</div></div>
+      </section>
+
+      <section class="split" id="v-tickets" hidden>
+        <aside class="list"><div class="lh"><div style="display:flex;gap:8px"><input class="inp" id="tkSearch" placeholder="Search tickets"><button class="btn sm" id="newTicket" title="New ticket">＋</button></div>
+          <div class="pills" id="tkFilter"><button data-f="open" class="on">Open</button><button data-f="replied">Replied</button><button data-f="followup">Follow-up</button><button data-f="closed">Closed</button><button data-f="all">All</button></div></div>
+          <div id="tkList"><div class="empty">Loading…</div></div></aside>
+        <div class="pane" id="tkPane"><div class="placeholder"><b>No ticket selected</b>Tickets raised on the website and from live chats appear here.</div></div>
+      </section>
+
+      <section class="view" id="v-orders" hidden><div class="wrap"><div class="bar"><h1>Orders</h1><input class="inp" id="ordSearch" placeholder="Order number, name or email"></div>
+        <div class="pills" id="ordFilter"><button data-f="tosend" class="on">To send</button><button data-f="shipped">Shipped</button><button data-f="all">All</button></div>
+        <div id="ordList"><p class="empty">Loading…</p></div></div></section>
+
+      <section class="view" id="v-customers" hidden><div class="wrap"><div class="bar"><h1>Customers</h1></div>
+        <form id="custForm" style="display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap"><input class="inp" id="custEmail" type="email" placeholder="Customer's email address" style="flex:1;min-width:200px" required><button class="btn">Show history</button></form>
+        <div id="custBody"><p class="note">Look up a customer to see their orders, tickets and live chats in one place. You can also open a customer from any chat, ticket or order.</p></div></div></section>
+
+      <section class="view" id="v-replies" hidden><div class="wrap"><div class="bar"><h1>Quick replies</h1><button class="btn line sm" id="tplAdd">＋ Add reply</button><button class="btn sm" id="tplSave">Save changes</button></div>
+        <p class="note" style="margin-bottom:14px">These show above the reply box in live chats and tickets, on every device you use. The AI reply suggestions also use them as facts.</p>
+        <div id="tplList"><p class="empty">Loading…</p></div></div></section>
+    </main>
   </div>
+
+  <div class="modal" id="modal" hidden><div class="mbox"><div class="mh"><h2 id="mTitle"></h2><button id="mClose" aria-label="Close">×</button></div><div class="mb" id="mBody"></div></div></div>
 
 <script>
 (function () {
-  const $ = (s) => document.querySelector(s);
-  const esc = (s) => String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const time = (t) => new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-  const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "now" : m < 60 ? m + "m" : m < 1440 ? Math.round(m / 60) + "h" : new Date(t).toLocaleDateString(); };
-  let token = sessionStorage.getItem("zarell_desk") || "";
-  let sel = null, since = "", available = true, listTimer = null, chatTimer = null, lastUnread = 0, convCache = [];
+  "use strict";
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const time = (t) => new Date(t).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" });
+  const date = (t) => new Date(t).toLocaleString("en-AU", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+  const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "now" : m < 60 ? m + "m" : m < 1440 ? Math.round(m / 60) + "h" : Math.round(m / 1440) + "d"; };
+  const waitText = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 60 ? m + " min" : m < 1440 ? Math.floor(m / 60) + "h " + (m % 60) + "m" : Math.floor(m / 1440) + "d " + Math.floor((m % 1440) / 60) + "h"; };
+  const money = (n) => "$" + Number(n || 0).toFixed(2);
+  const ORDER_RE = /ZFH-?11020\d{3,6}/i;
+  const SL = { pending: "Awaiting payment", paid: "To send", processing: "Being prepared", shipped: "Shipped", delivered: "Delivered", cancelled: "Cancelled" };
+  const TKL = { open: "Waiting", replied: "Replied", closed: "Closed" };
 
-  async function api(method, q, body) {
-    const r = await fetch("/api/live" + (q || ""), { method, cache: "no-store", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: body ? JSON.stringify(body) : undefined });
+  let token = sessionStorage.getItem("zarell_desk") || "";
+  let view = "today", available = true;
+  let convs = [], tickets = [], orders = [], templates = [];
+  let selChat = null, since = "", chatTimer = null, listTimer = null, lastUnread = 0;
+  let selTicket = null, tkFilter = "open", ordFilter = "tosend";
+
+  /* ---------- API ---------- */
+  async function call(url, method, body, q) {
+    const r = await fetch(url + (q || ""), { method, cache: "no-store", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: body ? JSON.stringify(body) : undefined });
     if (r.status === 401) { signOut(); throw new Error("unauthorised"); }
-    return r.json();
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(j.error || "error"); e.code = j.error; throw e; }
+    return j;
   }
+  const live = (method, q, body) => call("/api/live", method, body, q);
+  const desk = (action, body) => call("/api/desk", "POST", Object.assign({ action }, body || {}));
+  function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 3200); }
+  const failMsg = (e) => e && e.code === "mail_not_configured" ? "Email isn't set up yet — add RESEND_API_KEY in Netlify." : e && e.code === "ai_not_configured" ? "AI suggestions aren't available right now." : "Something went wrong. Please try again.";
   function chime() { try { const a = new (window.AudioContext || window.webkitAudioContext)(); const o = a.createOscillator(), g = a.createGain(); o.connect(g); g.connect(a.destination); o.frequency.value = 880; g.gain.setValueAtTime(.15, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .5); o.start(); o.stop(a.currentTime + .5); } catch (e) {} }
 
+  /* ---------- sign in ---------- */
+  let needCode = false;
   $("#login").onsubmit = async (e) => {
-    e.preventDefault(); $("#err").textContent = "";
+    e.preventDefault(); $("#lErr").textContent = ""; $("#lBtn").disabled = true;
     try {
-      const r = await fetch("/api/live", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "login", password: $("#pw").value }) });
-      const j = await r.json();
-      if (r.status === 503) return ($("#err").textContent = "Password sign-in isn't set up yet: add an AGENT_PASSWORD environment variable in Netlify and redeploy, or open this page while signed in to Netlify.");
-      if (!r.ok) return ($("#err").textContent = "That password isn't right.");
-      token = j.token; sessionStorage.setItem("zarell_desk", token); start();
-    } catch (err) { $("#err").textContent = "Couldn't reach the server. Please try again."; }
+      const r = await fetch("/api/desk", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "login", email: $("#lEmail").value.trim(), password: $("#lPw").value, code: needCode ? $("#lCode").value.trim() : undefined }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok) { token = j.token; sessionStorage.setItem("zarell_desk", token); localStorage.setItem("zarell_desk_email", $("#lEmail").value.trim()); $("#lPw").value = ""; $("#lCode").value = ""; start(j.who); return; }
+      const msg = { desk_not_configured: "Password sign-in isn't set up yet. Add AGENT_PASSWORD in Netlify (Site configuration → Environment variables), then try again.",
+        wrong_password: "That email or password isn't right.", wrong_code: "That code isn't right. Check the time on your phone and try the newest code.",
+        too_many_attempts: "Too many attempts. Please wait 15 minutes and try again." }[j.error];
+      if (j.error === "code_required") { needCode = true; $("#step1").hidden = true; $("#step2").hidden = false; $("#lCode").focus(); $("#lBtn").textContent = "Verify"; }
+      else $("#lErr").textContent = msg || "Couldn't sign in. Please try again.";
+    } catch (err) { $("#lErr").textContent = "Couldn't reach the server. Please try again."; }
+    $("#lBtn").disabled = false;
   };
-  function signOut() { token = ""; sessionStorage.removeItem("zarell_desk"); clearTimeout(listTimer); clearTimeout(chatTimer); $("#desk").hidden = true; $("#availBox").hidden = true; $("#logout").hidden = true; $("#login").hidden = false; }
-  $("#logout").onclick = async () => { try { await api("POST", "", { action: "presence", available: false }); } catch (e) {} signOut(); };
-  $("#availSw").onclick = async () => {
-    available = !available; $("#availSw").classList.toggle("on", available); $("#availLbl").textContent = available ? "Available" : "Away";
-    try { await api("POST", "", { action: "presence", available }); } catch (e) {}
-  };
-  window.addEventListener("pagehide", () => { if (token) navigator.sendBeacon && fetch("/api/live", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ action: "presence", available: false }) }); });
-
-  let view = "chats", orders = [];
-  document.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => { view = b.dataset.tab; document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("on", x === b)); $("#desk").hidden = view !== "chats"; $("#ordersView").hidden = view !== "orders"; if (view === "orders") loadOrders(); }));
-  const SL = { pending: "Awaiting payment", paid: "Confirmed", processing: "Being prepared", shipped: "Shipped", delivered: "Delivered", cancelled: "Cancelled" };
-  async function loadOrders() {
-    try { orders = (await api("GET", "?action=orders")).orders || []; } catch (e) { return; }
-    drawOrders();
+  function signOut() {
+    token = ""; sessionStorage.removeItem("zarell_desk"); clearTimeout(listTimer); clearTimeout(chatTimer);
+    $("#app").hidden = true; $("#availBox").hidden = true; $("#moreBox").hidden = true; $("#alertsBtn").hidden = true;
+    needCode = false; $("#step1").hidden = false; $("#step2").hidden = true; $("#lBtn").textContent = "Sign in";
+    $("#lEmail").value = localStorage.getItem("zarell_desk_email") || ""; $("#login").hidden = false;
   }
-  $("#ordSearch").addEventListener("input", drawOrders);
-  function drawOrders() {
-    const q = ($("#ordSearch").value || "").toLowerCase();
-    const list = orders.filter((o) => !q || [o.orderNo, o.name, o.email].join(" ").toLowerCase().includes(q));
-    $("#ordList").innerHTML = list.length ? list.map((o) => `<div class="oc" data-no="${esc(o.orderNo)}"><div class="oc-h"><div><b>${esc(o.orderNo)}</b><span>${esc(o.name)} · ${esc(o.email)} · ${new Date(o.created).toLocaleString("en-AU", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</span></div><span class="st ${o.status}">${SL[o.status] || o.status}</span><b>$${Number(o.total).toFixed(2)}</b></div>
-      <div class="oc-b"><div><h4>Items</h4>${o.items.map((i) => `<div class="oc-it">${i.img ? `<img src="${esc(i.img)}" alt="">` : ""}<div>${i.qty} × ${esc(i.name)}<br><span style="color:var(--muted);font-size:.8rem">${esc(i.opts || "")}</span></div><span>$${(i.price * i.qty).toFixed(2)}</span></div>`).join("")}
-        <h4 style="margin-top:14px">Deliver to</h4><p>${esc(o.name)}${o.phone ? " · " + esc(o.phone) : ""}<br>${esc(o.address.line1)}${o.address.line2 ? ", " + esc(o.address.line2) : ""}<br>${esc(o.address.city)} ${esc(o.address.state)} ${esc(o.address.postcode)}</p></div>
-        <form class="oc-f"><h4>Update order</h4>
-          <label>Status</label><select name="status">${["paid", "processing", "shipped", "delivered", "cancelled"].map((k) => `<option value="${k}" ${o.status === k ? "selected" : ""}>${SL[k]}</option>`).join("")}</select>
-          <label>Carrier</label><select name="carrier">${["Australia Post", "StarTrack", "Aramex", "CouriersPlease", "Other"].map((c) => `<option ${o.tracking && o.tracking.carrier === c ? "selected" : ""}>${c}</option>`).join("")}</select>
-          <label>Tracking number</label><input name="number" value="${esc((o.tracking && o.tracking.number) || "")}" placeholder="e.g. 33ABC1234567">
-          <label>Tracking link (only for "Other" carriers)</label><input name="url" value="${esc((o.tracking && o.tracking.url) || "")}" placeholder="https://…">
-          <button class="btn" type="submit">Save &amp; notify customer</button><p class="oc-note">Marking an order Shipped or Delivered emails the customer automatically.</p></form></div></div>`).join("")
-      : `<p class="empty">${orders.length ? "No orders match your search." : "No orders yet. Paid orders from checkout will appear here."}</p>`;
-    document.querySelectorAll(".oc-h").forEach((h) => (h.onclick = () => h.parentElement.classList.toggle("open")));
-    document.querySelectorAll(".oc-f").forEach((f) => (f.onsubmit = async (e) => {
-      e.preventDefault(); const no = f.closest(".oc").dataset.no; const b = f.querySelector("button"); b.disabled = true; b.textContent = "Saving…";
-      try { await api("POST", "", { action: "order-update", orderNo: no, status: f.status.value, tracking: f.number.value ? { carrier: f.carrier.value, number: f.number.value, url: f.url.value } : undefined }); await loadOrders(); const c = document.querySelector(`.oc[data-no="${no}"]`); if (c) c.classList.add("open"); }
-      catch (err) { b.disabled = false; b.textContent = "Save & notify customer"; alert("Couldn't save. Please try again."); }
-    }));
-  }
-  var start = function () {
-    $("#login").hidden = true; $("#desk").hidden = view !== "chats"; $("#ordersView").hidden = view !== "orders"; $("#availBox").hidden = false; $("#logout").hidden = false;
-    api("POST", "", { action: "presence", available: true }).catch(() => {});
-    loadList();
-  };
-  async function loadList() {
-    clearTimeout(listTimer);
-    try {
-      const j = await api("GET", "?action=convs");
-      convCache = j.convs || [];
-      const open = convCache.filter((c) => !c.closed), closed = convCache.filter((c) => c.closed);
-      const row = (c) => `<button class="conv ${c.unread && c.id !== sel ? "unread" : ""} ${c.closed ? "closed" : ""} ${c.id === sel ? "sel" : ""}" data-id="${c.id}"><span class="t">${ago(c.last ? c.last.t : c.created)}</span><b>${esc(c.name)}</b><p>${c.last ? (c.last.from === "agent" ? "You: " : "") + (c.last.image ? "📷 Photo" : esc(c.last.text)) : ""}</p>${c.rating ? `<span class="rate">${"★".repeat(c.rating.stars)}${"☆".repeat(5 - c.rating.stars)}</span>` : ""}</button>`;
-      $("#list").innerHTML = `<h3>Open chats (${open.length})</h3>` + (open.length ? open.map(row).join("") : `<div class="empty">No open chats right now.</div>`) + (closed.length ? `<h3>Recently closed</h3>` + closed.map(row).join("") : "");
-      $("#list").querySelectorAll(".conv").forEach((b) => (b.onclick = () => openConv(b.dataset.id)));
-      const unread = convCache.filter((c) => c.unread && c.id !== sel).length;
-      if (unread > lastUnread) { chime(); notify(convCache.filter((c) => c.unread && c.id !== sel)); }
-      lastUnread = unread;
-      document.title = (unread ? `(${unread}) ` : "") + "Customer Care Desk — Zarell";
-    } catch (e) {}
-    listTimer = setTimeout(loadList, 4000);
-  }
-  function openConv(id) {
-    sel = id; since = ""; $("#desk").classList.add("has-sel");
-    const c = convCache.find((x) => x.id === id) || { name: "", email: "" };
-    $("#chat").innerHTML = `<div class="chat-head"><button type="button" class="back" id="back" aria-label="Back to chats">←</button><div class="who"><b>${esc(c.name)}</b><span>${esc(c.email)}</span></div><button class="btn" id="closeChat">Close chat</button></div>
-      <div class="log" id="log"></div>
-      <div class="qr" id="qr"></div>
-      <form class="reply" id="reply"><button type="button" class="attach" id="attach" title="Send a photo">📷</button><input type="file" id="photo" accept="image/*" hidden><textarea id="txt" placeholder="Type your reply… (Enter to send)"></textarea><button class="btn" type="submit">Send</button></form>`;
-    drawQR();
-    $("#attach").onclick = () => $("#photo").click();
-    $("#photo").onchange = async () => { const f = $("#photo").files[0]; $("#photo").value = ""; if (!f) return;
-      try { const data = await shrink(f); await api("POST", "", { action: "reply-image", id, data }); pollConv(); } catch (e) { alert("Couldn't send that photo."); } };
-    let lastPing = 0;
-    $("#txt").addEventListener("input", () => { if (Date.now() - lastPing > 3000) { lastPing = Date.now(); api("POST", "", { action: "agent-typing", id }).catch(() => {}); } });
-    $("#back").onclick = () => { sel = null; $("#desk").classList.remove("has-sel"); };
-    $("#closeChat").onclick = async () => { if (!confirm("Close this chat? The customer will see that it has ended.")) return; await api("POST", "", { action: "close", id }); pollConv(); loadList(); };
-    $("#reply").onsubmit = async (e) => { e.preventDefault(); const t = $("#txt").value.trim(); if (!t) return; $("#txt").value = ""; await api("POST", "", { action: "reply", id, text: t }); pollConv(); };
-    $("#txt").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#reply").requestSubmit(); } });
-    pollConv(true); loadList();
-  }
-  async function pollConv(first) {
-    clearTimeout(chatTimer);
-    const id = sel; if (!id) return;
-    try {
-      const j = await api("GET", `?action=conv&id=${encodeURIComponent(id)}&since=${encodeURIComponent(since)}`);
-      if (id !== sel) return;
-      const log = $("#log");
-      if (first && j.conv && j.conv.transcript) log.insertAdjacentHTML("beforeend", `<details class="ctx"><summary>Earlier chat with the AI assistant${j.conv.page ? " · on " + esc(j.conv.page) : ""}</summary><pre>${esc(j.conv.transcript)}</pre></details>`);
-      const tp = document.getElementById("typingNote"); if (tp) tp.remove();
-      (j.messages || []).forEach((m) => { since = m.key; const img = m.image ? `<a href="${imgUrl(id, m.image)}" target="_blank" rel="noopener"><img src="${imgUrl(id, m.image)}" alt="Photo"></a>` : "";
-        log.insertAdjacentHTML("beforeend", `<div class="m ${m.from}">${img}${esc(m.text)}${m.from !== "system" ? `<small>${m.from === "agent" ? "You" : "Customer"} · ${time(m.t)}</small>` : ""}</div>`); });
-      if (j.customerTyping && !j.closed) log.insertAdjacentHTML("beforeend", `<div class="typing" id="typingNote">Customer is typing…</div>`);
-      if (j.rating && !document.getElementById("rateNote")) log.insertAdjacentHTML("beforeend", `<div class="m system" id="rateNote"><span class="rate">${"★".repeat(j.rating.stars)}${"☆".repeat(5 - j.rating.stars)}</span> customer rating${j.rating.comment ? ` · <em>“${esc(j.rating.comment)}”</em>` : ""}</div>`);
-      if ((j.messages || []).length || j.customerTyping || j.rating) log.scrollTop = log.scrollHeight;
-      const qr = $("#qr"); if (qr) qr.style.display = j.closed ? "none" : "";
-      const closed = j.closed; $("#reply").style.display = closed ? "none" : ""; $("#closeChat").style.display = closed ? "none" : "";
-    } catch (e) {}
-    chatTimer = setTimeout(pollConv, 2500);
-  }
-  // Signed in to your Netlify team? Open the desk straight away, no password needed.
   async function autoLogin() {
     try {
-      const r = await fetch("/api/live", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "login" }) });
-      if (r.ok) { const j = await r.json(); token = j.token; sessionStorage.setItem("zarell_desk", token); start(); return; }
+      const r = await fetch("/api/desk", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "login" }) });
+      if (r.ok) { const j = await r.json(); token = j.token; sessionStorage.setItem("zarell_desk", token); start(j.who); return; }
     } catch (e) {}
-    $("#login").hidden = false;
+    signOut();
+  }
+
+  /* ---------- header ---------- */
+  $("#availSw").onclick = async () => {
+    available = !available; $("#availSw").classList.toggle("on", available); $("#availLbl").textContent = available ? "Available" : "Away";
+    try { await live("POST", "", { action: "presence", available }); } catch (e) {}
+    toast(available ? "You're available — shoppers can start live chats." : "You're away — shoppers will be offered a ticket instead.");
+  };
+  window.addEventListener("pagehide", () => { if (token) fetch("/api/live", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ action: "presence", available: false }) }); });
+  $("#moreBtn").onclick = (e) => { e.stopPropagation(); $("#moreMenu").hidden = !$("#moreMenu").hidden; };
+  document.addEventListener("click", () => ($("#moreMenu").hidden = true));
+  $$("#moreMenu button").forEach((b) => (b.onclick = async () => {
+    const m = b.dataset.m;
+    if (m === "logout") { try { await live("POST", "", { action: "presence", available: false }); } catch (e) {} signOut(); }
+    if (m === "site") window.open("/", "_blank");
+    if (m === "security") securityModal();
+    if (m === "export") exportModal();
+  }));
+
+  /* ---------- navigation ---------- */
+  function go(v) {
+    view = v; location.hash = v === "today" ? "" : v;
+    $$("#side button").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
+    ["today", "chats", "tickets", "orders", "customers", "replies"].forEach((k) => ($("#v-" + k).hidden = k !== v));
+    if (v === "today") loadToday();
+    if (v === "chats") { loadChats(); if (selChat) pollChat(); }
+    if (v === "tickets") loadTickets();
+    if (v === "orders") loadOrders();
+    if (v === "replies") drawTemplates();
+  }
+  $$("#side button").forEach((b) => (b.onclick = () => go(b.dataset.v)));
+
+  /* ---------- modal ---------- */
+  function modal(title, html) { $(".mbox").style.width = ""; $("#mTitle").textContent = title; $("#mBody").innerHTML = html; $("#modal").hidden = false; return $("#mBody"); }
+  const closeModal = () => ($("#modal").hidden = true);
+  $("#mClose").onclick = closeModal; $("#modal").addEventListener("click", (e) => { if (e.target.id === "modal") closeModal(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+
+  /* ---------- TODAY ---------- */
+  async function loadToday() {
+    let o; try { o = await desk("overview"); } catch (e) { return; }
+    const unread = convs.filter((c) => c.unread).length;
+    const waits = convs.filter((c) => !c.closed && c.waitingSince && c.unread).map((c) => c.waitingSince);
+    const longest = waits.length ? Math.min(...waits) : null;
+    const h = new Date().getHours();
+    $("#hello").textContent = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+    const stat = (n, l, go, hot) => `<button class="stat ${hot ? "hot" : ""}" data-go="${go}"><b>${n}</b><span>${l}</span></button>`;
+    const setup = [];
+    if (!o.mail) setup.push("<li>Add <b>RESEND_API_KEY</b> in Netlify so ticket replies, chat copies, alerts and the 7am digest can be emailed.</li>");
+    if (!o.hasPassword) setup.push(`<li>Add <b>AGENT_PASSWORD</b> in Netlify so you can sign in with ${esc(o.deskEmail)} once the site is public.</li>`);
+    if (!o.twoStep) setup.push(`<li>Turn on <a href="#" id="go2fa">two-step sign-in</a> to keep the desk safe.</li>`);
+    $("#todayBody").innerHTML = (setup.length ? `<div class="setup"><b>Finish setting up</b><ul>${setup.join("")}</ul></div>` : "") +
+      `<div class="stats">${stat(o.ticketsOpen, "Tickets waiting", "tickets", o.ticketsOpen)}${stat(unread, "Unread chat messages", "chats", unread)}${stat(longest ? waitText(longest) : "—", "Longest chat wait", "chats", longest && Date.now() - longest > 300000)}${stat(o.ordersToSend, "Orders to send", "orders", o.ordersToSend)}
+        ${stat(o.followUpsDue, "Follow-ups due", "tickets:followup", o.followUpsDue)}${stat(o.ordersToday, "Orders in 24 hours", "orders:all")}${stat(money(o.salesWeek), "Sales this week", "orders:all")}${stat(o.ratingAvg ? o.ratingAvg.toFixed(1) + " ★" : "—", o.ratingCount ? `Chat rating · ${o.ratingCount} this week` : "Chat rating", "chats")}</div>
+      <div class="grid2">
+        <div class="card"><h2>Tickets waiting for a reply<button data-go="tickets">Open tickets →</button></h2>${o.recentTickets.length ? o.recentTickets.map((t) => `<button class="row" data-tk="${esc(t.ticket)}"><div class="m1"><b>${esc(t.name)}</b> · ${esc(t.topic || "General")}<p>${esc(t.message)}</p></div><span class="wait ${Date.now() - t.created < 12 * 3600e3 ? "soft" : ""}">${waitText(t.created)}</span></button>`).join("") : `<p class="empty">All caught up ✓</p>`}</div>
+        <div class="card"><h2>Orders to send<button data-go="orders">Open orders →</button></h2>${o.recentOrders.length ? o.recentOrders.map((x) => `<button class="row" data-ord="${esc(x.orderNo)}"><div class="m1"><b>${esc(x.orderNo)}</b><p>${esc(x.name)} · ${(x.items || []).reduce((s, i) => s + i.qty, 0)} items · ${money(x.total)}</p></div><span class="t">${ago(x.created)}</span></button>`).join("") : `<p class="empty">Nothing waiting to be sent ✓</p>`}</div>
+      </div>
+      <div class="card" style="margin-top:18px"><h2>Live chats waiting<button data-go="chats">Open live chats →</button></h2>${convs.filter((c) => !c.closed && c.unread).length ? convs.filter((c) => !c.closed && c.unread).map((c) => `<button class="row" data-chat="${c.id}"><div class="m1"><b>${esc(c.name)}</b><p>${c.last ? (c.last.image ? "📷 Photo" : esc(c.last.text)) : ""}</p></div>${c.waitingSince ? `<span class="wait ${Date.now() - c.waitingSince < 300000 ? "soft" : ""}">${waitText(c.waitingSince)}</span>` : ""}</button>`).join("") : `<p class="empty">No one is waiting ✓</p>`}</div>`;
+    $$("#todayBody [data-go]").forEach((b) => (b.onclick = () => { const [v, f] = b.dataset.go.split(":"); if (v === "tickets" && f) tkFilter = f; if (v === "orders" && f) ordFilter = f; go(v); }));
+    $$("#todayBody [data-tk]").forEach((b) => (b.onclick = () => { go("tickets"); openTicket(b.dataset.tk); }));
+    $$("#todayBody [data-ord]").forEach((b) => (b.onclick = () => orderModal(b.dataset.ord)));
+    $$("#todayBody [data-chat]").forEach((b) => (b.onclick = () => { go("chats"); openChat(b.dataset.chat); }));
+    const g = $("#go2fa"); if (g) g.onclick = (e) => { e.preventDefault(); securityModal(); };
+    badges(o);
+  }
+  $("#refreshToday").onclick = loadToday;
+  function badges(o) {
+    const set = (id, n) => { const b = $(id); b.hidden = !n; b.textContent = n; };
+    set("#bChats", convs.filter((c) => c.unread && c.id !== selChat).length);
+    if (o) { set("#bTickets", o.ticketsOpen); set("#bOrders", o.ordersToSend); }
+    else { set("#bTickets", tickets.filter((t) => t.status === "open").length); }
+  }
+
+  /* ---------- LIVE CHATS (polled all the time for the chime + badges) ---------- */
+  async function loadChats() {
+    clearTimeout(listTimer);
+    try {
+      const j = await live("GET", "?action=convs");
+      convs = j.convs || [];
+      if (typeof j.available === "boolean" && j.available !== available) { available = j.available; $("#availSw").classList.toggle("on", available); $("#availLbl").textContent = available ? "Available" : "Away"; }
+      drawChatList();
+      const waiting = convs.filter((c) => c.unread && c.id !== selChat);
+      if (waiting.length > lastUnread) { chime(); notify(waiting[0]); }
+      lastUnread = waiting.length;
+      document.title = (waiting.length ? `(${waiting.length}) ` : "") + "Zarell | Customer Care Service";
+      badges();
+    } catch (e) {}
+    listTimer = setTimeout(loadChats, 4000);
+  }
+  function drawChatList() {
+    if (view !== "chats") return;
+    const open = convs.filter((c) => !c.closed), closed = convs.filter((c) => c.closed);
+    const row = (c) => `<button class="item ${c.unread && c.id !== selChat ? "unread" : ""} ${c.closed ? "closed" : ""} ${c.id === selChat ? "sel" : ""}" data-id="${c.id}">
+      <div class="l1"><b>${esc(c.name)}</b><span class="t">${ago(c.last ? c.last.t : c.created)}</span></div>
+      <p>${c.last ? (c.last.from === "agent" ? "You: " : "") + (c.last.image ? "📷 Photo" : esc(c.last.text)) : ""}</p>
+      ${(c.unread && c.waitingSince) || c.rating ? `<div class="l3">${c.unread && c.waitingSince && !c.closed ? `<span class="wait ${Date.now() - c.waitingSince < 300000 ? "soft" : ""}">⏱ waiting ${waitText(c.waitingSince)}</span>` : ""}${c.rating ? `<span class="rate">${"★".repeat(c.rating.stars)}${"☆".repeat(5 - c.rating.stars)}</span>` : ""}</div>` : ""}</button>`;
+    $("#chatList").innerHTML = `<h3>Open chats (${open.length})</h3>` + (open.length ? open.map(row).join("") : `<div class="empty">No open chats right now.</div>`) + (closed.length ? `<h3>Recently closed</h3>` + closed.map(row).join("") : "");
+    $$("#chatList .item").forEach((b) => (b.onclick = () => openChat(b.dataset.id)));
+    installHint();
+  }
+  function openChat(id) {
+    selChat = id; since = ""; $("#v-chats").classList.add("has-sel");
+    const c = convs.find((x) => x.id === id) || { name: "Customer", email: "" };
+    $("#chatPane").innerHTML = `<div class="phead"><button type="button" class="back" id="cBack" aria-label="Back">←</button><div class="who"><b>${esc(c.name)}</b><span>${esc(c.email)}</span></div><button class="btn dark sm" id="cClose">Close chat</button></div>
+      <div class="tools"><button class="btn line sm" id="cSuggest">✨ Suggest a reply</button><button class="btn line sm" id="cTicket">✉ Create ticket</button><button class="btn line sm" id="cCust">👤 Customer history</button><button class="btn line sm" id="cOrder" hidden></button></div>
+      <div class="log" id="log"></div>
+      <div class="qr" id="cQR"></div>
+      <label class="reply-opts" id="cMailOpt"><input type="checkbox" id="cMail"> Also email this reply to ${esc(c.email)} <span title="Replies are emailed automatically when the customer has left the chat.">ⓘ</span></label>
+      <form class="reply" id="cReply"><button type="button" class="attach" id="cAttach" title="Send a photo">📷</button><input type="file" id="cPhoto" accept="image/*" hidden><textarea id="cTxt" placeholder="Type your reply… (Enter to send)"></textarea><button class="btn" type="submit">Send</button></form>`;
+    quickBar($("#cQR"), $("#cTxt"));
+    $("#cBack").onclick = () => { selChat = null; $("#v-chats").classList.remove("has-sel"); drawChatList(); };
+    $("#cClose").onclick = async () => { if (!confirm("Close this chat? The customer sees that it has ended and gets an email copy.")) return; await live("POST", "", { action: "close", id }); pollChat(); loadChats(); };
+    $("#cAttach").onclick = () => $("#cPhoto").click();
+    $("#cPhoto").onchange = async () => { const f = $("#cPhoto").files[0]; $("#cPhoto").value = ""; if (!f) return; try { await live("POST", "", { action: "reply-image", id, data: await shrink(f) }); pollChat(); } catch (e) { toast("Couldn't send that photo."); } };
+    let ping = 0;
+    $("#cTxt").addEventListener("input", () => { if (Date.now() - ping > 3000) { ping = Date.now(); live("POST", "", { action: "agent-typing", id }).catch(() => {}); } });
+    $("#cTxt").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#cReply").requestSubmit(); } });
+    $("#cReply").onsubmit = async (e) => {
+      e.preventDefault(); const t = $("#cTxt").value.trim(); if (!t) return; $("#cTxt").value = "";
+      try { const r = await live("POST", "", { action: "reply", id, text: t, email: $("#cMail").checked ? true : undefined }); $("#cMail").checked = false; if (r.emailed) toast("Sent — and emailed to the customer."); pollChat(); } catch (err) { $("#cTxt").value = t; toast("Couldn't send. Please try again."); }
+    };
+    $("#cSuggest").onclick = async () => { const b = $("#cSuggest"); b.disabled = true; b.textContent = "✨ Thinking…"; try { const r = await desk("suggest", { chatId: id }); $("#cTxt").value = r.reply; $("#cTxt").focus(); } catch (e) { toast(failMsg(e)); } b.disabled = false; b.textContent = "✨ Suggest a reply"; };
+    $("#cTicket").onclick = () => newTicketModal({ name: c.name, email: c.email, chatId: id, source: "live chat", message: c.last && c.last.from === "customer" ? c.last.text : "" });
+    $("#cCust").onclick = () => { go("customers"); loadCustomer(c.email); };
+    pollChat(true); drawChatList();
+  }
+  async function pollChat(first) {
+    clearTimeout(chatTimer);
+    const id = selChat; if (!id || view !== "chats") return;
+    try {
+      const j = await live("GET", `?action=conv&id=${encodeURIComponent(id)}&since=${encodeURIComponent(since)}`);
+      if (id !== selChat) return;
+      const log = $("#log");
+      if (first && j.conv && j.conv.transcript) log.insertAdjacentHTML("beforeend", `<details class="ctx"><summary>Earlier chat with the AI assistant${j.conv.page ? " · on " + esc(j.conv.page) : ""}</summary><pre>${esc(j.conv.transcript)}</pre></details>`);
+      const tp = $("#typingNote"); if (tp) tp.remove();
+      (j.messages || []).forEach((m) => {
+        since = m.key;
+        const img = m.image ? `<a href="${imgUrl(id, m.image)}" target="_blank" rel="noopener"><img src="${imgUrl(id, m.image)}" alt="Photo"></a>` : "";
+        log.insertAdjacentHTML("beforeend", `<div class="m ${m.from}">${img}${esc(m.text)}${m.from !== "system" ? `<small>${m.from === "agent" ? "You" : "Customer"} · ${time(m.t)}</small>` : ""}</div>`);
+        const no = m.from === "customer" && (m.text || "").match(ORDER_RE);
+        if (no) { const b = $("#cOrder"); b.hidden = false; b.textContent = "📦 Look up " + no[0].toUpperCase(); b.onclick = () => orderModal(no[0].toUpperCase()); }
+      });
+      if (j.customerTyping && !j.closed) log.insertAdjacentHTML("beforeend", `<div class="typing" id="typingNote">Customer is typing…</div>`);
+      if (j.rating && !$("#rateNote")) log.insertAdjacentHTML("beforeend", `<div class="m system" id="rateNote"><span class="rate">${"★".repeat(j.rating.stars)}${"☆".repeat(5 - j.rating.stars)}</span> customer rating${j.rating.comment ? ` · <em>“${esc(j.rating.comment)}”</em>` : ""}</div>`);
+      if ((j.messages || []).length || j.customerTyping || j.rating) log.scrollTop = log.scrollHeight;
+      ["#cQR", "#cReply", "#cClose", "#cMailOpt"].forEach((s) => { const el = $(s); if (el) el.style.display = j.closed ? "none" : ""; });
+    } catch (e) {}
+    chatTimer = setTimeout(pollChat, 2500);
   }
   const imgUrl = (id, k) => `/api/live?action=agent-img&id=${encodeURIComponent(id)}&k=${encodeURIComponent(k)}&auth=${encodeURIComponent(token)}`;
   function shrink(file) {
     return new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1600 / Math.max(im.width, im.height)); const c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL("image/jpeg", 0.85)); }; im.onerror = rej; im.src = fr.result; }; fr.onerror = rej; fr.readAsDataURL(file); });
   }
-  /* Quick replies — saved on this device */
-  const QR_DEFAULT = [
-    "Hi! Thanks for reaching out to Zarell. How can I help you today?",
-    "Great choice! That piece is available. Would you like help with sizing?",
-    "We offer free express shipping on orders over $250, otherwise $12. Delivery is tracked across Australia.",
-    "You can return unworn pieces with tags within 30 days. Just send me your order number and I'll start the return.",
-    "You can track your order at zarellfashion.netlify.app/track.html with your order number and email.",
-    "New customers get 10% off their first order with code ZARELL10.",
-    "Thank you for chatting with us! Is there anything else I can help with?"
+
+  /* ---------- QUICK REPLIES (shared, saved on the server) ---------- */
+  async function loadTemplates() { try { templates = (await desk("templates")).templates || []; } catch (e) {} }
+  function quickBar(el, ta) {
+    el.innerHTML = templates.map((t, i) => `<button type="button" data-i="${i}" title="${esc(t[1])}">${esc(t[0] || t[1].slice(0, 30))}</button>`).join("") + `<button type="button" data-save>＋ Save as quick reply</button>`;
+    $$("[data-i]", el).forEach((b) => (b.onclick = () => { const t = templates[b.dataset.i][1]; ta.value = ta.value.trim() ? ta.value.trim() + "\n\n" + t : t; ta.focus(); }));
+    $("[data-save]", el).onclick = async () => {
+      const text = ta.value.trim(); if (!text) return toast("Type the reply first, then save it.");
+      const name = prompt("Short name for this quick reply (e.g. Returns):", text.slice(0, 24)); if (name === null) return;
+      templates = [...templates, [name.trim() || text.slice(0, 24), text]];
+      try { templates = (await desk("templates-save", { templates })).templates; quickBar(el, ta); toast("Quick reply saved."); } catch (e) { toast(failMsg(e)); }
+    };
+  }
+  function drawTemplates() {
+    $("#tplList").innerHTML = templates.map((t, i) => `<div class="tpl" data-i="${i}"><input class="inp" value="${esc(t[0])}" placeholder="Name"><textarea class="inp">${esc(t[1])}</textarea><button class="btn line sm" data-del>Remove</button></div>`).join("") || `<p class="empty">No quick replies yet.</p>`;
+    $$("#tplList [data-del]").forEach((b) => (b.onclick = () => { b.closest(".tpl").remove(); }));
+  }
+  $("#tplAdd").onclick = () => { $("#tplList").insertAdjacentHTML("beforeend", `<div class="tpl"><input class="inp" placeholder="Name"><textarea class="inp" placeholder="Reply text"></textarea><button class="btn line sm" data-del>Remove</button></div>`); const last = $$("#tplList .tpl").pop(); $("[data-del]", last).onclick = () => last.remove(); $("input", last).focus(); };
+  $("#tplSave").onclick = async () => {
+    const list = $$("#tplList .tpl").map((d) => [$("input", d).value.trim(), $("textarea", d).value.trim()]).filter((x) => x[1]);
+    try { templates = (await desk("templates-save", { templates: list })).templates; drawTemplates(); toast("Quick replies saved."); } catch (e) { toast(failMsg(e)); }
+  };
+
+  /* ---------- TICKETS ---------- */
+  async function loadTickets() {
+    try { tickets = (await desk("tickets")).tickets || []; } catch (e) { return; }
+    $$("#tkFilter button").forEach((b) => b.classList.toggle("on", b.dataset.f === tkFilter));
+    drawTickets(); badges();
+  }
+  const today = () => new Date().toISOString().slice(0, 10);
+  function drawTickets() {
+    const q = ($("#tkSearch").value || "").toLowerCase();
+    const list = tickets.filter((t) => tkFilter === "all" || (tkFilter === "followup" ? t.status !== "closed" && t.followUp && t.followUp <= today() : t.status === tkFilter))
+      .filter((t) => !q || [t.ticket, t.name, t.email, t.order, t.topic, t.message].join(" ").toLowerCase().includes(q));
+    if (tkFilter === "open") list.sort((a, b) => a.created - b.created);
+    $("#tkList").innerHTML = list.length ? list.map((t) => `<button class="item ${t.ticket === selTicket ? "sel" : ""}" data-id="${esc(t.ticket)}">
+      <div class="l1"><b>${esc(t.name)}</b><span class="t">${ago(t.updated || t.created)}</span></div><p>${esc(t.topic || "General")} · ${esc(t.message)}</p>
+      <div class="l3"><span class="st ${t.status}">${TKL[t.status] || t.status}</span>${t.status === "open" ? `<span class="wait ${Date.now() - t.created < 12 * 3600e3 ? "soft" : ""}">⏱ ${waitText(t.created)}</span>` : ""}${t.followUp && t.status !== "closed" ? `<span class="note">↻ ${esc(t.followUp)}</span>` : ""}${t.source && t.source !== "website" ? `<span class="note">${esc(t.source)}</span>` : ""}</div></button>`).join("")
+      : `<div class="empty">${tkFilter === "open" ? "No tickets waiting — all caught up ✓" : "No tickets here."}</div>`;
+    $$("#tkList .item").forEach((b) => (b.onclick = () => openTicket(b.dataset.id)));
+  }
+  $("#tkSearch").addEventListener("input", drawTickets);
+  $$("#tkFilter button").forEach((b) => (b.onclick = () => { tkFilter = b.dataset.f; $$("#tkFilter button").forEach((x) => x.classList.toggle("on", x === b)); drawTickets(); }));
+  $("#newTicket").onclick = () => newTicketModal({});
+  async function openTicket(no) {
+    selTicket = no; $("#v-tickets").classList.add("has-sel");
+    let t = tickets.find((x) => x.ticket === no);
+    if (!t) { try { t = (await desk("ticket", { id: no })).ticket; tickets.push(t); } catch (e) { return toast("Ticket not found."); } }
+    drawTickets();
+    const orderNo = (t.order || "").match(ORDER_RE) ? t.order.match(ORDER_RE)[0].toUpperCase() : ((t.message || "").match(ORDER_RE) || [""])[0].toUpperCase();
+    $("#tkPane").innerHTML = `<div class="phead"><button type="button" class="back" id="tBack" aria-label="Back">←</button><div class="who"><b>${esc(t.name)} · ${esc(t.topic || "General")}</b><span>${esc(t.ticket)} · ${date(t.created)}</span></div><span class="st ${t.status}">${TKL[t.status]}</span></div>
+      <div class="tdet"><div class="tcols"><div>
+        <div class="box"><h4>Message</h4><div class="msg">${esc(t.message)}</div>${t.transcript ? `<details class="ctx" style="margin-top:12px"><summary>Earlier chat</summary><pre>${esc(t.transcript)}</pre></details>` : ""}
+          ${(t.replies || []).map((r) => `<div class="hist"><small>You replied · ${date(r.t)}</small>${esc(r.text)}</div>`).join("")}</div>
+        <div class="box"><h4>Email reply to ${esc(t.email)}</h4><div class="qr" id="tQR" style="padding:0 0 10px;border:none"></div>
+          <textarea class="inp" id="tTxt" rows="7" placeholder="Write your reply…" style="resize:vertical;line-height:1.5">${esc(t.draft || "")}</textarea>
+          <div class="acts"><button class="btn" id="tSend">Send &amp; mark replied</button><button class="btn dark" id="tSendClose">Send &amp; close</button><button class="btn line" id="tSuggest">✨ Suggest a reply</button></div>
+          <p class="note" style="margin-top:8px">The customer gets your reply by email from Zarell Customer Care. Their answer comes back to ${esc("zarellfashion@hotmail.com")}.</p></div>
+      </div><div>
+        <div class="box"><h4>Details</h4><dl class="kv"><dt>Name</dt><dd>${esc(t.name)}</dd><dt>Email</dt><dd>${esc(t.email)}</dd>${t.order ? `<dt>Order</dt><dd>${esc(t.order)}</dd>` : ""}<dt>Topic</dt><dd>${esc(t.topic || "General")}</dd><dt>From</dt><dd>${esc(t.source || "website")}${t.page ? " · " + esc(t.page) : ""}</dd></dl>
+          <div class="acts">${orderNo ? `<button class="btn line sm" id="tOrder">📦 Look up ${esc(orderNo)}</button>` : ""}<button class="btn line sm" id="tCust">👤 Customer history</button></div></div>
+        <div class="box"><h4>Status</h4><div class="acts" style="margin-top:0">${t.status !== "replied" ? `<button class="btn line sm" data-st="replied">✓ Mark replied</button>` : ""}${t.status !== "closed" ? `<button class="btn line sm" data-st="closed">Done — close it</button>` : `<button class="btn line sm" data-st="open">Reopen</button>`}</div>
+          <label class="field" style="margin-top:14px"><span>Follow up on</span><div style="display:flex;gap:8px"><input type="date" id="tFollow" value="${esc(t.followUp || "")}" class="inp"><button class="btn line sm" id="tFollowSet">Set</button></div></label></div>
+        <div class="box"><h4>Notes (only you see these)</h4><textarea class="inp" id="tNotes" rows="4" style="resize:vertical">${esc(t.notes || "")}</textarea><div class="acts"><button class="btn line sm" id="tNotesSave">Save notes</button></div></div>
+      </div></div></div>`;
+    quickBar($("#tQR"), $("#tTxt"));
+    const upd = async (patch, msg) => { try { const r = await desk("ticket-update", Object.assign({ id: no }, patch)); Object.assign(t, r.ticket); toast(msg); openTicket(no); } catch (e) { toast(failMsg(e)); } };
+    $("#tBack").onclick = () => { selTicket = null; $("#v-tickets").classList.remove("has-sel"); drawTickets(); };
+    $$("#tkPane [data-st]").forEach((b) => (b.onclick = () => upd({ status: b.dataset.st }, b.dataset.st === "closed" ? "Ticket closed." : b.dataset.st === "open" ? "Ticket reopened." : "Marked as replied.")));
+    $("#tFollowSet").onclick = () => upd({ followUp: $("#tFollow").value }, $("#tFollow").value ? "Follow-up set — it'll show in your 7am digest." : "Follow-up cleared.");
+    $("#tNotesSave").onclick = () => upd({ notes: $("#tNotes").value }, "Notes saved.");
+    $("#tCust").onclick = () => { go("customers"); loadCustomer(t.email); };
+    if ($("#tOrder")) $("#tOrder").onclick = () => orderModal(orderNo);
+    $("#tTxt").addEventListener("input", () => (t.draft = $("#tTxt").value));
+    const send = async (close) => {
+      const text = $("#tTxt").value.trim(); if (!text) return toast("Write a reply first.");
+      $("#tSend").disabled = $("#tSendClose").disabled = true;
+      try { const r = await desk("ticket-reply", { id: no, text, close }); t.draft = ""; Object.assign(t, r.ticket); toast(`Reply emailed to ${t.email}.`); openTicket(no); badges(); }
+      catch (e) { toast(failMsg(e)); $("#tSend").disabled = $("#tSendClose").disabled = false; }
+    };
+    $("#tSend").onclick = () => send(false); $("#tSendClose").onclick = () => send(true);
+    $("#tSuggest").onclick = async () => { const b = $("#tSuggest"); b.disabled = true; b.textContent = "✨ Thinking…";
+      try { const r = await desk("suggest", { context: `Topic: ${t.topic}\nOrder: ${t.order || "-"}\nMessage: ${t.message}${t.transcript ? "\n\nEarlier chat:\n" + t.transcript : ""}${(t.replies || []).length ? "\n\nOur earlier replies:\n" + t.replies.map((r) => r.text).join("\n---\n") : ""}` }); $("#tTxt").value = r.reply; t.draft = r.reply; } catch (e) { toast(failMsg(e)); }
+      b.disabled = false; b.textContent = "✨ Suggest a reply"; };
+  }
+  function newTicketModal(pre) {
+    const m = modal("New ticket", `<form id="ntF"><label class="field"><span>Customer name</span><input name="name" required value="${esc(pre.name || "")}"></label>
+      <label class="field"><span>Email</span><input name="email" type="email" required value="${esc(pre.email || "")}"></label>
+      <label class="field"><span>Order number (optional)</span><input name="order" placeholder="ZFH-11020…"></label>
+      <label class="field"><span>Topic</span><select name="topic">${["General", "Order & delivery", "Returns & exchanges", "Sizing & fit", "Product question", "Payment", "Wedding & Asoebi", "Hair & wigs"].map((x) => `<option>${x}</option>`).join("")}</select></label>
+      <label class="field"><span>What do they need?</span><textarea name="message" required>${esc(pre.message || "")}</textarea></label>
+      ${pre.chatId ? `<p class="note" style="margin-bottom:12px">The live chat conversation will be attached to the ticket.</p>` : ""}
+      <button class="btn">Create ticket</button><div class="err" id="ntErr"></div></form>`);
+    $("#ntF", m).onsubmit = async (e) => {
+      e.preventDefault(); const f = e.target;
+      try { const r = await desk("ticket-create", { name: f.name.value, email: f.email.value, order: f.order.value, topic: f.topic.value, message: f.message.value, chatId: pre.chatId, source: pre.source || "desk" });
+        closeModal(); tickets.unshift(r.ticket); toast(`Ticket ${r.ticket.ticket} created.`); tkFilter = "open"; go("tickets"); openTicket(r.ticket.ticket); }
+      catch (err) { $("#ntErr").textContent = err.code === "missing_details" ? "Please fill in the name, a valid email and the message." : "Couldn't create the ticket."; }
+    };
+  }
+
+  /* ---------- ORDERS ---------- */
+  async function loadOrders() {
+    try { orders = (await live("GET", "?action=orders")).orders || []; } catch (e) { return; }
+    $$("#ordFilter button").forEach((b) => b.classList.toggle("on", b.dataset.f === ordFilter));
+    drawOrders();
+  }
+  $("#ordSearch").addEventListener("input", drawOrders);
+  $$("#ordFilter button").forEach((b) => (b.onclick = () => { ordFilter = b.dataset.f; $$("#ordFilter button").forEach((x) => x.classList.toggle("on", x === b)); drawOrders(); }));
+  function orderCard(o, open) {
+    return `<div class="oc ${open ? "open" : ""}" data-no="${esc(o.orderNo)}"><div class="oc-h"><div><b>${esc(o.orderNo)}</b><span>${esc(o.name)} · ${esc(o.email)} · ${date(o.created)}</span></div><span class="st ${o.status}">${SL[o.status] || o.status}</span><b>${money(o.total)}</b></div>
+      <div class="oc-b"><div><h4>Items</h4>${(o.items || []).map((i) => `<div class="oc-it">${i.img ? `<img src="${esc(i.img)}" alt="">` : ""}<div>${i.qty} × ${esc(i.name)}<br><span class="note">${esc(i.opts || "")}</span></div><span>${money(i.price * i.qty)}</span></div>`).join("")}
+        <p class="note" style="margin-top:6px">Subtotal ${money(o.subtotal)} · Shipping ${o.shipping ? money(o.shipping) : "free"}</p>
+        ${o.address ? `<h4 style="margin-top:14px">Deliver to</h4><p>${esc(o.name)}${o.phone ? " · " + esc(o.phone) : ""}<br>${esc(o.address.line1)}${o.address.line2 ? ", " + esc(o.address.line2) : ""}<br>${esc(o.address.city)} ${esc(o.address.state)} ${esc(o.address.postcode)}</p>` : ""}
+        <div class="acts"><button type="button" class="btn line sm" data-mail>✉ Email customer an update</button><button type="button" class="btn line sm" data-cust>👤 Customer history</button></div></div>
+        <form class="oc-f"><h4>Update order</h4>
+          <label class="field"><span>Status</span><select name="status">${["paid", "processing", "shipped", "delivered", "cancelled"].map((k) => `<option value="${k}" ${o.status === k ? "selected" : ""}>${k === "paid" ? "Confirmed — to send" : SL[k]}</option>`).join("")}</select></label>
+          <label class="field"><span>Carrier</span><select name="carrier">${["Australia Post", "StarTrack", "Aramex", "CouriersPlease", "Other"].map((c) => `<option ${o.tracking && o.tracking.carrier === c ? "selected" : ""}>${c}</option>`).join("")}</select></label>
+          <label class="field"><span>Tracking number</span><input name="number" value="${esc((o.tracking && o.tracking.number) || "")}" placeholder="e.g. 33ABC1234567"></label>
+          <label class="field"><span>Tracking link (only for "Other")</span><input name="url" value="${esc((o.tracking && o.tracking.url) || "")}" placeholder="https://…"></label>
+          <button class="btn" type="submit">Save &amp; notify customer</button><p class="note" style="margin-top:8px">Marking an order Shipped or Delivered emails the customer automatically.</p></form></div></div>`;
+  }
+  function wireOrders(root) {
+    $$(".oc-h", root).forEach((h) => (h.onclick = () => h.parentElement.classList.toggle("open")));
+    $$(".oc", root).forEach((card) => {
+      const o = orders.find((x) => x.orderNo === card.dataset.no); if (!o) return;
+      $("[data-mail]", card).onclick = () => emailModal({ to: o.email, name: o.name, subject: `About your Zarell order ${o.orderNo}`, order: o });
+      $("[data-cust]", card).onclick = () => { closeModal(); go("customers"); loadCustomer(o.email); };
+      $(".oc-f", card).onsubmit = async (e) => {
+        e.preventDefault(); const f = e.target, b = $("button[type=submit]", f); b.disabled = true; b.textContent = "Saving…";
+        try { const r = await live("POST", "", { action: "order-update", orderNo: o.orderNo, status: f.status.value, tracking: f.number.value ? { carrier: f.carrier.value, number: f.number.value, url: f.url.value } : undefined });
+          Object.assign(o, r.order); toast("Order updated."); if (root === $("#ordList")) drawOrders(o.orderNo); else orderModal(o.orderNo); }
+        catch (err) { b.disabled = false; b.textContent = "Save & notify customer"; toast("Couldn't save. Please try again."); }
+      };
+    });
+  }
+  function drawOrders(keepOpen) {
+    const q = ($("#ordSearch").value || "").toLowerCase();
+    const list = orders.filter((o) => ordFilter === "all" || (ordFilter === "tosend" ? ["paid", "processing"].includes(o.status) : ["shipped", "delivered"].includes(o.status)))
+      .filter((o) => !q || [o.orderNo, o.name, o.email].join(" ").toLowerCase().includes(q));
+    $("#ordList").innerHTML = list.length ? list.map((o) => orderCard(o, o.orderNo === keepOpen)).join("") : `<p class="empty">${orders.length ? (ordFilter === "tosend" && !q ? "Nothing waiting to be sent ✓" : "No orders match.") : "No orders yet. Paid orders from checkout appear here."}</p>`;
+    wireOrders($("#ordList"));
+    $("#bOrders").hidden = !orders.filter((o) => ["paid", "processing"].includes(o.status)).length; $("#bOrders").textContent = orders.filter((o) => ["paid", "processing"].includes(o.status)).length;
+  }
+  async function orderModal(no) {
+    if (!orders.length) { try { orders = (await live("GET", "?action=orders")).orders || []; } catch (e) {} }
+    const o = orders.find((x) => x.orderNo.toUpperCase() === String(no).toUpperCase().replace(/^ZFH(?!-)/, "ZFH-"));
+    const m = modal(no, o ? orderCard(o, true) : `<p class="note">No order ${esc(no)} was found. Check the number with the customer — Zarell order numbers start with ZFH-11020.</p>`);
+    $(".mbox").style.width = "860px";
+    if (o) wireOrders(m);
+  }
+
+  /* ---------- EMAIL A CUSTOMER ---------- */
+  const UPDATE_TPL = [
+    ["Order is being prepared", (o) => `Hi ${o.first},\n\nThank you for your order ${o.no}! Our team is preparing it now and we'll email your tracking number as soon as it ships.`],
+    ["Order delayed", (o) => `Hi ${o.first},\n\nI wanted to let you know your order ${o.no} is taking a little longer than expected. We're on it and will email your tracking number the moment it ships. Thank you for your patience.`],
+    ["Item out of stock", (o) => `Hi ${o.first},\n\nI'm sorry — one of the pieces in your order ${o.no} has just sold out. We can offer you a similar piece, or a full refund for that item. Just reply and let me know which you'd prefer.`],
+    ["Refund processed", (o) => `Hi ${o.first},\n\nYour refund for order ${o.no} has been processed. It usually shows in your account within 5–10 business days.`],
+    ["Blank message", (o) => `Hi ${o.first},\n\n`],
   ];
-  const getQR = () => { try { return JSON.parse(localStorage.getItem("zarell_qr")) || QR_DEFAULT; } catch (e) { return QR_DEFAULT; } };
-  function drawQR() {
-    const qr = $("#qr"); if (!qr) return;
-    const list = getQR();
-    qr.innerHTML = list.map((t, i) => `<button type="button" data-i="${i}" title="${esc(t)}">${esc(t.length > 34 ? t.slice(0, 32) + "…" : t)}</button>`).join("") + `<button type="button" class="add" id="qrAdd">+ Save reply</button><button type="button" class="add" id="qrEdit">Edit</button>`;
-    qr.querySelectorAll("[data-i]").forEach((b) => (b.onclick = () => { const t = $("#txt"); t.value = list[b.dataset.i]; t.focus(); }));
-    $("#qrAdd").onclick = () => { const t = ($("#txt").value || "").trim() || prompt("Type the quick reply to save:"); if (!t) return; localStorage.setItem("zarell_qr", JSON.stringify([...getQR(), t.trim()])); drawQR(); };
-    $("#qrEdit").onclick = () => { const cur = getQR(); const n = prompt("Which quick reply should be removed? Enter its number:\n\n" + cur.map((t, i) => `${i + 1}. ${t}`).join("\n")); const k = parseInt(n, 10) - 1; if (k >= 0 && k < cur.length) { cur.splice(k, 1); localStorage.setItem("zarell_qr", JSON.stringify(cur)); drawQR(); } };
+  function emailModal(ctx) {
+    const fill = (i) => UPDATE_TPL[i][1]({ first: (ctx.name || "there").split(" ")[0], no: ctx.order ? ctx.order.orderNo : "" });
+    const m = modal("Email " + (ctx.name || ctx.to), `<form id="emF"><label class="field"><span>Template</span><select name="tpl">${UPDATE_TPL.map((t, i) => `<option value="${i}">${esc(t[0])}</option>`).join("")}</select></label>
+      <label class="field"><span>To</span><input name="to" type="email" required value="${esc(ctx.to)}"></label>
+      <label class="field"><span>Subject</span><input name="subject" required value="${esc(ctx.subject || "A message from Zarell Customer Care")}"></label>
+      <label class="field"><span>Message</span><textarea name="message" required rows="8">${esc(fill(0))}</textarea></label>
+      <p class="note" style="margin-bottom:12px">Signed “Warm regards, Zarell Customer Care” in the Zarell email design.</p>
+      <button class="btn">Send email</button><div class="err" id="emErr"></div></form>`);
+    const f = $("#emF", m); f.tpl.onchange = () => (f.message.value = fill(f.tpl.value));
+    f.onsubmit = async (e) => { e.preventDefault(); const b = $("button", f); b.disabled = true;
+      try { await desk("email", { to: f.to.value, subject: f.subject.value, message: f.message.value, ticketId: ctx.ticketId }); closeModal(); toast("Email sent to " + f.to.value + "."); }
+      catch (err) { $("#emErr").textContent = failMsg(err); b.disabled = false; } };
   }
-  /* Alerts (browser notifications) */
+
+  /* ---------- CUSTOMERS ---------- */
+  $("#custForm").onsubmit = (e) => { e.preventDefault(); loadCustomer($("#custEmail").value.trim()); };
+  async function loadCustomer(email) {
+    $("#custEmail").value = email; $("#custBody").innerHTML = `<p class="empty">Loading…</p>`;
+    let c; try { c = await desk("customer", { email }); } catch (e) { $("#custBody").innerHTML = `<p class="empty">Couldn't load that customer.</p>`; return; }
+    const spent = c.orders.filter((o) => !["pending", "cancelled"].includes(o.status)).reduce((s, o) => s + Number(o.total || 0), 0);
+    const name = (c.account && c.account.name) || (c.orders[0] && c.orders[0].name) || (c.tickets[0] && c.tickets[0].name) || (c.chats[0] && c.chats[0].name) || "";
+    $("#custBody").innerHTML = `<div class="card" style="padding:18px 20px;margin-bottom:18px;display:flex;gap:18px;flex-wrap:wrap;align-items:center"><div style="flex:1;min-width:200px"><div class="serif" style="font-size:1.7rem">${esc(name || email)}</div><div class="note">${esc(email)}${c.account ? ` · account since ${new Date(c.account.created).toLocaleDateString("en-AU")}` : " · no account"}</div></div>
+        <div style="text-align:center"><b class="serif" style="font-size:1.6rem">${c.orders.length}</b><div class="note">orders</div></div><div style="text-align:center"><b class="serif" style="font-size:1.6rem">${money(spent)}</b><div class="note">spent</div></div>
+        <button class="btn line sm" id="custMail">✉ Email</button><button class="btn line sm" id="custTicket">＋ Ticket</button></div>
+      <div class="grid2 chist"><div class="card"><h2>Orders</h2>${c.orders.length ? c.orders.map((o) => `<button class="row" data-ord="${esc(o.orderNo)}" style="cursor:pointer"><div class="m1"><b>${esc(o.orderNo)}</b><p>${(o.items || []).map((i) => i.qty + " × " + esc(i.name)).join(", ")}</p></div><span class="st ${o.status}">${SL[o.status] || o.status}</span><span class="t">${money(o.total)}</span></button>`).join("") : `<p class="empty">No orders.</p>`}</div>
+        <div><div class="card"><h2>Tickets</h2>${c.tickets.length ? c.tickets.map((t) => `<button class="row" data-tk="${esc(t.ticket)}" style="cursor:pointer"><div class="m1"><b>${esc(t.topic || "General")}</b><p>${esc(t.message)}</p></div><span class="st ${t.status}">${TKL[t.status]}</span><span class="t">${ago(t.created)}</span></button>`).join("") : `<p class="empty">No tickets.</p>`}</div>
+        <div class="card" style="margin-top:18px"><h2>Live chats</h2>${c.chats.length ? c.chats.map((x) => `<button class="row" data-chat="${x.id}" style="cursor:pointer"><div class="m1"><b>${date(x.created)}</b><p>${x.closed ? "Closed" : "Open"}${x.rating ? " · " + "★".repeat(x.rating.stars) : ""}</p></div></button>`).join("") : `<p class="empty">No live chats.</p>`}</div></div></div>`;
+    $$("#custBody [data-ord]").forEach((b) => (b.onclick = () => orderModal(b.dataset.ord)));
+    $$("#custBody [data-tk]").forEach((b) => (b.onclick = () => { go("tickets"); tkFilter = "all"; loadTickets().then(() => openTicket(b.dataset.tk)); }));
+    $$("#custBody [data-chat]").forEach((b) => (b.onclick = () => { go("chats"); openChat(b.dataset.chat); }));
+    $("#custMail").onclick = () => emailModal({ to: email, name, subject: "A message from Zarell Customer Care" });
+    $("#custTicket").onclick = () => newTicketModal({ name, email });
+  }
+
+  /* ---------- EXPORT ---------- */
+  function exportModal() {
+    const m = modal("Export records", `<p class="note" style="margin-bottom:14px">Download a spreadsheet (CSV) that opens in Excel, Numbers or Google Sheets.</p>
+      <div class="acts">${[["tickets", "Tickets"], ["orders", "Orders"], ["chats", "Live chats"], ["customers", "Customers"]].map(([k, l]) => `<button class="btn line" data-k="${k}">⬇ ${l}</button>`).join("")}</div>`);
+    $$("[data-k]", m).forEach((b) => (b.onclick = async () => {
+      b.disabled = true;
+      try { const { rows } = await desk("export", { kind: b.dataset.k });
+        if (!rows.length) { toast("Nothing to export yet."); b.disabled = false; return; }
+        const cols = Object.keys(rows[0]); const cell = (v) => { v = String(v == null ? "" : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; };
+        const csv = "\ufeff" + [cols.join(","), ...rows.map((r) => cols.map((c) => cell(r[c])).join(","))].join("\r\n");
+        const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = `zarell-${b.dataset.k}-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+      } catch (e) { toast(failMsg(e)); }
+      b.disabled = false;
+    }));
+  }
+
+  /* ---------- SECURITY (two-step sign-in) ---------- */
+  async function securityModal() {
+    let s; try { s = await desk("2fa-status"); } catch (e) { return; }
+    const m = modal("Keep the desk safe", `<h4 style="font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Sign-in</h4>
+      <p class="note" style="margin-bottom:16px">Email: <b>${esc(s.email)}</b> · Password: ${s.hasPassword ? "set ✓" : "<b style='color:var(--bad)'>not set</b> — add AGENT_PASSWORD in Netlify (Site configuration → Environment variables)"}.<br>To change the email, add a DESK_EMAIL environment variable.</p>
+      <h4 style="font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Two-step sign-in ${s.on ? "<span class='st replied'>On</span>" : "<span class='st closed'>Off</span>"}</h4>
+      <div id="tfBody">${s.on ? `<p class="note">You're asked for a 6-digit code from your authenticator app each time you sign in with your password.</p>
+        <label class="field" style="margin-top:12px"><span>To turn it off, enter a current code</span><input id="tfCode" inputmode="numeric" maxlength="6" class="inp"></label><button class="btn line" id="tfOff">Turn off two-step sign-in</button>`
+        : `<p class="note">Adds a 6-digit code from an app like Google Authenticator or Microsoft Authenticator each time you sign in, so a stolen password isn't enough.</p><button class="btn" id="tfSetup" style="margin-top:12px">Set up two-step sign-in</button>`}</div><div class="err" id="tfErr"></div>`);
+    if ($("#tfOff", m)) $("#tfOff", m).onclick = async () => { try { await desk("2fa-off", { code: $("#tfCode").value }); toast("Two-step sign-in turned off."); securityModal(); } catch (e) { $("#tfErr").textContent = "That code isn't right."; } };
+    if ($("#tfSetup", m)) $("#tfSetup", m).onclick = async () => {
+      let r; try { r = await desk("2fa-setup"); } catch (e) { return ($("#tfErr").textContent = "Couldn't start setup."); }
+      $("#tfBody").innerHTML = `<p class="note">1. Open your authenticator app, add an account and scan this code:</p><div id="qrBox"></div>
+        <p class="note">Can't scan? Enter this key instead:</p><div class="code">${esc(r.secret.replace(/(.{4})/g, "$1 ").trim())}</div>
+        <label class="field" style="margin-top:14px"><span>2. Type the 6-digit code it shows</span><input id="tfCode" inputmode="numeric" maxlength="6" class="inp"></label><button class="btn" id="tfConfirm">Turn on</button>`;
+      const draw = () => { try { const q = window.qrcode(0, "M"); q.addData(r.uri); q.make(); $("#qrBox").innerHTML = q.createSvgTag({ cellSize: 4, margin: 2 }); } catch (e) {} };
+      if (typeof window.qrcode === "function") draw(); else { const sc = document.createElement("script"); sc.src = "/js/qrcode.js"; sc.onload = draw; document.head.appendChild(sc); }
+      $("#tfConfirm").onclick = async () => { try { await desk("2fa-confirm", { code: $("#tfCode").value }); toast("Two-step sign-in is on."); securityModal(); } catch (e) { $("#tfErr").textContent = "That code isn't right. Try the newest code in the app."; } };
+    };
+  }
+
+  /* ---------- phone alerts ---------- */
   const canNotify = "Notification" in window;
-  function setAlertsBtn() { const b = $("#alertsBtn"); if (!b) return; b.hidden = !canNotify; b.classList.toggle("on", canNotify && Notification.permission === "granted"); b.textContent = canNotify && Notification.permission === "granted" ? "🔔 Alerts on" : "🔔 Turn on alerts"; }
-  $("#alertsBtn").onclick = async () => { if (!canNotify) return; await Notification.requestPermission(); setAlertsBtn(); };
-  function notify(list) {
-    if (!canNotify || Notification.permission !== "granted" || !document.hidden && document.hasFocus()) return;
-    const c = list[0]; if (!c) return;
-    try { const n = new Notification(`New message from ${c.name}`, { body: c.last ? (c.last.image ? "📷 Photo" : c.last.text) : "New live chat", tag: "zarell-" + c.id, icon: "/assets/desk-icon-192.png" }); n.onclick = () => { window.focus(); openConv(c.id); n.close(); }; } catch (e) {}
+  function setAlertsBtn() { const b = $("#alertsBtn"); b.hidden = !canNotify; const on = canNotify && Notification.permission === "granted"; b.classList.toggle("on", on); b.innerHTML = `🔔 <span class="hide-sm">Phone alerts: ${on ? "on" : "off"}</span>`; }
+  $("#alertsBtn").onclick = async () => {
+    if (!canNotify) return;
+    if (Notification.permission === "denied") return toast("Alerts are blocked for this site — allow notifications in your browser settings.");
+    await Notification.requestPermission(); setAlertsBtn();
+    if (Notification.permission === "granted") toast("Alerts are on. You'll be alerted about new chat messages while the desk is open.");
+  };
+  function notify(c) {
+    if (!canNotify || Notification.permission !== "granted" || !c || (!document.hidden && document.hasFocus())) return;
+    try { const n = new Notification(`New message from ${c.name}`, { body: c.last ? (c.last.image ? "📷 Photo" : c.last.text) : "New live chat", tag: "zarell-" + c.id, icon: "/assets/desk-icon-192.png" }); n.onclick = () => { window.focus(); go("chats"); openChat(c.id); n.close(); }; } catch (e) {}
   }
-  /* "Add to Home Screen" tip on phones */
   function installHint() {
     const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
-    if (standalone || localStorage.getItem("zarell_hint_done") || !/iphone|ipad|android/i.test(navigator.userAgent)) return;
+    if (standalone || localStorage.getItem("zarell_hint_done") || !/iphone|ipad|android/i.test(navigator.userAgent) || $("#hint")) return;
     const ios = /iphone|ipad/i.test(navigator.userAgent);
-    $("#list").insertAdjacentHTML("afterbegin", `<div class="hint" id="hint"><b>Answer chats from your phone:</b> ${ios ? "tap the Share button, then <b>Add to Home Screen</b>" : "tap the ⋮ menu, then <b>Add to Home screen</b>"}. Keep the desk open while you're available. <button id="hintX">Got it</button></div>`);
+    $("#chatList").insertAdjacentHTML("afterbegin", `<div class="hint" id="hint"><b>Answer chats from your phone:</b> ${ios ? "tap Share, then <b>Add to Home Screen</b>" : "tap ⋮, then <b>Add to Home screen</b>"}. Keep the desk open while you're available. <button id="hintX">Got it</button></div>`);
     $("#hintX").onclick = () => { localStorage.setItem("zarell_hint_done", "1"); $("#hint").remove(); };
   }
-  const _start = start;
-  start = function () { _start(); setAlertsBtn(); setTimeout(installHint, 1500); const h = location.hash.slice(1); if (/^[a-z0-9-]{8,40}$/.test(h)) setTimeout(() => openConv(h), 800); };
-  if (token) start(); else { $("#login").hidden = true; autoLogin(); }
+
+  /* ---------- start ---------- */
+  async function start(who) {
+    $("#login").hidden = true; $("#app").hidden = false; $("#availBox").hidden = false; $("#moreBox").hidden = false;
+    if (who) $("#whoAmI").textContent = "Signed in as " + who;
+    setAlertsBtn();
+    live("POST", "", { action: "presence", available: true }).catch(() => {});
+    await Promise.all([loadTemplates(), loadChats()]);
+    const h = location.hash.slice(1);
+    if (/^[a-z0-9]{9}-[a-f0-9]{8}$/.test(h)) { go("chats"); openChat(h); }
+    else if (["chats", "tickets", "orders", "customers", "replies"].includes(h)) go(h);
+    else go("today");
+    desk("overview").then(badges).catch(() => {});
+    setInterval(() => { if (view === "today") loadToday(); else desk("overview").then(badges).catch(() => {}); }, 60000);
+  }
+  if (token) start(); else autoLogin();
 })();
 </script>
 </body>
