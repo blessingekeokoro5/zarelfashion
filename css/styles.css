@@ -959,3 +959,52 @@ h1 em, h2 em { font-style: italic; color: var(--accent-deep); }
 .ord-st.processing { background: #fff4ec; border-color: var(--accent); color: var(--accent-deep) !important; }
 @media (max-width: 600px) { .track-fields { grid-template-columns: 1fr; } .trk-steps { font-size: .75rem; } .trk-head { flex-direction: column; } }
 .track-form, .trk { margin-left: auto; margin-right: auto; }
+
+/* ============ Responsive polish: phones, iPad, tablets ============ */
+.nav-primary a { white-space: nowrap; }
+@media (max-width: 1280px) and (min-width: 981px) {
+  .nav-primary { gap: 16px; } .nav-primary a { font-size: .7rem; letter-spacing: .1em; }
+  .brand { font-size: 1.6rem; } .ni-lbl { display: none; } .nav-top { gap: 14px; }
+}
+@media (max-width: 1100px) and (min-width: 981px) { .nav-primary li:nth-child(3), .nav-primary li:nth-child(4) { display: none; } }
+/* Slideshow arrows: only where there's room beside the text */
+@media (max-width: 1320px) { .hs-arrow { display: none; } }
+/* Tablets (portrait) — keep the hero photo tall so faces aren't cropped */
+@media (min-width: 600px) and (max-width: 900px) {
+  .hs-media { height: 540px; }
+  .hs-main { left: 16%; right: 16%; }
+  .hs-grid { padding-left: 32px; padding-right: 32px; }
+  .hs-copy { text-align: center; } .hs-copy p { margin-left: auto; margin-right: auto; } .hs-cta { justify-content: center; }
+  .hs-trio .hs-img:nth-child(1) { left: 6%; } .hs-trio .hs-img:nth-child(3) { right: 6%; }
+}
+.hs-s1 .hs-main img { object-position: center 18%; }
+/* Product page: two columns from tablet size up */
+@media (min-width: 700px) and (max-width: 860px) { .pdp { grid-template-columns: 1fr 1fr; gap: 28px; } .pdp h1 { font-size: 1.9rem; } }
+@media (max-width: 699px) { .pdp-media { max-height: 78vh; } .pdp-media .pimg, .pdp-media .zart { max-height: 78vh; } }
+/* Phones */
+@media (max-width: 600px) {
+  .section { padding: 48px 0; }
+  .page-banner { padding: 34px 0 30px; } .page-banner h1 { font-size: 2.3rem; }
+  .pills { flex-wrap: nowrap; overflow-x: auto; margin-left: -24px; margin-right: -24px; padding: 2px 24px 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .pills::-webkit-scrollbar { display: none; }
+  .pill { flex: none; padding: 8px 14px; font-size: .7rem; }
+  .df-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; } .df-chips::-webkit-scrollbar { display: none; } .df-chip { flex: none; }
+  .dress-filters { padding: 12px 14px; }
+  .shop-bar { margin-bottom: 18px; }
+  .zs-ico[aria-label="Search by photo"] { display: none; }
+  .z-search input { font-size: .9rem; padding: 10px 8px; }
+  .section-head { margin-bottom: 28px; }
+  .row-head { align-items: flex-start; flex-direction: column; gap: 6px; }
+  .care-card, .acct-card, .co-step, .form-card { padding: 22px 18px; }
+  .import-band { padding: 56px 0; } .capsule-band { padding: 40px 0; }
+  .occasion-band { padding: 50px 0; margin-bottom: 48px; }
+  .footer-pay { justify-content: center; }
+  .cart-line { grid-template-columns: 72px 1fr auto; gap: 12px; } .cart-line .thumb { width: 72px; }
+  h2 { font-size: 1.9rem; }
+  .zc-panel { right: -4px; }
+  .trk-steps b { font-size: .72rem; } .trk-steps small { display: none; }
+}
+/* Touch devices: always show product quick actions, bigger tap targets */
+@media (hover: none) { .wish-btn { width: 40px; height: 40px; } .nav-icons a, .ni-acct { min-width: 36px; min-height: 36px; justify-content: center; } }
+.dress-filters { grid-template-columns: minmax(0, 1fr); }
+.df-row, .df-chips { min-width: 0; max-width: 100%; }
