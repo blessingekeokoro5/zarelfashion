@@ -8,6 +8,7 @@ A static, self-contained storefront (HTML/CSS/JS, no build step) — **completel
 - `product.html` — product detail (`?id=`) with colour/size, add to bag
 - `look.html` — Shop the Look (list, or a single look via `?id=`)
 - `cart.html` — bag (localStorage)
+- `wishlist.html` — saved pieces (localStorage)
 - `about.html`, `contact.html`
 
 ## Edit the brand & catalogue
@@ -20,6 +21,16 @@ Everything lives in **`js/data.js`**:
 
 Colours/fonts: **`css/styles.css`** `:root` variables (ivory / near-black / champagne-gold).
 Real photos: drop images in `/assets` and swap the `.ph` gradient blocks for `<img>` tags.
+
+## Product images
+Products show drawn illustrations (in each product's colour) from `js/art.js` until you add photos.
+To use a real photo, add `img: "assets/products/your-photo.jpg"` to that product in `js/data.js`.
+
+## AI chat & WhatsApp
+- `js/chat.js` — chat bubble on every page + green WhatsApp button (number in `ZARELL.whatsapp`).
+- `netlify/functions/chat.mjs` — serves `/api/chat` using Claude. Turn AI on by adding an
+  `ANTHROPIC_API_KEY` environment variable in Netlify (scope: Functions), then redeploy.
+  Without it, the chat answers from built-in replies and points shoppers to WhatsApp.
 
 ## Forms
 Contact & newsletter deliver via **Web3Forms** if you set `ZARELL.formAccessKey` in `js/data.js` (free at web3forms.com). Otherwise they show a demo success message.

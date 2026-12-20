@@ -38,6 +38,32 @@ function setQty(key, q) {
   if (document.body.dataset.page === "cart") renderCartPage();
 }
 
+/* ---------- Wishlist (localStorage) ---------- */
+const WISH_KEY = "zarell_wish";
+function getWish() { try { return JSON.parse(localStorage.getItem(WISH_KEY) || "[]"); } catch (e) { return []; } }
+function isWished(id) { return getWish().indexOf(id) >= 0; }
+function toggleWish(id, btn, ev) {
+  if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+  let w = getWish();
+  const on = w.indexOf(id) < 0;
+  w = on ? w.concat(id) : w.filter((x) => x !== id);
+  try { localStorage.setItem(WISH_KEY, JSON.stringify(w)); } catch (e) {}
+  document.querySelectorAll(`[data-wish="${id}"]`).forEach((b) => b.classList.toggle("on", on));
+  updateWishCount();
+  const p = findProduct(id);
+  showToast(on ? `Saved ${p ? p.name : "piece"} to your wishlist` : "Removed from your wishlist");
+  if (document.body.dataset.page === "wishlist") renderWishlistPage();
+}
+function updateWishCount() {
+  const el = qs("#wishCount"); if (!el) return;
+  const n = getWish().length; el.textContent = n; el.style.display = n > 0 ? "inline-grid" : "none";
+}
+function quickAdd(id, ev) {
+  if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+  const p = findProduct(id); if (!p) return;
+  addToCart(id, 1, (p.colours && p.colours[0] && p.colours[0].name) || "", (p.sizes && p.sizes[0]) || "");
+}
+
 /* ---------- Toast ---------- */
 let toastT;
 function showToast(msg) {
@@ -59,10 +85,11 @@ const ICONS = {
 };
 
 /* Women's apparel sub-categories (organised under the Women dropdown) */
-const WOMEN_TYPES = ["Jumpsuits", "Two-Piece", "Three-Piece", "Dresses", "Wedding Gowns", "Asoebi", "Bridal Shower", "Wigs & Hair"];
+const WOMEN_TYPES = ["Jumpsuits", "Two-Piece", "Three-Piece", "Dresses", "Wedding Gowns", "Asoebi", "Bridal Shower"];
 const MEN_TYPES = ["Shirts", "Blazers", "Pants", "Two-Piece", "Shorts", "Suits"];
-const KIDS_TYPES = ["Tops", "Bottoms", "Dresses", "Sets", "Outerwear", "Shoes"];
-const TYPE_MAP = { Women: WOMEN_TYPES, Men: MEN_TYPES, Kids: KIDS_TYPES };
+const TYPE_MAP = { Women: WOMEN_TYPES, Men: MEN_TYPES };
+const SHOP_CATS = ["Bags", "Slides", "Shoes", "Hair & Wigs"];
+const catUrl = (c) => "shop.html?cat=" + encodeURIComponent(c);
 function typesColumn(gender) {
   const types = TYPE_MAP[gender];
   if (!types) return `<div><h5>Clothing</h5><a href="shop.html?cat=${encodeURIComponent(gender)}">All ${gender}</a><a href="shop.html?cat=New In">New In</a><a href="shop.html?cat=Sale">Sale</a></div>`;
@@ -87,14 +114,15 @@ function catDropdown(gender) {
   return `<div class="cat-drop">
     <div><h5>Shop ${gender}</h5><a href="shop.html?cat=${encodeURIComponent(gender)}">All ${gender}</a><a href="shop.html?cat=New In">New In</a><a href="shop.html?cat=Sale">Sale</a></div>
     ${typesColumn(gender)}
-    <div><h5>Categories</h5><a href="shop.html?cat=Bags">Bags</a><a href="shop.html?cat=Shoes">Shoes</a><a href="shop.html?cat=Accessories">Accessories</a><a href="look.html">Shop the Look</a></div>
+    <div><h5>Categories</h5>${SHOP_CATS.map((c) => `<a href="${catUrl(c)}">${c}</a>`).join("")}<a href="look.html">Shop the Look</a></div>
     ${brandColumnHtml()}
   </div>`;
 }
 
 function buildHeader() {
-  const GENDERS = ["Women", "Men", "Kids"];
-  const catRow = GENDERS.map((g) => `<li class="cat-item"><a href="shop.html?cat=${encodeURIComponent(g)}">${g} <span class="cc">▾</span></a>${catDropdown(g)}</li>`).join("");
+  const GENDERS = ["Women", "Men"];
+  const catRow = GENDERS.map((g) => `<li class="cat-item"><a href="${catUrl(g)}">${g} <span class="cc">▾</span></a>${catDropdown(g)}</li>`).join("")
+    + SHOP_CATS.map((c) => `<li class="cat-item"><a href="${catUrl(c)}">${c}</a></li>`).join("");
   const brands = (typeof BRANDS !== "undefined") ? BRANDS : [];
   const mDrawer = `
     <ul class="m-list">
@@ -103,16 +131,15 @@ function buildHeader() {
       ${GENDERS.map((g) => `<li class="m-acc"><div class="m-acc-head"><a href="shop.html?cat=${encodeURIComponent(g)}">${g}</a><button type="button" class="m-chev" onclick="zToggle(this)">▾</button></div>
         <ul class="m-acc-body">
           ${(TYPE_MAP[g] || []).map((t) => `<li><a href="shop.html?type=${encodeURIComponent(t)}&cat=${encodeURIComponent(g)}">${t}</a></li>`).join("")}
-          <li><a href="shop.html?cat=Bags">Bags</a></li><li><a href="shop.html?cat=Shoes">Shoes</a></li><li><a href="shop.html?cat=Accessories">Accessories</a></li>
           <li><a href="look.html">Shop the Look</a></li>
           <li class="m-sub-h">Shop by Brand</li>
           ${(typeof BRAND_REGIONS !== "undefined" ? BRAND_REGIONS : []).map((r) => { const list = (brandsByRegion()[r] || []); return list.length ? `<li class="m-sub-r">${r}</li>` + list.map((b) => `<li><a href="shop.html?brand=${encodeURIComponent(b.name)}">${b.name}</a></li>`).join("") : ""; }).join("")}
         </ul></li>`).join("")}
+      ${SHOP_CATS.map((c) => `<li><a href="${catUrl(c)}">${c}</a></li>`).join("")}
       <li><a class="sale" href="shop.html?cat=Sale">Sale</a></li>
       <li><a href="about.html">About</a></li>
       <li><a href="contact.html">Contact</a></li>
       <li><a href="wishlist.html">Wishlist</a></li>
-      <li><a href="account.html">My Account</a></li>
     </ul>`;
   return `
     <div class="announce" id="announce">${ANNOUNCEMENTS[0]}</div>
@@ -124,20 +151,20 @@ function buildHeader() {
           <li><a href="index.html">Home</a></li>
           <li><a href="shop.html">Shop</a></li>
           <li><a href="capsule.html">Capsule</a></li>
+          <li><a href="about.html#imported">Imported</a></li>
           <li><a class="sale" href="shop.html?cat=Sale">Sale</a></li>
           <li><a href="about.html">About</a></li>
           <li><a href="contact.html">Contact</a></li>
         </ul>
         <div class="nav-icons">
-          <a href="wishlist.html" class="ni-ico" aria-label="Wishlist">${ICONS.heart}</a>
-          <a href="account.html" class="ni-ico" aria-label="My account">${ICONS.user}</a>
+          <a href="wishlist.html" class="ni-ico ni-bag" aria-label="Wishlist">${ICONS.heart}<span class="cart-count" id="wishCount" style="display:none">0</span></a>
           <a href="cart.html" class="ni-ico ni-bag" aria-label="Bag">${ICONS.bag}<span class="cart-count" id="cartCount" style="display:none">0</span></a>
         </div>
       </div>
       <div class="z-search-row">
         <form class="z-search" onsubmit="return zSearch(event)">
           <a class="zs-tag" href="look.html">Get inspired</a>
-          <a class="zs-tag" href="shop.html?cat=Sale">🔥 Promotions</a>
+          <a class="zs-tag" href="shop.html?cat=Sale">Promotions</a>
           <input id="zSearchInput" type="search" placeholder="What are you looking for?" autocomplete="off" aria-label="Search products">
           <button type="button" class="zs-ico" onclick="zVoice()" aria-label="Voice search">${ICONS.mic}</button>
           <button type="button" class="zs-ico" onclick="showToast('Visual search is coming soon')" aria-label="Search by photo">${ICONS.camera}</button>
@@ -161,7 +188,6 @@ function zVoice() {
 function buildFooter() {
   const y = new Date().getFullYear();
   const s = ZARELL.socials || {};
-  const rating = typeof RATING !== "undefined" ? RATING : { score: 4.9, count: 0 };
   const pays = ["Visa", "Mastercard", "AMEX", "PayPal", "Apple&nbsp;Pay", "G&nbsp;Pay", "Afterpay", "Zip", "Klarna"];
   return `
     <footer class="site-footer">
@@ -193,12 +219,14 @@ function buildFooter() {
         <div><h4>Shop</h4>
           <a href="shop.html?cat=Women">Women</a>
           <a href="shop.html?cat=Men">Men</a>
-          <a href="shop.html?cat=Kids">Kids</a>
-          <a href="shop.html?type=Wigs & Hair&cat=Women">Wigs &amp; Hair</a>
-          <a href="shop.html?cat=Bags">Bags &amp; Accessories</a>
+          <a href="shop.html?cat=Bags">Bags</a>
+          <a href="shop.html?cat=Slides">Slides</a>
+          <a href="shop.html?cat=Shoes">Shoes</a>
+          <a href="shop.html?cat=Hair%20%26%20Wigs">Hair &amp; Wigs</a>
           <a href="capsule.html">Zarell Capsule</a>
         </div>
         <div><h4>Customer Care</h4>
+          <a href="https://wa.me/${ZARELL.whatsapp}" target="_blank" rel="noopener">WhatsApp us</a>
           <a href="contact.html">Contact us</a>
           <a href="contact.html">FAQs</a>
           <a href="contact.html">Delivery &amp; Shipping</a>
@@ -221,10 +249,11 @@ function buildFooter() {
           <a href="contact.html">Cookies Policy</a>
         </div>
         <div class="foot-trust">
-          <h4>Rating &amp; Trust</h4>
-          <div class="ft-stars">★★★★★</div>
-          <div class="ft-score">${rating.score} / 5</div>
-          <a class="ft-link" href="reviews.html">Read our ${rating.count ? rating.count.toLocaleString() + "+ " : ""}reviews →</a>
+          <h4>Shop with confidence</h4>
+          <span class="ft-li">✦ Imported from overseas</span>
+          <span class="ft-li">✦ Free express shipping over ${money(ZARELL.freeShipOver)}</span>
+          <span class="ft-li">✦ 30-day returns</span>
+          <a class="ft-link" href="reviews.html">Client reviews →</a>
         </div>
       </div>
 
@@ -243,7 +272,7 @@ function buildFooter() {
 function injectChrome() {
   const h = qs("#site-header"); if (h) h.innerHTML = buildHeader();
   const f = qs("#site-footer"); if (f) f.innerHTML = buildFooter();
-  updateCartCount();
+  updateCartCount(); updateWishCount();
   // mobile nav
   const t = qs("#navToggle"), links = qs("#navLinks");
   if (t && links) t.addEventListener("click", () => links.classList.toggle("open"));
@@ -304,12 +333,16 @@ function productCard(p) {
   const onSale = p.was && p.was > p.price;
   const badge = p.isNew ? '<span class="badge">New In</span>' : (onSale ? '<span class="badge sale">Sale</span>' : "");
   const save = onSale ? `<span class="save">-${Math.round((1 - p.price / p.was) * 100)}%</span>` : "";
-  const sw = (p.colours || []).slice(0, 5).map((c) => `<span class="swatch" style="background:${c.hex}"></span>`).join("");
+  const sw = (p.colours || []).slice(0, 5).map((c) => `<span class="swatch" title="${c.name}" style="background:${c.hex}"></span>`).join("");
   const price = onSale ? `<span class="now">${money(p.price)}</span> <s>${money(p.was)}</s>` : money(p.price);
   return `<a class="card reveal" href="product.html?id=${p.id}">
-    <div class="card-media">${badge}${save}<div class="ph ${p.ph}">${p.name}</div></div>
+    <div class="card-media">${badge}${save}
+      <button class="wish-btn ${isWished(p.id) ? "on" : ""}" data-wish="${p.id}" aria-label="Save to wishlist" onclick="toggleWish('${p.id}', this, event)">${ICONS.heart}</button>
+      <div class="media-in">${productMedia(p)}</div>
+      <button class="quick-add" onclick="quickAdd('${p.id}', event)">Quick add +</button>
+    </div>
     <div class="card-body">
-      <div class="card-cat">${p.cat}</div>
+      <div class="card-cat">${p.brand ? p.brand : p.cat}<span class="card-imp">Imported</span></div>
       <div class="card-name">${p.name}</div>
       <div class="card-price">${price}</div>
       ${sw ? `<div class="swatches">${sw}</div>` : ""}
@@ -319,6 +352,13 @@ function renderProducts(sel, list) {
   const el = qs(sel); if (!el) return;
   el.innerHTML = list.length ? list.map(productCard).join("") : `<p class="muted">Nothing here yet, check back soon.</p>`;
   initReveal();
+}
+
+/* ---------- Hero collage ---------- */
+function renderHeroArt() {
+  const el = qs("#heroArt"); if (!el) return;
+  const pick = ["z27", "z06", "z31"].map(findProduct).filter(Boolean);
+  el.innerHTML = pick.map((p, k) => `<a class="ha ha${k}" href="product.html?id=${p.id}">${productMedia(p)}<span>${p.name}<b>${money(p.price)}</b></span></a>`).join("");
 }
 
 /* ---------- Hero slideshow ---------- */
@@ -394,12 +434,17 @@ function renderShopPills() {
   el.innerHTML = cats.map((c) => `<button class="pill ${c === shopCat ? "active" : ""} ${c === "Sale" ? "sale" : ""}" onclick="filterShop('${c.replace(/'/g, "\\'")}')">${c}</button>`).join("");
 }
 
+/* A 2×2 collage of a look's pieces */
+function lookCollage(l) {
+  const items = l.items.map(findProduct).filter(Boolean).slice(0, 4);
+  return `<div class="look-collage n${items.length}">${items.map((p) => `<div>${productMedia(p)}</div>`).join("")}</div>`;
+}
 /* Shop the Look (grid of looks) */
 function renderLooks(sel) {
   const el = qs(sel); if (!el || typeof LOOKS === "undefined") return;
   el.innerHTML = LOOKS.map((l) => `
     <a class="look-card reveal" href="look.html?id=${l.id}">
-      <div class="ph ${l.ph}"></div>
+      ${lookCollage(l)}
       <div class="look-info"><h3>${l.title}</h3><span class="look-cta">Shop the look →</span></div>
     </a>`).join("");
   initReveal();
@@ -409,8 +454,10 @@ function renderLooks(sel) {
 function renderBrands(sel) {
   const el = qs(sel); if (!el || typeof BRANDS === "undefined") return;
   el.innerHTML = BRANDS.map((b) => `
-    <a class="brand-tile reveal ${b.ph}" href="shop.html?brand=${encodeURIComponent(b.name)}">
-      <div>${b.region ? `<span class="br-region">${b.region}</span>` : ""}<h3>${b.name}</h3><span>${b.tag}</span></div>
+    <a class="brand-tile reveal" href="shop.html?brand=${encodeURIComponent(b.name)}">
+      <span class="br-mono">${b.name.charAt(0)}</span>
+      <div>${b.region ? `<span class="br-region">From ${b.region}</span>` : ""}<h3>${b.name}</h3><span>${b.tag}</span></div>
+      <span class="br-go">Shop the house →</span>
     </a>`).join("");
   initReveal();
 }
@@ -420,6 +467,12 @@ function starRow(n) {
 }
 function renderReviews(sel, limit) {
   const el = qs(sel); if (!el || typeof REVIEWS === "undefined") return;
+  if (!REVIEWS.length) {
+    el.innerHTML = `<div class="rv-empty reveal"><span class="eyebrow">Verified reviews</span><h3>Our first client reviews are on their way</h3>
+      <p class="muted">We only publish reviews from real Zarell orders. Bought from us? We'd love to hear from you.</p>
+      <a class="btn btn--ghost" href="contact.html">Share your review</a></div>`;
+    el.classList.add("is-empty"); initReveal(); return;
+  }
   const list = limit ? REVIEWS.slice(0, limit) : REVIEWS;
   el.innerHTML = list.map((r) => `
     <figure class="review-card reveal">
@@ -457,7 +510,7 @@ function renderLookPage() {
     const items = l.items.map(findProduct).filter(Boolean);
     wrap.innerHTML = `
       <div class="look-hero">
-        <div class="media"><div class="ph ${l.ph}" style="font-size:1.6rem">${l.title}</div></div>
+        <div class="media">${lookCollage(l)}</div>
         <div>
           <span class="eyebrow">Shop the Look</span>
           <h2 style="margin:8px 0 12px">${l.title}</h2>
@@ -514,22 +567,30 @@ function renderProductPage() {
   const sizes = (p.sizes || []).map((s, i) => `<button class="opt ${i === 0 ? "active" : ""}" onclick="pdpSetSize('${s}', this)">${s}</button>`).join("");
   wrap.innerHTML = `
     <div class="pdp">
-      <div class="pdp-media"><div class="ph ${p.ph}" style="font-size:1.6rem">${p.name}</div></div>
+      <div class="pdp-media" id="pdpMedia">${productMedia(p)}</div>
       <div>
-        <div class="cat">${p.cat}</div>
+        <div class="cat">${p.brand ? p.brand + " · " : ""}${p.cat}</div>
         <h1>${p.name}</h1>
+        <span class="imp-pill">✈ Imported from overseas</span>
         <div class="price">${price}</div>
-        <p style="margin-top:10px">${p.desc || ""}</p>
+        <p class="pdp-lead">${p.desc || ""}</p>
         ${colours ? `<div class="opt-label">Colour: <strong id="pdpColour">${pdpColour}</strong></div><div class="opt-row">${colours}</div>` : ""}
         ${sizes ? `<div class="opt-label">Size</div><div class="opt-row">${sizes}</div>` : ""}
         <div class="pdp-buy">
           <div class="qty"><button onclick="pdpChangeQty(-1)">−</button><span id="pdpQty">1</span><button onclick="pdpChangeQty(1)">+</button></div>
           <button class="btn" onclick="addToCart('${p.id}', pdpQty, pdpColour, pdpSize)">Add to bag</button>
+          <button class="btn btn--ghost wish-lg ${isWished(p.id) ? "on" : ""}" data-wish="${p.id}" onclick="toggleWish('${p.id}', this, event)" aria-label="Save to wishlist">${ICONS.heart}</button>
         </div>
         <div class="pdp-meta">
-          <span>✦ Free shipping over ${money(ZARELL.freeShipOver)}</span>
-          <span>↺ 30-day easy returns</span>
-          <span>● In stock, ships in 1–2 business days</span>
+          <span>✦ Free express shipping over ${money(ZARELL.freeShipOver)}</span>
+          <span>↺ 30-day returns</span>
+          <span>🔒 Secure checkout</span>
+        </div>
+        <div class="acc">
+          <details open><summary>The details</summary><p>${p.desc || ""}</p>${p.brand ? `<p class="muted">From the house of ${p.brand}${(BRANDS.find((b) => b.name === p.brand) || {}).region ? ", " + BRANDS.find((b) => b.name === p.brand).region : ""}.</p>` : ""}</details>
+          <details><summary>Imported from overseas</summary><p>Every Zarell piece is sourced from designers and ateliers abroad and brought to you directly. Your order is tracked from dispatch to your door, and we'll email you a delivery estimate as soon as it's on its way.</p></details>
+          <details><summary>Shipping &amp; returns</summary><p>Free express shipping on orders over ${money(ZARELL.freeShipOver)}. Changed your mind? Return unworn pieces within 30 days.</p></details>
+          <details><summary>Need help with sizing?</summary><p>Our stylists are happy to help you choose. <a class="link-line" href="contact.html">Ask a stylist</a></p></details>
         </div>
       </div>
     </div>`;
@@ -537,7 +598,11 @@ function renderProductPage() {
   const related = PRODUCTS.filter((x) => x.cat === p.cat && x.id !== p.id).slice(0, 4);
   if (related.length) { qs("#relatedSection").style.display = "block"; renderProducts("#relatedGrid", related); }
 }
-function pdpSetColour(name, btn) { pdpColour = name; const l = qs("#pdpColour"); if (l) l.textContent = name; document.querySelectorAll(".opt-sw").forEach((s) => s.classList.remove("active")); btn.classList.add("active"); }
+function pdpSetColour(name, btn) {
+  const p = findProduct(new URLSearchParams(location.search).get("id"));
+  const c = p && (p.colours || []).find((x) => x.name === name);
+  const m = qs("#pdpMedia"); if (m && p && c && !p.img) m.innerHTML = productArt(p, c.hex);
+  pdpColour = name; const l = qs("#pdpColour"); if (l) l.textContent = name; document.querySelectorAll(".opt-sw").forEach((s) => s.classList.remove("active")); btn.classList.add("active"); }
 function pdpSetSize(s, btn) { pdpSize = s; document.querySelectorAll(".opt-row .opt").forEach((b) => b.classList.remove("active")); btn.classList.add("active"); }
 function pdpChangeQty(d) { pdpQty = Math.max(1, pdpQty + d); qs("#pdpQty").textContent = pdpQty; }
 
@@ -546,14 +611,14 @@ function renderCartPage() {
   const cart = getCart();
   const items = qs("#cartItems"), summary = qs("#cartSummary");
   if (!cart.length) {
-    items.innerHTML = `<div class="empty"><div class="em">🛍</div><h2>Your bag is empty</h2><p class="muted">Discover pieces made to last.</p><a class="btn" href="shop.html" style="margin-top:18px">Shop new in</a></div>`;
+    items.innerHTML = `<div class="empty"><div class="em">${ICONS.bag}</div><h2>Your bag is empty</h2><p class="muted">Discover pieces made to last.</p><a class="btn" href="shop.html" style="margin-top:18px">Shop new in</a></div>`;
     summary.innerHTML = ""; return;
   }
   items.innerHTML = cart.map((i) => {
     const key = lineKey(i.id, i.colour, i.size);
     const opts = [i.colour, i.size].filter(Boolean).join(" · ");
     return `<div class="cart-line">
-      <div class="thumb"><div class="ph ${i.ph}" style="font-size:.7rem">${i.name}</div></div>
+      <div class="thumb">${(() => { const p = findProduct(i.id); if (!p) return ""; const c = (p.colours || []).find((x) => x.name === i.colour); return productMedia(p, c && c.hex); })()}</div>
       <div>
         <div class="card-name" style="font-size:1rem">${i.name}</div>
         ${opts ? `<div class="muted" style="font-size:.85rem">${opts}</div>` : ""}
@@ -573,9 +638,20 @@ function renderCartPage() {
       <div class="summary-row"><span>Shipping</span><span>${ship === 0 ? "Free" : money(ship)}</span></div>
       ${ship ? `<div class="muted" style="font-size:.82rem">Free shipping over ${money(ZARELL.freeShipOver)}</div>` : ""}
       <div class="summary-row total"><span>Total</span><span>${money(sub + ship)}</span></div>
-      <button class="btn btn--block" style="margin-top:16px" onclick="showToast('Checkout is a demo — connect Stripe to go live')">Checkout</button>
+      <button class="btn btn--block" style="margin-top:16px" onclick="showToast('Checkout is opening soon — contact us to order')">Checkout</button>
       <a class="link-line" href="shop.html" style="display:inline-block;margin-top:16px">Continue shopping</a>
     </div>`;
+}
+
+/* ---------- Page: Wishlist ---------- */
+function renderWishlistPage() {
+  const list = getWish().map(findProduct).filter(Boolean);
+  const el = qs("#wishGrid"); if (!el) return;
+  if (!list.length) {
+    el.outerHTML = `<div class="empty" id="wishGrid"><div class="em">${ICONS.heart}</div><h2>Your wishlist is empty</h2><p class="muted">Tap the heart on any piece to save it here.</p><a class="btn" href="shop.html" style="margin-top:18px">Discover new in</a></div>`;
+    return;
+  }
+  renderProducts("#wishGrid", list);
 }
 
 /* ---------- Zarell Capsule (personal styling) ---------- */
@@ -625,8 +701,8 @@ function capsuleStyle() {
   let core;
   if (looking === "A dress") core = byType(["Dresses", "Asoebi", "Bridal Shower", "Wedding Gowns"]);
   else if (looking === "A two-piece / set") core = byType(["Two-Piece", "Three-Piece", "Jumpsuits"]);
-  else if (looking === "Shoes & bags") core = byCat(["Shoes", "Bags"]);
-  else if (looking === "Accessories") core = byCat(["Accessories"]);
+  else if (looking === "Shoes, slides & bags") core = byCat(["Shoes", "Slides", "Bags"]);
+  else if (looking === "Hair & wigs") core = byCat(["Hair & Wigs"]);
   else core = PRODUCTS.filter((p) => ["Women", "Men"].indexOf(p.cat) >= 0);
   const occMap = { "Wedding / Asoebi": ["Wedding Gowns", "Asoebi"], "Bridal shower": ["Bridal Shower", "Dresses"], "Evening": ["Dresses", "Two-Piece"], "Work": ["Three-Piece", "Jumpsuits"], "Everyday": [], "Weekend": [] };
   const pref = occMap[occ] || [];
@@ -641,11 +717,10 @@ function capsuleStyle() {
     const pri = dressy ? pool.filter(match) : pool.filter((p) => !match(p));
     capsule.push((pri.length ? pri : pool)[0]);
   };
-  if (looking !== "Shoes & bags") {
+  if (looking !== "Shoes, slides & bags" && looking !== "Hair & wigs") {
     addBest("Shoes", ["heeled", "sandal"]);              // heels for dressy, flats/sneakers otherwise
     addBest("Bags", ["mini", "top-handle", "crossbody"]); // clutch/mini for dressy, tote/weekender otherwise
   }
-  if (looking !== "Accessories") addBest("Accessories", ["earring", "gold"]);
   capsule = capsule.slice(0, 6);
   const results = qs("#capResults");
   results.innerHTML = `
@@ -679,7 +754,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const page = document.body.dataset.page;
   if (page === "index") {
     heroSlideshow();
-    renderProducts("#newGrid", PRODUCTS.filter((p) => p.isNew).slice(0, 4));
+    renderProducts("#newGrid", PRODUCTS.filter((p) => p.isNew).slice(0, 8));
+    renderHeroArt();
+    document.querySelectorAll(".cat2[data-art]").forEach((t) => { const p = findProduct(t.dataset.art); const a = t.querySelector(".cat2-art"); if (p && a) a.innerHTML = productMedia(p); });
     renderLooks("#looksGrid");
     renderBrands("#brandsGrid");
     renderProducts("#saleGrid", PRODUCTS.filter((p) => p.was).slice(0, 4));
@@ -701,4 +778,5 @@ document.addEventListener("DOMContentLoaded", () => {
   else if (page === "cart") { renderCartPage(); }
   else if (page === "look") { renderLookPage(); }
   else if (page === "capsule") { initCapsule(); }
+  else if (page === "wishlist") { renderWishlistPage(); }
 });
