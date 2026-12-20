@@ -85,10 +85,22 @@ const ICONS = {
 };
 
 /* Women's apparel sub-categories (organised under the Women dropdown) */
-const WOMEN_TYPES = ["Jumpsuits", "Two-Piece", "Three-Piece", "Dresses", "Wedding Gowns", "Asoebi", "Bridal Shower"];
+const WOMEN_TYPES = ["Jumpsuits", "Two-Piece", "Three-Piece"];
 const MEN_TYPES = ["Shirts", "Blazers", "Pants", "Two-Piece", "Shorts", "Suits"];
 const TYPE_MAP = { Women: WOMEN_TYPES, Men: MEN_TYPES };
-const SHOP_CATS = ["Bags", "Slides", "Shoes", "Hair & Wigs"];
+const SHOP_CATS = ["Bubu Gowns", "Bags", "Slides", "Shoes"];
+const WOMEN_CATS = ["Women", "Dresses", "Wedding", "Bubu Gowns"];
+const typeUrl = (c, t) => `shop.html?cat=${encodeURIComponent(c)}&type=${encodeURIComponent(t)}`;
+function subDropdown(c, title) { return `<div class="cat-drop cat-drop--sm"><div><h5>${title}</h5><a href="${catUrl(c)}">All ${c}</a>${SUBTYPES[c].map((t) => `<a href="${typeUrl(c, t)}">${t}</a>`).join("")}</div></div>`; }   /* "Women" shows all of these */
+const dressUrl = (k, v) => `shop.html?cat=Dresses&${k}=${encodeURIComponent(v)}`;
+function dressDropdown() {
+  return `<div class="cat-drop">
+    <div><h5>Shop Dresses</h5><a href="${catUrl("Dresses")}">All Dresses</a><a href="${catUrl("Bubu Gowns")}">Bubu Gowns</a>${DRESS_LENGTHS.map((l) => `<a href="${dressUrl("length", l)}">${l === "Gown" ? "Gowns" : l + " Dresses"}</a>`).join("")}</div>
+    <div><h5>By Occasion</h5>${DRESS_OCCASIONS.slice(0, 5).map((o) => `<a href="${dressUrl("occasion", o)}">${o}</a>`).join("")}</div>
+    <div><h5>&nbsp;</h5>${DRESS_OCCASIONS.slice(5).map((o) => `<a href="${dressUrl("occasion", o)}">${o}</a>`).join("")}</div>
+    <div><h5>By Style</h5>${DRESS_STYLES.map((t) => `<a href="${dressUrl("style", t)}">${t}</a>`).join("")}</div>
+  </div>`;
+}
 const catUrl = (c) => "shop.html?cat=" + encodeURIComponent(c);
 function typesColumn(gender) {
   const types = TYPE_MAP[gender];
@@ -112,7 +124,7 @@ function brandColumnHtml() {
 }
 function catDropdown(gender) {
   return `<div class="cat-drop">
-    <div><h5>Shop ${gender}</h5><a href="shop.html?cat=${encodeURIComponent(gender)}">All ${gender}</a><a href="shop.html?cat=New In">New In</a><a href="shop.html?cat=Sale">Sale</a></div>
+    <div><h5>Shop ${gender}</h5><a href="shop.html?cat=${encodeURIComponent(gender)}">All ${gender}</a>${gender === "Women" ? `<a href="${catUrl("Dresses")}">Dresses</a><a href="${catUrl("Bubu Gowns")}">Bubu Gowns</a>` : ""}<a href="shop.html?cat=New In">New In</a><a href="shop.html?cat=Sale">Sale</a></div>
     ${typesColumn(gender)}
     <div><h5>Categories</h5>${SHOP_CATS.map((c) => `<a href="${catUrl(c)}">${c}</a>`).join("")}<a href="look.html">Shop the Look</a></div>
     ${brandColumnHtml()}
@@ -122,7 +134,10 @@ function catDropdown(gender) {
 function buildHeader() {
   const GENDERS = ["Women", "Men"];
   const catRow = GENDERS.map((g) => `<li class="cat-item"><a href="${catUrl(g)}">${g} <span class="cc">▾</span></a>${catDropdown(g)}</li>`).join("")
-    + SHOP_CATS.map((c) => `<li class="cat-item"><a href="${catUrl(c)}">${c}</a></li>`).join("");
+    + `<li class="cat-item"><a href="${catUrl("Dresses")}">Dresses <span class="cc">▾</span></a>${dressDropdown()}</li>`
+    + `<li class="cat-item"><a href="${catUrl("Wedding")}">Wedding <span class="cc">▾</span></a>${subDropdown("Wedding", "Shop Wedding")}</li>`
+    + SHOP_CATS.map((c) => `<li class="cat-item"><a href="${catUrl(c)}">${c}</a></li>`).join("")
+    + `<li class="cat-item"><a href="${catUrl("Hair & Wigs")}">Hair &amp; Wigs <span class="cc">▾</span></a>${subDropdown("Hair & Wigs", "Shop Hair")}</li>`;
   const brands = (typeof BRANDS !== "undefined") ? BRANDS : [];
   const mDrawer = `
     <ul class="m-list">
@@ -135,6 +150,14 @@ function buildHeader() {
           <li class="m-sub-h">Shop by Brand</li>
           ${(typeof BRAND_REGIONS !== "undefined" ? BRAND_REGIONS : []).map((r) => { const list = (brandsByRegion()[r] || []); return list.length ? `<li class="m-sub-r">${r}</li>` + list.map((b) => `<li><a href="shop.html?brand=${encodeURIComponent(b.name)}">${b.name}</a></li>`).join("") : ""; }).join("")}
         </ul></li>`).join("")}
+      <li class="m-acc"><div class="m-acc-head"><a href="${catUrl("Dresses")}">Dresses</a><button type="button" class="m-chev" onclick="zToggle(this)">▾</button></div>
+        <ul class="m-acc-body">
+          <li class="m-sub-h">By Occasion</li>${DRESS_OCCASIONS.map((o) => `<li><a href="${dressUrl("occasion", o)}">${o}</a></li>`).join("")}
+          <li class="m-sub-h">By Style</li>${DRESS_STYLES.map((t) => `<li><a href="${dressUrl("style", t)}">${t}</a></li>`).join("")}
+          <li class="m-sub-h">By Length</li>${DRESS_LENGTHS.map((l) => `<li><a href="${dressUrl("length", l)}">${l}</a></li>`).join("")}
+        </ul></li>
+      ${["Wedding", "Hair & Wigs"].map((c) => `<li class="m-acc"><div class="m-acc-head"><a href="${catUrl(c)}">${c}</a><button type="button" class="m-chev" onclick="zToggle(this)">▾</button></div>
+        <ul class="m-acc-body">${SUBTYPES[c].map((t) => `<li><a href="${typeUrl(c, t)}">${t}</a></li>`).join("")}</ul></li>`).join("")}
       ${SHOP_CATS.map((c) => `<li><a href="${catUrl(c)}">${c}</a></li>`).join("")}
       <li><a class="sale" href="shop.html?cat=Sale">Sale</a></li>
       <li><a href="about.html">About</a></li>
@@ -219,6 +242,9 @@ function buildFooter() {
         <div><h4>Shop</h4>
           <a href="shop.html?cat=Women">Women</a>
           <a href="shop.html?cat=Men">Men</a>
+          <a href="shop.html?cat=Dresses">Dresses</a>
+          <a href="shop.html?cat=Wedding">Wedding &amp; Asoebi</a>
+          <a href="shop.html?cat=Bubu%20Gowns">Bubu Gowns</a>
           <a href="shop.html?cat=Bags">Bags</a>
           <a href="shop.html?cat=Slides">Slides</a>
           <a href="shop.html?cat=Shoes">Shoes</a>
@@ -426,7 +452,34 @@ function filterList(cat) {
   if (cat === "All") return all;
   if (cat === "New In") return all.filter((p) => p.isNew);
   if (cat === "Sale") return all.filter((p) => p.was && p.was > p.price);
+  if (cat === "Women") return all.filter((p) => WOMEN_CATS.indexOf(p.cat) >= 0);
+  if (cat === "Dresses") return all.filter((p) => p.cat === "Dresses" || (p.cat === "Wedding" && p.type !== "Bridal Accessories"));
   return all.filter((p) => p.cat === cat);
+}
+/* Dress filters: occasion / style / length chips */
+function dressFilterState() { const q = new URLSearchParams(location.search); return { occasion: q.get("occasion") || "", style: q.get("style") || "", length: q.get("length") || "" }; }
+function applyDressFilters(list) {
+  const f = dressFilterState();
+  const ty = new URLSearchParams(location.search).get("type");
+  if (ty) list = list.filter((p) => p.type === ty);
+  return list.filter((p) => (!f.occasion || (p.occasion || []).indexOf(f.occasion) >= 0) && (!f.style || p.style === f.style) && (!f.length || p.length === f.length));
+}
+function renderDressFilters(cat) {
+  const el = qs("#dressFilters"); if (!el) return;
+  if (typeof SUBTYPES !== "undefined" && SUBTYPES[cat]) {
+    const cur = new URLSearchParams(location.search).get("type") || "";
+    el.innerHTML = `<div class="df-row"><span class="df-label">Shop</span><div class="df-chips"><a class="df-chip ${!cur ? "on" : ""}" href="${catUrl(cat)}">All ${cat}</a>${SUBTYPES[cat].map((t) => `<a class="df-chip ${cur === t ? "on" : ""}" href="${cur === t ? catUrl(cat) : typeUrl(cat, t)}">${t}</a>`).join("")}</div></div>`;
+    const t = qs(".page-banner h1"); if (t) t.textContent = cur || cat;
+    return;
+  }
+  if (cat !== "Dresses" && cat !== "Bubu Gowns") { el.innerHTML = ""; return; }
+  const f = dressFilterState();
+  const link = (k, v) => { const q = new URLSearchParams(location.search); q.set("cat", cat); if (!v || f[k] === v) q.delete(k); else q.set(k, v); return "shop.html?" + q.toString(); };
+  const row = (label, k, vals) => `<div class="df-row"><span class="df-label">${label}</span><div class="df-chips">${vals.map((v) => `<a class="df-chip ${f[k] === v ? "on" : ""}" href="${link(k, v)}">${v}</a>`).join("")}</div></div>`;
+  el.innerHTML = row("Occasion", "occasion", DRESS_OCCASIONS) + (cat === "Dresses" ? row("Style", "style", DRESS_STYLES) + row("Length", "length", DRESS_LENGTHS) : "")
+    + (f.occasion || f.style || f.length ? `<a class="link-line df-clear" href="${catUrl(cat)}">Clear filters</a>` : "");
+  const t = qs("#shopTitle") || qs(".page-banner h1");
+  if (t) t.textContent = [f.occasion, f.style, f.length === "Gown" ? "Gowns" : f.length].filter(Boolean).join(" · ") + (f.occasion || f.style || f.length ? (cat === "Bubu Gowns" ? " Bubu Gowns" : f.length === "Gown" ? "" : " Dresses") : "") || cat;
 }
 function renderShopPills() {
   const el = qs("#shopPills"); if (!el) return;
@@ -542,7 +595,8 @@ function addLook(id) {
 function filterShop(cat) {
   shopCat = cat;
   renderShopPills();
-  let list = filterList(cat);
+  let list = applyDressFilters(filterList(cat));
+  renderDressFilters(cat);
   const sort = (qs("#shopSort") || {}).value || "featured";
   if (sort === "price-asc") list.sort((a, b) => a.price - b.price);
   else if (sort === "price-desc") list.sort((a, b) => b.price - a.price);
@@ -699,17 +753,18 @@ function capsuleStyle() {
   const byType = (t) => PRODUCTS.filter((p) => t.indexOf(p.type) >= 0);
   const byCat = (c) => PRODUCTS.filter((p) => c.indexOf(p.cat) >= 0);
   let core;
-  if (looking === "A dress") core = byType(["Dresses", "Asoebi", "Bridal Shower", "Wedding Gowns"]);
+  if (looking === "A dress") core = PRODUCTS.filter((p) => ["Dresses", "Bubu Gowns"].indexOf(p.cat) >= 0 || p.type === "Wedding Dresses" || p.type === "Asoebi Dresses");
   else if (looking === "A two-piece / set") core = byType(["Two-Piece", "Three-Piece", "Jumpsuits"]);
   else if (looking === "Shoes, slides & bags") core = byCat(["Shoes", "Slides", "Bags"]);
   else if (looking === "Hair & wigs") core = byCat(["Hair & Wigs"]);
-  else core = PRODUCTS.filter((p) => ["Women", "Men"].indexOf(p.cat) >= 0);
-  const occMap = { "Wedding / Asoebi": ["Wedding Gowns", "Asoebi"], "Bridal shower": ["Bridal Shower", "Dresses"], "Evening": ["Dresses", "Two-Piece"], "Work": ["Three-Piece", "Jumpsuits"], "Everyday": [], "Weekend": [] };
+  else core = PRODUCTS.filter((p) => ["Women", "Men", "Dresses", "Bubu Gowns"].indexOf(p.cat) >= 0);
+  const occMap = { "Wedding / Asoebi": ["Wedding", "Asoebi", "Wedding Guest"], "Bridal shower": ["Bridal Shower"], "Evening": ["Evening & Gala", "Cocktail", "Date Night"], "Work": ["Office"], "Party / Birthday": ["Birthday", "Party & Holiday"], "Everyday": [], "Weekend": [] };
+  const typeMap = { "Work": ["Three-Piece", "Jumpsuits"], "Evening": ["Two-Piece"] };
   const pref = occMap[occ] || [];
-  const score = (p) => (pref.indexOf(p.type) >= 0 ? 2 : 0) + (colour && (p.colours || []).some((c) => c.name.toLowerCase().indexOf(colour) >= 0) ? 1 : 0);
+  const score = (p) => ((p.occasion || []).some((o) => pref.indexOf(o) >= 0) || (typeMap[occ] || []).indexOf(p.type) >= 0 ? 2 : 0) + (colour && (p.colours || []).some((c) => c.name.toLowerCase().indexOf(colour) >= 0) ? 1 : 0);
   core = core.slice().sort((a, b) => score(b) - score(a));
   let capsule = core.slice(0, 3);
-  const dressy = ["Wedding / Asoebi", "Bridal shower", "Evening"].indexOf(occ) >= 0;
+  const dressy = ["Wedding / Asoebi", "Bridal shower", "Evening", "Party / Birthday"].indexOf(occ) >= 0;
   const addBest = (cat, prefer) => {
     const pool = PRODUCTS.filter((p) => p.cat === cat && capsule.indexOf(p) < 0);
     if (!pool.length) return;
@@ -768,7 +823,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const brand = params.get("brand");
     const type = params.get("type");
     if (brand) { renderBrandView(brand); }
-    else if (type) { renderTypeView(type, params.get("cat")); }
+    else if (type && !(typeof SUBTYPES !== "undefined" && SUBTYPES[params.get("cat")])) { renderTypeView(type, params.get("cat")); }
     else {
       const wanted = params.get("cat");
       if (wanted) shopCat = wanted;

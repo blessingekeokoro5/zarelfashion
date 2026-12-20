@@ -14,7 +14,9 @@ A static, self-contained storefront (HTML/CSS/JS, no build step) — **completel
 ## Edit the brand & catalogue
 Everything lives in **`js/data.js`**:
 - `ZARELL` — name, tagline, email, socials, `formAccessKey`, free-ship threshold
-- `CATEGORIES` — nav & filters
+- `CATEGORIES` — nav & filters (Women, Men, Dresses, Wedding, Bubu Gowns, Bags, Slides, Shoes, Hair & Wigs)
+- `DRESS_OCCASIONS` / `DRESS_STYLES` / `DRESS_LENGTHS` — dress filters; give each dress `occasion: [...]`, `style`, `length`
+- `SUBTYPES` — sub-categories for Wedding and Hair & Wigs (set each product's `type`)
 - `PRODUCTS` — catalogue (`brand`, `price`, `was` = sale, `isNew`, `colours`, `sizes`, `ph` gradient)
 - `BRANDS` — houses shown in "Shop the Brand"
 - `LOOKS` — curated outfits for "Shop the Look"

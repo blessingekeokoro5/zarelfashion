@@ -19,7 +19,7 @@
 
   function catalogText() {
     if (typeof PRODUCTS === "undefined") return "";
-    return PRODUCTS.map((p) => `${p.id} | ${p.name} | ${p.cat}${p.type ? "/" + p.type : ""} | ${p.brand || ""} | $${p.price}${p.was ? " (was $" + p.was + ")" : ""}${p.isNew ? " | new" : ""} | colours: ${(p.colours || []).map((c) => c.name).join(", ")}${p.sizes ? " | sizes: " + p.sizes.join(", ") : ""}`).join("\n");
+    return PRODUCTS.map((p) => `${p.id} | ${p.name} | ${p.cat}${p.type ? "/" + p.type : ""}${p.style ? " | style: " + p.style : ""}${p.length ? " " + p.length : ""}${p.occasion ? " | occasions: " + p.occasion.join(", ") : ""} | ${p.brand || ""} | $${p.price}${p.was ? " (was $" + p.was + ")" : ""}${p.isNew ? " | new" : ""} | colours: ${(p.colours || []).map((c) => c.name).join(", ")}${p.sizes ? " | sizes: " + p.sizes.join(", ") : ""}`).join("\n");
   }
 
   /* ---- Built-in instant answers (fallback) ---- */
@@ -28,7 +28,7 @@
     const words = q.toLowerCase().replace(/[^a-z0-9 &]/g, " ").split(/\s+/).filter((w) => w.length > 2 && !/^(the|and|for|you|have|any|show|want|need|looking|some|with|what|your|are|can|get|buy|shop|me)$/.test(w));
     if (!words.length) return [];
     const score = (p) => {
-      const hay = `${p.name} ${p.cat} ${p.type || ""} ${p.brand || ""} ${(p.colours || []).map((c) => c.name).join(" ")}`.toLowerCase();
+      const hay = `${p.name} ${p.cat} ${p.type || ""} ${p.style || ""} ${(p.occasion || []).join(" ")} ${p.brand || ""} ${(p.colours || []).map((c) => c.name).join(" ")}`.toLowerCase();
       return words.reduce((n, w) => n + (hay.indexOf(w.replace(/s$/, "")) >= 0 ? 1 : 0), 0);
     };
     return PRODUCTS.map((p) => [score(p), p]).filter((x) => x[0] > 0).sort((a, b) => b[0] - a[0]).slice(0, 3).map((x) => x[1]);
@@ -52,14 +52,14 @@
       return "Sign up to The List at the bottom of the page for 10% off your first order, and see what's reduced in our [Sale](shop.html?cat=Sale).";
     if (/pay|afterpay|zip|klarna|paypal|card/.test(t))
       return "Our secure checkout is opening soon. To order now, message our team on WhatsApp and we'll take care of it for you.";
-    if (/styl|outfit|what (should|to) wear|occasion|wedding|asoebi|party/.test(t))
+    if (/what (should|to) wear|style me|outfit idea/.test(t))
       return "Our Zarell Capsule puts a look together for your occasion. [Start styling](capsule.html), or browse our ready-made looks in [Shop the Look](look.html).";
     if (/human|person|agent|someone|call|whatsapp|talk/.test(t))
       return "Of course. Our team replies fastest on WhatsApp. Tap **Chat on WhatsApp** below.";
     const found = findProducts(q);
     if (found.length)
       return "Here's what I found:\n" + found.map((p) => `• [${p.name}](product.html?id=${p.id}) · $${p.price}`).join("\n") + "\nWould you like help with sizing or colours?";
-    return "I'm not sure about that one, but our team can help straight away on WhatsApp. You can also browse [Women](shop.html?cat=Women), [Men](shop.html?cat=Men), [Bags](shop.html?cat=Bags), [Slides](shop.html?cat=Slides), [Shoes](shop.html?cat=Shoes) or [Hair & Wigs](shop.html?cat=Hair%20%26%20Wigs).";
+    return "I'm not sure about that one, but our team can help straight away on WhatsApp. You can also browse [Dresses](shop.html?cat=Dresses), [Wedding](shop.html?cat=Wedding), [Bubu Gowns](shop.html?cat=Bubu%20Gowns), [Women](shop.html?cat=Women), [Men](shop.html?cat=Men), [Bags](shop.html?cat=Bags), [Slides](shop.html?cat=Slides), [Shoes](shop.html?cat=Shoes) or [Hair & Wigs](shop.html?cat=Hair%20%26%20Wigs).";
   }
 
   async function ask(q) {
@@ -111,7 +111,7 @@
         </div>
         <div class="zc-log" id="zcLog"></div>
         <div class="zc-chips" id="zcChips">
-          <button>Shipping &amp; delivery</button><button>Returns</button><button>Help with sizing</button><button>Show me slides</button><button>Wedding guest outfit</button>
+          <button>Shipping &amp; delivery</button><button>Returns</button><button>Help with sizing</button><button>Wedding guest dresses</button><button>Braided wigs</button>
         </div>
         <form class="zc-form" id="zcForm"><input id="zcIn" placeholder="Ask about a piece, sizing, delivery…" autocomplete="off" maxlength="500"><button aria-label="Send">➤</button></form>
         ${WA ? `<a class="zc-wa-line" href="${waLink("Hi Zarell, I'd like some help")}" target="_blank" rel="noopener">${ICON_WA}<span>Chat on WhatsApp for a faster response</span></a>` : ""}

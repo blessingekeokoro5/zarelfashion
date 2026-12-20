@@ -18,7 +18,18 @@ const ZARELL = {
 };
 
 /* Shopping categories (drive the nav & filters) */
-const CATEGORIES = ["Women", "Men", "Bags", "Slides", "Shoes", "Hair & Wigs"];
+const CATEGORIES = ["Women", "Men", "Dresses", "Wedding", "Bubu Gowns", "Bags", "Slides", "Shoes", "Hair & Wigs"];
+
+/* Sub-categories shown as filter chips (shop.html?cat=…&type=…) */
+const SUBTYPES = {
+  "Wedding": ["Wedding Dresses", "Asoebi Dresses", "Bridal Accessories"],
+  "Hair & Wigs": ["Braided Wigs", "Weavon Wigs", "Lace Wigs", "Closure Wigs", "Bundles"]
+};
+
+/* Dress filters (shop.html?cat=Dresses&occasion=…&style=…&length=…) */
+const DRESS_OCCASIONS = ["Wedding Guest", "Cocktail", "Date Night", "Birthday", "Party & Holiday", "Office", "Evening & Gala", "Asoebi", "Bridal Shower", "Wedding"];
+const DRESS_STYLES = ["Bodycon", "A-Line", "Mermaid", "High-Slit", "Flowy", "Shirt Dress", "Wrap", "Slip", "Straight"];
+const DRESS_LENGTHS = ["Mini", "Midi", "Maxi", "Gown"];
 
 /* Placeholder catalogue — swap for real products & photography.
    ph = gradient placeholder (p1–p8). isNew → "New In". was → "On Sale". */
@@ -26,7 +37,7 @@ const PRODUCTS = [
   { id: "z01", name: "Double-Breasted Wool Coat", cat: "Women", brand: "Aurélie", price: 1290, ph: "p1", isNew: true,
     colours: [{ name: "Camel", hex: "#b08968" }, { name: "Black", hex: "#17150f" }], sizes: ["6", "8", "10", "12", "14"],
     desc: "An impeccably tailored coat in Italian wool, the piece your wardrobe is built around." },
-  { id: "z02", name: "Bias-Cut Silk Slip Dress", cat: "Women", type: "Dresses", brand: "Vesper", price: 520, ph: "p2", isNew: true,
+  { id: "z02", name: "Bias-Cut Silk Slip Dress", cat: "Dresses", style: "Slip", length: "Midi", occasion: ["Cocktail", "Date Night", "Evening & Gala"], brand: "Vesper", price: 520, ph: "p2", isNew: true,
     colours: [{ name: "Champagne", hex: "#e4d2ad" }, { name: "Ink", hex: "#17150f" }], sizes: ["6", "8", "10", "12"],
     desc: "Fluid silk-satin cut on the bias, understated evening at its finest." },
   { id: "z03", name: "Relaxed Silk Shirt", cat: "Men", type: "Shirts", brand: "Moreau", price: 340, ph: "p3", isNew: true,
@@ -77,13 +88,13 @@ const PRODUCTS = [
   { id: "z24", name: "Three-Piece Suit Set", cat: "Women", type: "Three-Piece", brand: "Aurélie", price: 690, ph: "p4",
     colours: [{ name: "Charcoal", hex: "#2e2a24" }, { name: "Camel", hex: "#b08968" }], sizes: ["6", "8", "10", "12", "14"],
     desc: "Blazer, waistcoat & trouser, power dressing, refined." },
-  { id: "z25", name: "Asoebi Lace Gown", cat: "Women", type: "Asoebi", brand: "Lagos Atelier", price: 540, ph: "p8", isNew: true,
+  { id: "z25", name: "Asoebi Lace Gown", cat: "Wedding", type: "Asoebi Dresses", style: "Mermaid", length: "Gown", occasion: ["Asoebi", "Wedding Guest"], brand: "Lagos Atelier", price: 540, ph: "p8", isNew: true,
     colours: [{ name: "Gold", hex: "#c1a05a" }, { name: "Emerald", hex: "#2e5e46" }], sizes: ["6", "8", "10", "12", "14"],
     desc: "Statement lace with a tailored silhouette, made for the occasion." },
-  { id: "z26", name: "Bridal Shower Mini Dress", cat: "Women", type: "Bridal Shower", brand: "Vesper", price: 320, ph: "p7",
+  { id: "z26", name: "Bridal Shower Mini Dress", cat: "Dresses", style: "A-Line", length: "Mini", occasion: ["Bridal Shower", "Birthday"], brand: "Vesper", price: 320, ph: "p7",
     colours: [{ name: "White", hex: "#f7f5f1" }, { name: "Blush", hex: "#e8c9c0" }], sizes: ["6", "8", "10", "12"],
     desc: "An elegant white mini for the bride-to-be's celebration." },
-  { id: "z27", name: "Silk Wedding Gown", cat: "Women", type: "Wedding Gowns", brand: "Aurélie", price: 1890, ph: "p2", isNew: true,
+  { id: "z27", name: "Silk Wedding Gown", cat: "Wedding", type: "Wedding Dresses", style: "A-Line", length: "Gown", occasion: ["Wedding"], brand: "Aurélie", price: 1890, ph: "p2", isNew: true,
     colours: [{ name: "Ivory", hex: "#f2ece0" }], sizes: ["6", "8", "10", "12", "14"],
     desc: "A timeless silk gown with a sculpted bodice and flowing train." },
   { id: "z30", name: "Oxford Cotton Shirt", cat: "Men", type: "Shirts", brand: "Sahel", price: 180, ph: "p5", isNew: true,
@@ -132,7 +143,96 @@ const PRODUCTS = [
     desc: "Textured raffia on a light platform sole, made for long, warm days." },
   { id: "z49", name: "Men's Suede Slides", cat: "Slides", brand: "Halden", price: 240, ph: "p4", isNew: true,
     colours: [{ name: "Sand", hex: "#c9b08a" }, { name: "Navy", hex: "#26314a" }], sizes: ["40", "41", "42", "43", "44", "45"],
-    desc: "A clean, wide suede strap on a contoured sole, weekend ease, elevated." }
+    desc: "A clean, wide suede strap on a contoured sole, weekend ease, elevated." },
+
+  /* --- Dresses (placeholders — swap for your real pieces) --- */
+  { id: "z50", name: "Sculpted Bodycon Midi", cat: "Dresses", style: "Bodycon", length: "Midi", occasion: ["Date Night", "Birthday", "Cocktail"], brand: "Vesper", price: 340, ph: "p4", isNew: true,
+    colours: [{ name: "Black", hex: "#17150f" }, { name: "Scarlet", hex: "#b3242e" }], sizes: ["6", "8", "10", "12", "14", "16"],
+    desc: "A second-skin knit that sculpts and smooths, with a clean square neckline." },
+  { id: "z51", name: "Sequin Mini Dress", cat: "Dresses", style: "Straight", length: "Mini", occasion: ["Party & Holiday", "Birthday"], brand: "Vesper", price: 390, ph: "p6", isNew: true,
+    colours: [{ name: "Gold", hex: "#c9a24e" }, { name: "Silver", hex: "#b9bcc0" }], sizes: ["6", "8", "10", "12", "14"],
+    desc: "Hand-sewn sequins that catch every light, made for the celebration." },
+  { id: "z52", name: "Satin Mermaid Gown", cat: "Dresses", style: "Mermaid", length: "Gown", occasion: ["Evening & Gala", "Wedding Guest"], brand: "Aurélie", price: 890, ph: "p4",
+    colours: [{ name: "Emerald", hex: "#1f5c45" }, { name: "Wine", hex: "#6b1f2e" }], sizes: ["6", "8", "10", "12", "14", "16"],
+    desc: "Liquid satin fitted through the hip and flaring to a sweeping hem." },
+  { id: "z53", name: "High-Slit Crepe Gown", cat: "Dresses", style: "High-Slit", length: "Gown", occasion: ["Evening & Gala", "Cocktail"], brand: "Aurélie", price: 760, ph: "p1", isNew: true,
+    colours: [{ name: "Black", hex: "#17150f" }, { name: "Royal Blue", hex: "#24459a" }], sizes: ["6", "8", "10", "12", "14"],
+    desc: "Heavy crepe with a dramatic thigh-high slit, effortless red-carpet glamour." },
+  { id: "z54", name: "Flowy Chiffon Maxi", cat: "Dresses", style: "Flowy", length: "Maxi", occasion: ["Wedding Guest", "Birthday"], brand: "Marlowe", price: 420, ph: "p7",
+    colours: [{ name: "Blush", hex: "#e8c3bb" }, { name: "Sage", hex: "#9fb79a" }], sizes: ["6", "8", "10", "12", "14", "16"],
+    desc: "Layers of airy chiffon that move beautifully, perfect for a garden wedding." },
+  { id: "z55", name: "Belted Shirt Dress", cat: "Dresses", style: "Shirt Dress", length: "Midi", occasion: ["Office"], brand: "Marlowe", price: 360, ph: "p3",
+    colours: [{ name: "Stone", hex: "#c9bfae" }, { name: "Navy", hex: "#26314a" }], sizes: ["6", "8", "10", "12", "14", "16"],
+    desc: "A crisp cotton-poplin shirt dress with a tie belt, polished from desk to dinner." },
+  { id: "z56", name: "Wrap Midi Dress", cat: "Dresses", style: "Wrap", length: "Midi", occasion: ["Office", "Date Night"], brand: "Marlowe", price: 380, was: 460, ph: "p5",
+    colours: [{ name: "Terracotta", hex: "#c85b1c" }, { name: "Black", hex: "#17150f" }], sizes: ["6", "8", "10", "12", "14", "16"],
+    desc: "A flattering true wrap in fluid jersey, the dress that works everywhere." },
+  { id: "z57", name: "Corset Mini Dress", cat: "Dresses", style: "Bodycon", length: "Mini", occasion: ["Birthday", "Party & Holiday", "Bridal Shower"], brand: "Vesper", price: 330, ph: "p2",
+    colours: [{ name: "Ivory", hex: "#f2ece0" }, { name: "Black", hex: "#17150f" }], sizes: ["6", "8", "10", "12", "14"],
+    desc: "Boned corsetry and a sharp mini length, made to be the moment." },
+  { id: "z58", name: "A-Line Tulle Midi", cat: "Dresses", style: "A-Line", length: "Midi", occasion: ["Cocktail", "Wedding Guest"], brand: "Aurélie", price: 520, ph: "p8",
+    colours: [{ name: "Champagne", hex: "#e4d2ad" }, { name: "Black", hex: "#17150f" }], sizes: ["6", "8", "10", "12", "14"],
+    desc: "Soft layered tulle on a fitted bodice, romantic and modern at once." },
+
+  /* --- Bubu Gowns (placeholders) --- */
+  { id: "z60", name: "Embellished Silk Bubu", cat: "Bubu Gowns", style: "Bubu", length: "Maxi", occasion: ["Asoebi", "Party & Holiday", "Wedding Guest"], brand: "Lagos Atelier", price: 460, ph: "p6", isNew: true,
+    colours: [{ name: "Gold", hex: "#c9a24e" }, { name: "Emerald", hex: "#1f5c45" }], sizes: ["S–M", "L–XL", "2XL–3XL"],
+    desc: "A flowing silk bubu with a hand-embellished neckline, regal and effortless." },
+  { id: "z61", name: "Ankara Print Bubu", cat: "Bubu Gowns", style: "Bubu", length: "Maxi", occasion: ["Birthday", "Party & Holiday"], brand: "Sahel", price: 280, ph: "p5", isNew: true,
+    colours: [{ name: "Indigo", hex: "#2c3e63" }, { name: "Terracotta", hex: "#c85b1c" }], sizes: ["S–M", "L–XL", "2XL–3XL"],
+    desc: "Bold wax print in a generous, breezy cut, comfort with presence." },
+  { id: "z62", name: "Chiffon Bubu Kaftan", cat: "Bubu Gowns", style: "Bubu", length: "Maxi", occasion: ["Wedding Guest", "Evening & Gala"], brand: "Lagos Atelier", price: 320, ph: "p7",
+    colours: [{ name: "Blush", hex: "#e8c3bb" }, { name: "Black", hex: "#17150f" }], sizes: ["S–M", "L–XL", "2XL–3XL"],
+    desc: "Sheer layered chiffon over a soft lining, floats as you move." },
+  { id: "z63", name: "Adire Bubu Gown", cat: "Bubu Gowns", style: "Bubu", length: "Maxi", occasion: ["Birthday", "Office"], brand: "Sahel", price: 340, was: 400, ph: "p3",
+    colours: [{ name: "Indigo", hex: "#22325a" }, { name: "Ochre", hex: "#c48a2c" }], sizes: ["S–M", "L–XL", "2XL–3XL"],
+    desc: "Hand-dyed adire cotton, each piece one of a kind." },
+
+  /* --- Wedding (placeholders) --- */
+  { id: "z70", name: "Lace Mermaid Wedding Gown", cat: "Wedding", type: "Wedding Dresses", style: "Mermaid", length: "Gown", occasion: ["Wedding"], brand: "Aurélie", price: 2290, ph: "p2", isNew: true,
+    colours: [{ name: "Ivory", hex: "#f2ece0" }, { name: "White", hex: "#f8f7f4" }], sizes: ["6", "8", "10", "12", "14", "16"],
+    desc: "Delicate corded lace sculpted to the body, flaring into a soft chapel train." },
+  { id: "z71", name: "Satin Ball Gown", cat: "Wedding", type: "Wedding Dresses", style: "A-Line", length: "Gown", occasion: ["Wedding"], brand: "Aurélie", price: 2490, ph: "p7",
+    colours: [{ name: "Ivory", hex: "#f2ece0" }, { name: "Champagne", hex: "#e4d2ad" }], sizes: ["6", "8", "10", "12", "14", "16"],
+    desc: "A structured bodice and full duchess-satin skirt, timeless and grand." },
+  { id: "z72", name: "Beaded Reception Mini", cat: "Wedding", type: "Wedding Dresses", style: "Bodycon", length: "Mini", occasion: ["Wedding", "Bridal Shower"], brand: "Vesper", price: 690, ph: "p2",
+    colours: [{ name: "White", hex: "#f8f7f4" }], sizes: ["6", "8", "10", "12", "14"],
+    desc: "Hand-beaded and made to dance in, the perfect second look for the reception." },
+  { id: "z73", name: "Sequin Lace Asoebi Gown", cat: "Wedding", type: "Asoebi Dresses", style: "Mermaid", length: "Gown", occasion: ["Asoebi", "Wedding Guest"], brand: "Lagos Atelier", price: 620, ph: "p6", isNew: true,
+    colours: [{ name: "Wine", hex: "#6b1f2e" }, { name: "Gold", hex: "#c9a24e" }, { name: "Emerald", hex: "#1f5c45" }], sizes: ["6", "8", "10", "12", "14", "16", "18"],
+    desc: "Sequinned lace on a fitted silhouette, made to stand out in the aso ebi line-up." },
+  { id: "z74", name: "Off-Shoulder Asoebi Dress", cat: "Wedding", type: "Asoebi Dresses", style: "A-Line", length: "Midi", occasion: ["Asoebi", "Wedding Guest"], brand: "Lagos Atelier", price: 480, ph: "p8",
+    colours: [{ name: "Royal Blue", hex: "#24459a" }, { name: "Coral", hex: "#e26d4f" }], sizes: ["6", "8", "10", "12", "14", "16", "18"],
+    desc: "An off-shoulder lace midi with a full skirt, elegant for family and friends." },
+  { id: "z75", name: "Cathedral Lace Veil", cat: "Wedding", type: "Bridal Accessories", brand: "Aurélie", price: 340, ph: "p2",
+    colours: [{ name: "Ivory", hex: "#f2ece0" }, { name: "White", hex: "#f8f7f4" }],
+    desc: "A sweeping cathedral-length veil edged in scalloped lace." },
+  { id: "z76", name: "Crystal Bridal Tiara", cat: "Wedding", type: "Bridal Accessories", brand: "Vesper", price: 260, ph: "p7", isNew: true,
+    colours: [{ name: "Silver", hex: "#c7cacf" }, { name: "Gold", hex: "#c9a24e" }],
+    desc: "Hand-set crystals on a fine band, made to catch the light as you walk." },
+  { id: "z77", name: "Pearl Drop Bridal Earrings", cat: "Wedding", type: "Bridal Accessories", brand: "Vesper", price: 160, ph: "p3",
+    colours: [{ name: "Pearl", hex: "#efe9dc" }, { name: "Gold", hex: "#c9a24e" }],
+    desc: "Lustrous pearl drops on a delicate hook, the finishing touch for the big day." },
+  { id: "z78", name: "Pearl Bridal Clutch", cat: "Wedding", type: "Bridal Accessories", brand: "Moreau", price: 290, ph: "p2",
+    colours: [{ name: "Ivory", hex: "#f2ece0" }],
+    desc: "A structured clutch scattered with pearls, with a detachable chain." },
+  { id: "z79", name: "Aso Oke Gele & Ipele Set", cat: "Wedding", type: "Bridal Accessories", brand: "Lagos Atelier", price: 220, ph: "p6",
+    colours: [{ name: "Gold", hex: "#c9a24e" }, { name: "Wine", hex: "#6b1f2e" }],
+    desc: "Hand-woven aso oke headwrap and shoulder sash, ready to tie for the traditional ceremony." },
+
+  /* --- Braided & weavon wigs (placeholders) --- */
+  { id: "z80", name: "Knotless Box Braid Wig", cat: "Hair & Wigs", type: "Braided Wigs", brand: "Lagos Atelier", price: 360, ph: "p4", isNew: true,
+    colours: [{ name: "Natural Black", hex: "#1c1712" }, { name: "Burgundy", hex: "#5a1d26" }], sizes: ["26\"", "30\"", "36\""],
+    desc: "Lightweight, full-lace knotless braids, protective style without the hours in the chair." },
+  { id: "z81", name: "Cornrow Braided Wig", cat: "Hair & Wigs", type: "Braided Wigs", brand: "Lagos Atelier", price: 320, ph: "p1",
+    colours: [{ name: "Natural Black", hex: "#1c1712" }, { name: "Honey Blonde", hex: "#b98a4b" }], sizes: ["22\"", "28\""],
+    desc: "Neat hand-braided cornrows on a breathable lace cap, ready to wear." },
+  { id: "z82", name: "Bone Straight Weavon Wig", cat: "Hair & Wigs", type: "Weavon Wigs", brand: "Lagos Atelier", price: 420, ph: "p5", isNew: true,
+    colours: [{ name: "Natural Black", hex: "#1c1712" }, { name: "Dark Brown", hex: "#3b2417" }], sizes: ["18\"", "22\"", "26\""],
+    desc: "Silky bone-straight human-hair weavon on a comfortable unit, sleek and swingy." },
+  { id: "z83", name: "Body Wave Weavon Wig", cat: "Hair & Wigs", type: "Weavon Wigs", brand: "Lagos Atelier", price: 440, ph: "p3",
+    colours: [{ name: "Natural Black", hex: "#1c1712" }, { name: "Chestnut", hex: "#6a4326" }], sizes: ["18\"", "22\"", "26\""],
+    desc: "Soft, bouncy body-wave human hair with natural movement." }
 ];
 
 /* Designer houses stocked (for "Shop the Brand") */
