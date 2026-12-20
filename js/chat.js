@@ -125,7 +125,7 @@
         if (history.length) {
           const c = document.getElementById("zcChips"); if (c) c.remove();
           history.forEach((m) => bubble(m.role === "user" ? "user" : "bot", m.role === "user" ? esc(m.content) : fmt(m.content)));
-        } else bubble("bot", fmt("Welcome to Zarell ✦ Every piece we sell is imported from overseas. How can I help you today?"));
+        } else bubble("bot", fmt("Welcome to Zarell ✦ Discover pieces from designers around the world. What are you shopping for today?"));
       }
       setTimeout(() => document.getElementById("zcIn").focus(), 100);
     };
