@@ -223,7 +223,6 @@ const SOCIAL_ICONS = {
 function buildFooter() {
   const y = new Date().getFullYear();
   const s = ZARELL.socials || {};
-  const wa = ZARELL.whatsapp ? `https://wa.me/${ZARELL.whatsapp}` : "contact.html";
   const pays = ["Visa", "Mastercard", "AMEX", "PayPal", "Apple&nbsp;Pay", "G&nbsp;Pay", "Afterpay", "Zip", "Klarna"];
   const socials = ["instagram", "tiktok", "facebook"]
     .map((k) => `<a href="${s[k] || "#"}" target="_blank" rel="noopener" aria-label="${k.charAt(0).toUpperCase() + k.slice(1)}">${SOCIAL_ICONS[k]}</a>`).join("");
@@ -233,9 +232,9 @@ function buildFooter() {
         <div class="ft2-top">
           <div class="ft2-brand">
             <h4>Shop faster with us</h4>
-            <a class="ft2-wa" href="${wa}?text=${encodeURIComponent("Hi Zarell, I'd like to shop")}" target="_blank" rel="noopener">
-              <svg viewBox="0 0 32 32" width="26" height="26" fill="currentColor"><path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 7L3 29l6.4-2c2 1.1 4.3 1.7 6.6 1.7 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm6 15.4c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.6 5.8 5 .8.3 1.4.5 1.9.7.8.3 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg>
-              <span><small>Order &amp; chat on</small>WhatsApp</span></a>
+            <a class="ft2-chat" href="contact.html" onclick="if (window.zarellLiveChat) { zarellLiveChat(); return false; }">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 19.5c.8-3.3 3.4-5.2 6.5-5.2s5.7 1.9 6.5 5.2"/></svg>
+              <span><small>Talk to our team</small>Live Chat</span></a>
             <a class="ft2-chat" href="#" onclick="window.zarellChat && zarellChat(); return false;">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5h16v11H9l-5 4z"/></svg>
               <span><small>Customer Care</small>AI Assistant</span></a>
@@ -243,7 +242,7 @@ function buildFooter() {
           <div class="ft2-col"><h4>Help</h4>
             <a href="contact.html">Customer Care</a>
             <a href="#" onclick="window.zarellTicket && zarellTicket(); return false;">Raise a Ticket</a>
-            <a href="${wa}" target="_blank" rel="noopener">Track Order</a>
+            <a href="#" onclick="window.zarellTicket && zarellTicket('Where is my order? My order number is: '); return false;">Track Order</a>
             <a href="about.html#imported">Shipping Info</a>
             <a href="contact.html">Returns</a>
             <a href="contact.html">Contact Us</a>
@@ -735,8 +734,8 @@ async function zCheckout(btn) {
     btn.disabled = false; btn.textContent = label;
     const fb = qs("#coFallback");
     const list = cart.map((i) => `${i.qty} × ${i.name}${i.colour ? " (" + i.colour + (i.size ? ", " + i.size : "") + ")" : i.size ? " (" + i.size + ")" : ""}`).join("\n");
-    const wa = `https://wa.me/${ZARELL.whatsapp}?text=${encodeURIComponent("Hi Zarell, I'd like to order:\n" + list + "\nTotal: " + money(cartTotal()))}`;
-    if (fb) fb.innerHTML = `<div class="co-fallback">Card checkout isn't available right now. You can place your order with our team on WhatsApp instead.<a class="btn wa-btn btn--block" href="${wa}" target="_blank" rel="noopener">Order on WhatsApp</a></div>`;
+    window.zOrderMsg = "I'd like to order:\n" + list + "\nTotal: " + money(cartTotal());
+    if (fb) fb.innerHTML = `<div class="co-fallback">Card checkout isn't available right now. Send your order to our Customer Care team and we'll help you complete it.<button type="button" class="btn btn--block" onclick="window.zarellTicket && zarellTicket(window.zOrderMsg)">Send my order to Customer Care</button></div>`;
   }
 }
 

@@ -8,8 +8,9 @@ const ZARELL = {
   tagline: "Luxury fashion, imported from the world's ateliers",
   blurb: "A curated house of imported luxury — tailoring, occasionwear, bags, shoes, slides and hair, sourced from designers overseas, made to be worn for years, not seasons.",
   email: "hello@zarell.com",
-  phone: "+61 424 047 509",
-  whatsapp: "61424047509",   // WhatsApp number (international format, digits only)
+  // Live chat with the Customer Care team. Outside these hours, or until a live chat key is added,
+  // shoppers are asked to raise a ticket instead. tidioKey = your Tidio public key (Tidio › Settings › Developer).
+  liveChat: { tidioKey: "", days: [1, 2, 3, 4, 5], from: 9, to: 17, timeZone: "Australia/Adelaide" },
   location: "Australia",
   currency: "AUD",
   freeShipOver: 250,

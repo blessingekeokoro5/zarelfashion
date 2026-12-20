@@ -1,7 +1,7 @@
 // Zarell Customer Care — AI assistant. POST /api/chat  { messages: [{role, content}], catalog: "..." }
 // Uses Claude through Netlify AI Gateway (credentials injected automatically on credit-based plans),
 // or your own ANTHROPIC_API_KEY if you set one. Returns { reply, handoff } — handoff=true means the
-// assistant thinks a person should help, and the chat offers Live Chat (WhatsApp) or Raise a Ticket.
+// assistant thinks a person should help, and the chat offers Live Chat (or a ticket if no one is online) or Raise a Ticket.
 import Anthropic from "@anthropic-ai/sdk";
 
 const MODEL = "claude-haiku-5-5";

@@ -32,10 +32,10 @@ To use a real photo, add `img: "assets/products/your-photo.jpg"` to that product
 - AI assistant (`netlify/functions/chat.mjs`, `/api/chat`) uses Claude Haiku through **Netlify AI Gateway**:
   no API key needed on a credit-based Netlify plan (Free / Personal / Pro). On an older plan, add your own
   `ANTHROPIC_API_KEY` env var instead. Usage costs Netlify credits; requests are rate-limited.
-- For difficult questions (orders, refunds, complaints, custom requests) the AI hands off: **Live chat** opens
-  WhatsApp with the question pre-filled, **Raise a ticket** sends a `care-ticket` Netlify Form with a ticket number (ZR-YYMMDD-####).
+- For difficult questions (orders, refunds, complaints, custom requests) the AI hands off: **Live chat** connects to the team (Tidio, `ZARELL.liveChat.tidioKey`) during care hours;
+  when no one is online it asks the shopper to raise a ticket instead, **Raise a ticket** sends a `care-ticket` Netlify Form with a ticket number (ZR-YYMMDD-####).
 - Tickets: turn on Netlify → Forms → *Enable form detection*, redeploy, then add an email notification for the
-  `care-ticket` form so each ticket lands in your inbox. Until then, tickets fall back to WhatsApp.
+  `care-ticket` form so each ticket lands in your inbox. Until then, tickets fall back to email.
 
 ## AI chat & WhatsApp (old notes)
 - `js/chat.js` — chat bubble on every page + green WhatsApp button (number in `ZARELL.whatsapp`).

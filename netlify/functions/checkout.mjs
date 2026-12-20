@@ -1,7 +1,7 @@
 // Zarell secure checkout — POST /api/checkout  { items: [{ id, colour, size, qty }] }
 // Creates a Stripe Checkout Session and returns its URL. Prices are taken from js/data.js on the
 // server, never from the browser. Set STRIPE_SECRET_KEY in Netlify → Site configuration →
-// Environment variables (scope "Functions"). Without it, returns 503 and the bag offers WhatsApp ordering.
+// Environment variables (scope "Functions"). Without it, returns 503 and the bag offers to send the order to Customer Care as a ticket.
 import catalog from "../../js/data.js";
 
 const { PRODUCTS, ZARELL } = catalog;

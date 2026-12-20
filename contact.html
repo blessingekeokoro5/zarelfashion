@@ -33,11 +33,10 @@
           <button class="btn btn--block" type="button" onclick="window.zarellChat && zarellChat()">Chat now</button>
         </div>
         <div class="care-card">
-          <span class="care-ic wa">●</span>
+          <span class="care-ic">●</span>
           <h3>Live chat</h3>
-          <p class="muted">Talk to our team on WhatsApp for orders, alterations and anything personal. Fastest reply.</p>
-          <a class="btn wa-btn btn--block" href="https://wa.me/61424047509?text=Hi%20Zarell%20Customer%20Care%2C%20I%20need%20some%20help." target="_blank" rel="noopener">Live chat on WhatsApp</a>
-          <p class="care-fine">+61 424 047 509</p>
+          <p class="muted">Talk to our team for orders, alterations and anything personal. If no one is online, leave a ticket and we'll reply by email.</p>
+          <button class="btn btn--block" type="button" onclick="window.zarellLiveChat && zarellLiveChat()">Start live chat</button>
         </div>
         <div class="care-card">
           <span class="care-ic">✉</span>
@@ -90,7 +89,7 @@
       ok.hidden = false;
       ok.innerHTML = r.ok
         ? "<strong>Ticket " + r.ticket + " received.</strong> Thank you! We'll reply to " + f.email.value.replace(/[<>&"]/g, "") + " as soon as possible."
-        : "We couldn't send your ticket just now. <a href='" + r.whatsapp + "' target='_blank' rel='noopener'>Send it on WhatsApp</a> instead and quote <strong>" + r.ticket + "</strong>.";
+        : "We couldn't send your ticket just now. <a href='" + r.mail + "'>Email it to us</a> instead and quote <strong>" + r.ticket + "</strong>.";
       if (r.ok) f.reset();
       b.disabled = false; b.textContent = "Submit ticket";
     });

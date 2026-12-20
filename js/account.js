@@ -19,13 +19,13 @@
     if (/already|registered|exists/.test(t)) return "An account with this email already exists. Try signing in.";
     if (/signup.*disabled|disabled/.test(t)) return "New sign-ups are paused at the moment. Please contact us.";
     if (/password.*(short|least|6)/.test(t)) return "Please choose a password of at least 6 characters.";
-    return "Something went wrong. Please try again, or message us on WhatsApp.";
+    return "Something went wrong. Please try again, or contact our Customer Care team.";
   }
   async function busy(btn, fn) { const l = btn.textContent; btn.disabled = true; btn.textContent = "Please wait…"; try { await fn(); } finally { btn.disabled = false; btn.textContent = l; } }
 
   function unavailable() {
     app.innerHTML = `<div class="acct-card center"><h2>Accounts are opening soon</h2>
-      <p class="muted">You can still shop as a guest, save pieces to your wishlist, and reach our team on WhatsApp.</p>
+      <p class="muted">You can still shop as a guest, save pieces to your wishlist, and reach our team through Customer Care.</p>
       <a class="btn" href="shop.html" style="margin-top:16px">Continue shopping</a></div>`;
   }
 
@@ -44,8 +44,8 @@
             <button class="btn btn--sm" type="submit">Save changes</button><p class="acct-msg" id="aEMsg" hidden></p>
           </form></div>
         <div class="acct-card"><span class="eyebrow">Wishlist</span><h3>${wish} saved ${wish === 1 ? "piece" : "pieces"}</h3><a class="link-line" href="wishlist.html">View wishlist</a></div>
-        <div class="acct-card"><span class="eyebrow">Orders &amp; help</span><h3>Need help with an order?</h3><p class="muted">Our team replies fastest on WhatsApp.</p>
-          <a class="link-line" href="https://wa.me/${ZARELL.whatsapp}" target="_blank" rel="noopener">Chat on WhatsApp</a></div>
+        <div class="acct-card"><span class="eyebrow">Orders &amp; help</span><h3>Need help with an order?</h3><p class="muted">Chat with our team, or raise a ticket and we'll reply by email.</p>
+          <a class="link-line" href="contact.html">Contact Customer Care</a></div>
       </div>
       <div class="center" style="margin-top:28px"><button class="btn btn--ghost" id="aOut">Sign out</button></div>`;
     document.getElementById("aOut").onclick = async () => { try { await A.logout(); } catch (e) {} zSetAcctLabel(""); render(null); };

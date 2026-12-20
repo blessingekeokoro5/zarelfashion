@@ -1,11 +1,26 @@
 /* ============================================================
-   ZARELL — AI chat assistant + WhatsApp
+   ZARELL — AI chat assistant + live chat + tickets
    Talks to /api/chat (Claude). If AI isn't switched on yet, it answers
    from the built-in replies below so shoppers always get a response.
    ============================================================ */
 (function () {
-  const WA = (typeof ZARELL !== "undefined" && ZARELL.whatsapp) || "";
-  const waLink = (text) => `https://wa.me/${WA}${text ? "?text=" + encodeURIComponent(text) : ""}`;
+  const LC = (typeof ZARELL !== "undefined" && ZARELL.liveChat) || {};
+  const EMAIL = (typeof ZARELL !== "undefined" && ZARELL.email) || "";
+  /* Is a Customer Care team member available for live chat right now? */
+  function teamOnline() {
+    if (!LC.tidioKey) return false;
+    try {
+      const parts = new Intl.DateTimeFormat("en-AU", { timeZone: LC.timeZone || "Australia/Adelaide", weekday: "short", hour: "numeric", hour12: false }).formatToParts(new Date());
+      const wd = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[parts.find((x) => x.type === "weekday").value];
+      const hr = parseInt(parts.find((x) => x.type === "hour").value, 10) % 24;
+      return (LC.days || [1, 2, 3, 4, 5]).includes(wd) && hr >= (LC.from ?? 9) && hr < (LC.to ?? 17);
+    } catch (e) { return false; }
+  }
+  /* Load the live chat provider (Tidio) once a key is set; keep its own bubble hidden — our button opens it. */
+  if (LC.tidioKey) {
+    document.addEventListener("tidioChat-ready", () => { try { window.tidioChatApi.hide(); window.tidioChatApi.on("close", () => window.tidioChatApi.hide()); } catch (e) {} });
+    const s = document.createElement("script"); s.src = "https://code.tidio.co/" + encodeURIComponent(LC.tidioKey) + ".js"; s.async = true; document.head.appendChild(s);
+  }
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const fmt = (s) => esc(s)
     .replace(/\[([^\]]+)\]\((product\.html\?id=[a-z0-9]+|shop\.html[^)\s]*|contact\.html|look\.html|capsule\.html)\)/g, '<a href="$2">$1</a>')
@@ -41,7 +56,7 @@
       return R("Hello and welcome to Zarell! I can help you find a piece, or answer questions about shipping, returns and sizing. What are you shopping for today?");
     if (/track|where.*order|order status|my order|order number|delay|late|cancel|refund|damaged|faulty|wrong (item|size)|complain|charged|payment (failed|issue)|custom|alter|wholesale/.test(t))
       return R("Our Customer Care team will look after this for you personally.", true);
-    if (/human|person|agent|someone|real|call|whatsapp|talk to|live chat|ticket/.test(t))
+    if (/human|person|agent|someone|real|call|talk to|live chat|ticket/.test(t))
       return R("Of course, let me connect you with our team.", true);
     if (/import|overseas|where.*(from|made)|origin|authentic|genuine/.test(t))
       return R("Every Zarell piece comes from designers in Europe, the UK, the USA and Africa, brought to you directly and tracked all the way. [How we source](about.html#imported)");
@@ -85,32 +100,39 @@
     async raiseTicket(data) {
       const ticket = newTicketId();
       const fields = Object.assign({ "form-name": "care-ticket", ticket, page: location.pathname }, data);
-      const whatsapp = waLink(`Hi Zarell Customer Care — ticket ${ticket}\nName: ${data.name || ""}\nEmail: ${data.email || ""}${data.order ? "\nOrder: " + data.order : ""}\n\n${data.message || ""}`);
+      const mail = EMAIL ? `mailto:${EMAIL}?subject=${encodeURIComponent("Customer Care ticket " + ticket)}&body=${encodeURIComponent(`Name: ${data.name || ""}\nEmail: ${data.email || ""}${data.order ? "\nOrder: " + data.order : ""}\n\n${data.message || ""}`)}` : "contact.html";
       try {
         const r = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(fields).toString() });
-        return { ok: r.ok, ticket, whatsapp };
-      } catch (e) { return { ok: false, ticket, whatsapp }; }
+        return { ok: r.ok, ticket, mail };
+      } catch (e) { return { ok: false, ticket, mail }; }
     }
   };
 
   /* ---- UI ---- */
   const ICON_CHAT = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h.01M12 10h.01M16 10h.01" stroke-width="2.4" stroke-linecap="round"/></svg>';
-  const ICON_WA = '<svg viewBox="0 0 32 32" width="26" height="26" fill="currentColor"><path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 7L3 29l6.4-2c2 1.1 4.3 1.7 6.6 1.7 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.4c-2.1 0-4.1-.6-5.8-1.7l-.4-.2-3.8 1.2 1.2-3.7-.3-.4c-1.2-1.8-1.9-3.9-1.9-6 0-5.9 4.9-10.7 11-10.7s11 4.8 11 10.7-4.9 10.8-11 10.8zm6-8c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.6 5.8 5 .8.3 1.4.5 1.9.7.8.3 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg>';
+  const ICON_LIVE = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 19.5c.8-3.3 3.4-5.2 6.5-5.2s5.7 1.9 6.5 5.2"/></svg>';
 
   function setSub() { const s = document.getElementById("zcSub"); if (s) s.textContent = aiOn ? "AI assistant · replies instantly" : "Instant answers · our team is here too"; }
 
   /* ---- Hand-off: live chat or ticket ---- */
   function transcript() { return history.map((m) => (m.role === "user" ? "Customer: " : "Assistant: ") + m.content).join("\n"); }
-  function liveChatLink() {
-    const lastQ = [...history].reverse().find((m) => m.role === "user");
-    return waLink("Hi Zarell Customer Care, I need some help." + (lastQ ? "\n\nMy question: " + lastQ.content : ""));
+  /* Live chat: hand over to a team member if one is online, otherwise raise a ticket. */
+  function liveChat(lastQ) {
+    if (lastQ === undefined) { const u = [...history].reverse().find((m) => m.role === "user"); lastQ = u ? u.content : ""; }
+    if (teamOnline() && window.tidioChatApi) {
+      bubble("bot", fmt("Connecting you to a member of our Customer Care team…"));
+      try { if (lastQ) window.tidioChatApi.messageFromVisitor && window.tidioChatApi.messageFromVisitor(lastQ); window.tidioChatApi.show(); window.tidioChatApi.open(); return; } catch (e) {}
+    }
+    bubble("bot", fmt("No one from our Customer Care team is online right now. Leave your details below and we'll reply by email, usually within one business day."));
+    ticketForm(lastQ);
   }
   function handoffCard(lastQ) {
     const d = bubble("bot care", `<strong>How would you like our team to help?</strong>
       <div class="zc-care">
-        <a class="zc-care-btn wa" href="${liveChatLink()}" target="_blank" rel="noopener">${ICON_WA}<span><b>Live chat now</b><small>WhatsApp · fastest reply</small></span></a>
+        <button class="zc-care-btn lc" type="button">${ICON_LIVE}<span><b>Live chat</b><small>Talk to our team</small></span></button>
         <button class="zc-care-btn tk" type="button"><span class="zc-tk-ic">✉</span><span><b>Raise a ticket</b><small>We'll reply by email</small></span></button>
       </div>`);
+    d.querySelector(".lc").onclick = () => liveChat(lastQ);
     d.querySelector(".tk").onclick = () => ticketForm(lastQ);
   }
   function ticketForm(lastQ) {
@@ -129,8 +151,8 @@
       const btn = f.querySelector("button"); btn.disabled = true; btn.textContent = "Sending…";
       const r = await window.ZarellCare.raiseTicket({ name: f.name.value, email: f.email.value, order: f.order.value, topic: "Chat hand-off", message: f.message.value, transcript: transcript() });
       d.innerHTML = r.ok
-        ? fmt(`**Ticket ${r.ticket} received.** Thank you, ${f.name.value.split(" ")[0] || "there"}! Our Customer Care team will reply to ${f.email.value} as soon as possible. Need it faster? Use live chat on WhatsApp.`)
-        : fmt(`We couldn't send your ticket just now. Please send it to us on WhatsApp instead and quote **${r.ticket}**.`) + `<a class="zc-care-btn wa" style="margin-top:8px" href="${r.whatsapp}" target="_blank" rel="noopener">${ICON_WA}<span><b>Send on WhatsApp</b></span></a>`;
+        ? fmt(`**Ticket ${r.ticket} received.** Thank you, ${f.name.value.split(" ")[0] || "there"}! Our Customer Care team will reply to ${f.email.value} as soon as possible.`)
+        : fmt(`We couldn't send your ticket just now. Please email it to us instead and quote **${r.ticket}**.`) + `<a class="zc-care-btn tk" style="margin-top:8px" href="${esc(r.mail)}"><span class="zc-tk-ic">✉</span><span><b>Email our team</b></span></a>`;
       const log = document.getElementById("zcLog"); log.scrollTop = log.scrollHeight;
     };
   }
@@ -158,7 +180,6 @@
     if (document.getElementById("zchat")) return;
     const w = document.createElement("div"); w.id = "zchat";
     w.innerHTML = `
-      ${WA ? `<a class="zc-wa" href="${waLink("Hi Zarell, I have a question")}" target="_blank" rel="noopener" aria-label="Chat with Zarell on WhatsApp">${ICON_WA}<span class="zc-tip">WhatsApp us</span></a>` : ""}
       <button class="zc-fab" id="zcFab" aria-label="Open chat">${ICON_CHAT}</button>
       <div class="zc-panel" id="zcPanel" role="dialog" aria-label="Zarell Customer Care">
         <div class="zc-head">
@@ -171,7 +192,7 @@
           <button>Shipping &amp; delivery</button><button>Where is my order?</button><button>Help with sizing</button><button>Wedding guest dresses</button><button>Braided wigs</button>
         </div>
         <form class="zc-form" id="zcForm"><input id="zcIn" placeholder="Ask about a piece, sizing, delivery…" autocomplete="off" maxlength="500"><button aria-label="Send">➤</button></form>
-        <div class="zc-actions"><a class="zc-act wa" id="zcLive" href="#" target="_blank" rel="noopener">${ICON_WA}<span>Live chat</span></a><button class="zc-act" id="zcTicket" type="button">✉ <span>Raise a ticket</span></button></div>
+        <div class="zc-actions"><button class="zc-act" id="zcLive" type="button">${ICON_LIVE}<span>Live chat</span></button><button class="zc-act" id="zcTicket" type="button">✉ <span>Raise a ticket</span></button></div>
       </div>`;
     document.body.appendChild(w);
     const panel = document.getElementById("zcPanel");
@@ -191,10 +212,11 @@
     document.getElementById("zcX").addEventListener("click", close);
     document.getElementById("zcForm").addEventListener("submit", (e) => { e.preventDefault(); const i = document.getElementById("zcIn"); const v = i.value; i.value = ""; send(v); });
     document.querySelectorAll("#zcChips button").forEach((b) => b.addEventListener("click", () => send(b.textContent)));
-    document.getElementById("zcLive").addEventListener("click", (e) => { e.currentTarget.href = liveChatLink(); });
+    document.getElementById("zcLive").addEventListener("click", () => { if (!panel.classList.contains("open")) open(); const c = document.getElementById("zcChips"); if (c) c.remove(); liveChat(); });
     document.getElementById("zcTicket").addEventListener("click", () => { if (!panel.classList.contains("open")) open(); const c = document.getElementById("zcChips"); if (c) c.remove(); ticketForm(""); });
     window.zarellChat = open;
-    window.zarellTicket = () => { open(); const c = document.getElementById("zcChips"); if (c) c.remove(); ticketForm(""); };
+    window.zarellTicket = (msg) => { open(); const c = document.getElementById("zcChips"); if (c) c.remove(); ticketForm(typeof msg === "string" ? msg : ""); };
+    window.zarellLiveChat = () => { open(); const c = document.getElementById("zcChips"); if (c) c.remove(); liveChat(); };
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build); else build();
 })();
