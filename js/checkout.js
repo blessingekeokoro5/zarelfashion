@@ -59,7 +59,7 @@
         <div class="co-pay-icons"><span class="pay-chip">Visa</span><span class="pay-chip">Mastercard</span><span class="pay-chip">AMEX</span><span class="pay-chip">Apple&nbsp;Pay</span><span class="pay-chip">G&nbsp;Pay</span></div>
         <button class="btn btn--block co-pay" type="submit">Continue to secure payment</button>
         <p class="acct-msg" id="coMsg" hidden></p>
-        <p class="co-hint">🔒 Payments processed securely by Stripe. By placing your order you agree to our <a href="contact.html">Terms &amp; Conditions</a>.</p>
+        <p class="co-hint">🔒 Payments processed securely by Stripe. By placing your order you agree to our <a href="policies.html#terms">Terms &amp; Conditions</a>.</p>
       </div>
     </form>${summary(cart)}`;
     const sub = cart.reduce((n, i) => n + i.price * i.qty, 0);

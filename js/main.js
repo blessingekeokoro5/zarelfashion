@@ -27,7 +27,29 @@ function addToCart(id, qty, colour, size) {
   if (line) line.qty += qty;
   else cart.push({ id: p.id, name: p.name, price: p.price, cat: p.cat, ph: p.ph, colour: colour || "", size: size || "", qty });
   saveCart(cart);
-  showToast(`Added ${p.name} to your bag`);
+  openMiniBag(p, colour, size);
+}
+function shipProgress(sub) {
+  const goal = ZARELL.freeShipOver, pct = Math.min(100, Math.round((sub / goal) * 100));
+  return `<div class="ship-prog"><p>${sub >= goal ? "🎉 You've unlocked <b>free express shipping</b>" : `You're <b>${money(goal - sub)}</b> away from free express shipping`}</p><div class="sp-bar"><i style="width:${pct}%"></i></div></div>`;
+}
+function openMiniBag(p, colour, size) {
+  let d = qs("#miniBag");
+  if (!d) { d = document.createElement("div"); d.id = "miniBag"; d.className = "mb"; document.body.appendChild(d); }
+  const c = (p.colours || []).find((x) => x.name === colour);
+  d.innerHTML = `<div class="mb-shade"></div><aside class="mb-panel" role="dialog" aria-label="Added to your bag">
+    <div class="mb-head"><b>✓ Added to your bag</b><button class="mb-x" aria-label="Close">×</button></div>
+    <div class="mb-item"><div class="mb-thumb">${productMedia(p, c && c.hex)}</div><div><b>${p.name}</b><small>${[colour, size].filter(Boolean).join(" · ")}</small><span>${money(p.price)}</span></div></div>
+    ${shipProgress(cartTotal())}
+    <div class="summary-row"><span>Bag subtotal (${cartCount()} ${cartCount() === 1 ? "item" : "items"})</span><b>${money(cartTotal())}</b></div>
+    <a class="btn btn--block" href="checkout.html">Checkout</a>
+    <a class="btn btn--ghost btn--block" href="cart.html" style="margin-top:8px">View bag</a>
+    <button class="mb-cont" type="button">Continue shopping</button>
+  </aside>`;
+  requestAnimationFrame(() => d.classList.add("open"));
+  const close = () => d.classList.remove("open");
+  d.querySelector(".mb-x").onclick = close; d.querySelector(".mb-shade").onclick = close; d.querySelector(".mb-cont").onclick = close;
+  document.addEventListener("keydown", function esc(e) { if (e.key === "Escape") { close(); document.removeEventListener("keydown", esc); } });
 }
 function removeFromCart(key) { saveCart(getCart().filter((i) => lineKey(i.id, i.colour, i.size) !== key)); }
 function setQty(key, q) {
@@ -247,7 +269,7 @@ function buildFooter() {
             <a href="#" onclick="window.zarellTicket && zarellTicket(); return false;">Raise a Ticket</a>
             <a href="track.html">Track Order</a>
             <a href="about.html#our-promise">Shipping Info</a>
-            <a href="contact.html">Returns</a>
+            <a href="contact.html#returns">Returns</a>
             <a href="contact.html">Contact Us</a>
           </div>
           <div class="ft2-col"><h4>Company</h4>
@@ -259,7 +281,7 @@ function buildFooter() {
           </div>
           <div class="ft2-col"><h4>Quick Links</h4>
             <a href="shop.html?cat=New In">New In</a>
-            <a href="contact.html">Size Guide</a>
+            <a href="size-guide.html">Size Guide</a>
             <a href="look.html">Shop the Look</a>
             <a href="capsule.html">Zarell Capsule</a>
             <a href="contact.html">Gift Cards</a>
@@ -271,7 +293,7 @@ function buildFooter() {
               <button type="submit" aria-label="Sign up">›</button>
               <div class="form-success" style="display:none"></div>
             </form>
-            <p class="ft2-fine">Save 10% on your first order and hear about new arrivals and private sales first. By signing up you agree to receive marketing messages from Zarell by email or SMS. You can unsubscribe at any time; reply STOP to opt out of texts. See our <a href="contact.html">Terms</a> and <a href="contact.html">Privacy Policy</a>.</p>
+            <p class="ft2-fine">Save 10% on your first order and hear about new arrivals and private sales first. By signing up you agree to receive marketing messages from Zarell by email or SMS. You can unsubscribe at any time; reply STOP to opt out of texts. See our <a href="policies.html#terms">Terms</a> and <a href="policies.html#privacy">Privacy Policy</a>.</p>
             <div class="ft2-social">${socials}</div>
           </div>
         </div>
@@ -283,7 +305,7 @@ function buildFooter() {
 
         <div class="ft2-bottom">
           <span>© ${y} ${ZARELL.name}. All rights reserved.</span>
-          <nav><a href="contact.html">Promo T&amp;Cs</a><a href="contact.html">Privacy Policy</a><a href="contact.html">Terms of Service</a><a href="contact.html">Returns Policy</a></nav>
+          <nav><a href="policies.html#promo">Promo T&amp;Cs</a><a href="policies.html#privacy">Privacy Policy</a><a href="policies.html#terms">Terms of Service</a><a href="policies.html#returns">Return Policy</a><a href="policies.html#shipping">Shipping Policy</a></nav>
         </div>
       </div>
       <button class="ft2-top-btn" type="button" aria-label="Back to top" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">
@@ -641,14 +663,71 @@ function addLook(id) {
 function filterShop(cat) {
   shopCat = cat;
   renderShopPills();
-  let list = applyDressFilters(filterList(cat));
-  renderDressFilters(cat);
+  const qParam = (new URLSearchParams(location.search).get("q") || "").trim();
+  let list = qParam ? searchProducts(qParam) : applyDressFilters(filterList(cat));
+  if (!qParam) renderDressFilters(cat);
+  renderExtraFilters(qParam ? searchProducts(qParam) : applyDressFilters(filterList(cat)));
+  list = list.filter((p) => (!shopColour || (p.colours || []).some((c) => colourFamily(c.hex) === shopColour)) && (!shopPrice || inPrice(p.price, shopPrice)));
   const sort = (qs("#shopSort") || {}).value || "featured";
   if (sort === "price-asc") list.sort((a, b) => a.price - b.price);
   else if (sort === "price-desc") list.sort((a, b) => b.price - a.price);
   else if (sort === "name") list.sort((a, b) => a.name.localeCompare(b.name));
   renderProducts("#shopGrid", list);
   const c = qs("#shopCount"); if (c) c.textContent = `${list.length} ${list.length === 1 ? "item" : "items"}`;
+  if (qParam) {
+    const t = qs(".page-banner h1"); if (t) t.textContent = `Results for “${qParam}”`;
+    const pills = qs("#shopPills"); if (pills) pills.innerHTML = `<a class="pill" href="shop.html">← All products</a><span class="pill active">Search: ${qParam.replace(/[<>&"]/g, "")}</span>`;
+    const inp = qs("#zSearchInput"); if (inp) inp.value = qParam;
+    if (!list.length) qs("#shopGrid").innerHTML = `<div class="no-res"><h3>No results for “${qParam.replace(/[<>&"]/g, "")}”</h3><p class="muted">Check the spelling or try a broader word, like “dress”, “bag” or “wig”.</p>
+      <div class="hc-short">${["Dresses", "Wedding", "Bags", "Hair & Wigs", "Jewellery", "New In"].map((x) => `<a href="shop.html?cat=${encodeURIComponent(x)}">${x}</a>`).join("")}</div></div>`;
+  }
+}
+
+/* ---------- Search ---------- */
+function searchProducts(q) {
+  const words = q.toLowerCase().replace(/[^a-z0-9& -]/g, " ").split(/\s+/).filter((w) => w.length > 1).map((w) => w.replace(/(es|s)$/, ""));
+  if (!words.length) return PRODUCTS.slice();
+  const syn = { wig: "hair", gown: "dress", purse: "bag", handbag: "bag", sandal: "shoe", heel: "shoe", earring: "jewellery", necklace: "jewellery", ring: "jewellery", bracelet: "jewellery", jewelry: "jewellery", sunnie: "sunglass" };
+  const score = (p) => {
+    const hay = [p.name, p.cat, p.type, p.style, p.length, (p.occasion || []).join(" "), p.brand, (p.colours || []).map((c) => c.name).join(" "), p.desc].join(" ").toLowerCase();
+    let n = 0;
+    for (const w of words) { if (hay.includes(w)) n += p.name.toLowerCase().includes(w) ? 3 : 1; else if (syn[w] && hay.includes(syn[w])) n += 1; else return 0; }
+    return n;
+  };
+  return PRODUCTS.map((p) => [score(p), p]).filter((x) => x[0] > 0).sort((a, b) => b[0] - a[0]).map((x) => x[1]);
+}
+
+/* ---------- Colour & price filters ---------- */
+let shopColour = "", shopPrice = "";
+const COLOUR_FAMILIES = [["Black", "#17150f"], ["White", "#f4f1ea"], ["Neutral", "#d9c4a0"], ["Brown", "#7a5330"], ["Red", "#b3242e"], ["Pink", "#e8b4bc"], ["Orange", "#e07a2e"], ["Gold", "#c9a24e"], ["Green", "#3c6b4f"], ["Blue", "#2c3e63"], ["Purple", "#8a6bb8"], ["Grey", "#9a9a9a"]];
+function colourFamily(hex) {
+  const h = (hex || "#888").replace("#", ""); const r = parseInt(h.substr(0, 2), 16) / 255, g = parseInt(h.substr(2, 2), 16) / 255, b = parseInt(h.substr(4, 2), 16) / 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn, s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+  let hue = 0; if (d) { hue = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; hue = (hue * 60 + 360) % 360; }
+  if (l < 0.16) return "Black";
+  if (s < 0.12) return l > 0.85 ? "White" : l > 0.55 ? "Grey" : "Black";
+  if (l > 0.82) return hue > 330 || hue < 20 ? "Pink" : "White";
+  if (hue < 15 || hue >= 345) return l > 0.65 ? "Pink" : "Red";
+  if (hue < 45) return l < 0.45 ? "Brown" : s > 0.55 && l < 0.62 ? "Orange" : "Neutral";
+  if (hue < 65) return s > 0.4 && l < 0.7 ? "Gold" : "Neutral";
+  if (hue < 170) return "Green";
+  if (hue < 255) return "Blue";
+  if (hue < 300) return "Purple";
+  return "Pink";
+}
+const PRICE_BANDS = [["u60", "Under $60", 0, 59.99], ["60-150", "$60 – $150", 60, 150], ["150-400", "$150 – $400", 150.01, 400], ["400", "$400+", 400.01, 1e9]];
+function inPrice(p, band) { const b = PRICE_BANDS.find((x) => x[0] === band); return !b || (p >= b[2] && p <= b[3]); }
+function renderExtraFilters(base) {
+  const el = qs("#extraFilters"); if (!el) return;
+  const fams = new Set(); base.forEach((p) => (p.colours || []).forEach((c) => fams.add(colourFamily(c.hex))));
+  const cols = COLOUR_FAMILIES.filter(([n]) => fams.has(n));
+  const bands = PRICE_BANDS.filter((b) => base.some((p) => inPrice(p.price, b[0])));
+  el.innerHTML = (cols.length > 1 ? `<div class="xf-row"><span class="df-label">Colour</span><div class="df-chips">${cols.map(([n, hex]) => `<button type="button" class="xf-col ${shopColour === n ? "on" : ""}" data-col="${n}" title="${n}"><i style="background:${hex}"></i>${n}</button>`).join("")}</div></div>` : "")
+    + (bands.length > 1 ? `<div class="xf-row"><span class="df-label">Price</span><div class="df-chips">${bands.map((b) => `<button type="button" class="df-chip ${shopPrice === b[0] ? "on" : ""}" data-price="${b[0]}">${b[1]}</button>`).join("")}</div></div>` : "")
+    + (shopColour || shopPrice ? `<button type="button" class="link-line df-clear" id="xfClear">Clear colour &amp; price</button>` : "");
+  el.querySelectorAll("[data-col]").forEach((b) => (b.onclick = () => { shopColour = shopColour === b.dataset.col ? "" : b.dataset.col; filterShop(shopCat); }));
+  el.querySelectorAll("[data-price]").forEach((b) => (b.onclick = () => { shopPrice = shopPrice === b.dataset.price ? "" : b.dataset.price; filterShop(shopCat); }));
+  const cl = qs("#xfClear"); if (cl) cl.onclick = () => { shopColour = ""; shopPrice = ""; filterShop(shopCat); };
 }
 
 /* ---------- Page: Product detail ---------- */
@@ -674,10 +753,10 @@ function renderProductPage() {
         <div class="price">${price}</div>
         <p class="pdp-lead">${p.desc || ""}</p>
         ${colours ? `<div class="opt-label">Colour: <strong id="pdpColour">${pdpColour}</strong></div><div class="opt-row">${colours}</div>` : ""}
-        ${sizes ? `<div class="opt-label">Size</div><div class="opt-row">${sizes}</div>` : ""}
+        ${sizes ? `<div class="opt-label">Size <a class="sg-link" href="size-guide.html#${sizeGuideAnchor(p)}">Size guide</a></div><div class="opt-row">${sizes}</div>` : ""}
         <div class="pdp-buy">
           <div class="qty"><button onclick="pdpChangeQty(-1)">−</button><span id="pdpQty">1</span><button onclick="pdpChangeQty(1)">+</button></div>
-          <button class="btn" onclick="addToCart('${p.id}', pdpQty, pdpColour, pdpSize)">Add to bag</button>
+          <button class="btn" id="pdpAdd" onclick="addToCart('${p.id}', pdpQty, pdpColour, pdpSize)">Add to bag</button>
           <button class="btn btn--ghost wish-lg ${isWished(p.id) ? "on" : ""}" data-wish="${p.id}" onclick="toggleWish('${p.id}', this, event)" aria-label="Save to wishlist">${ICONS.heart}</button>
         </div>
         <div class="pdp-meta">
@@ -689,10 +768,28 @@ function renderProductPage() {
           <details open><summary>The details</summary><p>${p.desc || ""}</p>${p.brand ? `<p class="muted">From the house of ${p.brand}${(BRANDS.find((b) => b.name === p.brand) || {}).region ? ", " + BRANDS.find((b) => b.name === p.brand).region : ""}.</p>` : ""}</details>
           <details><summary>Delivery</summary><p>We ship from our Australian-based store with tracked delivery. Your delivery estimate is emailed to you as soon as your order is on its way.</p></details>
           <details><summary>Shipping &amp; returns</summary><p>Free express shipping on orders over ${money(ZARELL.freeShipOver)}. Changed your mind? Return unworn pieces within 30 days.</p></details>
-          <details><summary>Need help with sizing?</summary><p>Our stylists are happy to help you choose. <a class="link-line" href="contact.html">Ask a stylist</a></p></details>
+          <details><summary>Need help with sizing?</summary><p>See our <a class="link-line" href="size-guide.html#${sizeGuideAnchor(p)}">size guide</a>, or chat with our team and we'll help you choose.</p></details>
         </div>
       </div>
-    </div>`;
+    </div>
+    <div class="pdp-sticky" id="pdpSticky"><div><b>${p.name}</b><span>${price}</span></div><button class="btn" onclick="addToCart('${p.id}', pdpQty, pdpColour, pdpSize)">Add to bag</button></div>`;
+  // zoom
+  const media = qs("#pdpMedia"); media.title = "Tap to zoom"; media.addEventListener("click", () => openZoom(media.innerHTML, p.name));
+  // sticky add-to-bag on phones
+  const addBtn = qs("#pdpAdd"), sticky = qs("#pdpSticky");
+  if ("IntersectionObserver" in window && addBtn && sticky) new IntersectionObserver(([e]) => sticky.classList.toggle("show", !e.isIntersecting && e.boundingClientRect.top < 0)).observe(addBtn);
+  // recently viewed
+  let rv = []; try { rv = JSON.parse(localStorage.getItem("zarell_rv") || "[]"); } catch (e) {}
+  const seen = rv.filter((x) => x !== p.id).map(findProduct).filter(Boolean).slice(0, 4);
+  try { localStorage.setItem("zarell_rv", JSON.stringify([p.id, ...rv.filter((x) => x !== p.id)].slice(0, 12))); } catch (e) {}
+  if (seen.length && qs("#recentSection")) { qs("#recentSection").style.display = "block"; renderProducts("#recentGrid", seen); }
+  // structured data for search engines
+  const ld = document.createElement("script"); ld.type = "application/ld+json";
+  const img = ((p.colours || []).find((c) => c.img) || {}).img || p.img;
+  ld.textContent = JSON.stringify({ "@context": "https://schema.org", "@type": "Product", name: p.name, description: p.desc, sku: p.id, brand: { "@type": "Brand", name: p.brand || "Zarell" }, ...(img ? { image: location.origin + "/" + img } : {}),
+    offers: { "@type": "Offer", priceCurrency: "AUD", price: p.price, availability: "https://schema.org/InStock", url: location.href } });
+  document.head.appendChild(ld);
+  const md = document.querySelector('meta[name="description"]'); if (md) md.setAttribute("content", `${p.name} — ${p.desc || ""} Shop at Zarell.`.slice(0, 160));
   // related
   const related = PRODUCTS.filter((x) => x.cat === p.cat && x.id !== p.id).slice(0, 4);
   if (related.length) { qs("#relatedSection").style.display = "block"; renderProducts("#relatedGrid", related); }
@@ -731,7 +828,7 @@ function renderCartPage() {
   }).join("");
   const sub = cartTotal();
   const ship = sub >= ZARELL.freeShipOver || sub === 0 ? 0 : 12;
-  summary.innerHTML = `
+  summary.innerHTML = shipProgress(sub) + `
     <div class="summary">
       <div class="summary-row"><span>Subtotal</span><span>${money(sub)}</span></div>
       <div class="summary-row"><span>Shipping</span><span>${ship === 0 ? "Free" : money(ship)}</span></div>
@@ -892,7 +989,7 @@ document.addEventListener("DOMContentLoaded", () => {
     else if (type && !(typeof SUBTYPES !== "undefined" && SUBTYPES[params.get("cat")])) { renderTypeView(type, params.get("cat")); }
     else {
       const wanted = params.get("cat");
-      if (wanted) shopCat = wanted;
+      if (wanted && !params.get("q")) shopCat = wanted;
       filterShop(shopCat);
     }
   } else if (page === "product") { renderProductPage(); }
@@ -951,7 +1048,7 @@ function zLoginForm(el, onDone, opts) {
       <input class="lg-input" type="email" name="email" placeholder="Email Address" autocomplete="email" value="${email.replace(/"/g, "")}" required>
       <button class="lg-btn" type="submit" disabled>Continue</button>
       <p class="lg-msg" hidden></p>
-      <p class="lg-fine">By selecting Continue you agree to our <a href="contact.html">Privacy Policy</a> and <a href="contact.html">Terms &amp; Conditions</a></p>
+      <p class="lg-fine">By selecting Continue you agree to our <a href="policies.html#privacy">Privacy Policy</a> and <a href="policies.html#terms">Terms &amp; Conditions</a></p>
     </form>`;
     const f = el.querySelector("form"), inp = f.email, btn = f.querySelector("button"), msg = f.querySelector(".lg-msg");
     const okEmail = () => /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(inp.value.trim());
@@ -1035,4 +1132,31 @@ async function renderOrderSuccess() {
       <div class="ord-it" style="display:block"><span>Delivering to</span><br>${e(o.name)}, ${e(o.address.line1)}${o.address.line2 ? ", " + e(o.address.line2) : ""}, ${e(o.address.city)} ${e(o.address.state)} ${e(o.address.postcode)}</div></div>
       <p class="muted" style="margin-top:14px">A confirmation has been sent to ${e(o.email)}. ${zAuth.account ? `You can track it any time in <a class="link-line" href="account.html#orders">My orders</a>.` : ""}</p>`;
   } catch (err) {}
+}
+
+/* ---------- Size guide anchor per product ---------- */
+function sizeGuideAnchor(p) {
+  if (p.cat === "Shoes" || p.cat === "Slides") return "shoes";
+  if (p.cat === "Men") return "men";
+  if (p.cat === "Hair & Wigs") return "hair";
+  if (p.cat === "Jewellery") return "rings";
+  if (p.cat === "Bags") return "bags";
+  if (p.cat === "Bubu Gowns") return "bubu";
+  return "women";
+}
+/* ---------- Image zoom (full screen) ---------- */
+function openZoom(html, name) {
+  const z = document.createElement("div"); z.className = "zoom";
+  z.innerHTML = `<button class="zoom-x" aria-label="Close">×</button><div class="zoom-in" role="dialog" aria-label="${name}">${html}</div><p class="zoom-hint">Tap the image to zoom in</p>`;
+  document.body.appendChild(z); document.body.style.overflow = "hidden";
+  const box = z.querySelector(".zoom-in");
+  box.addEventListener("click", (e) => {
+    const r = box.getBoundingClientRect();
+    box.style.setProperty("--zx", ((e.clientX - r.left) / r.width * 100) + "%"); box.style.setProperty("--zy", ((e.clientY - r.top) / r.height * 100) + "%");
+    box.classList.toggle("zoomed");
+  });
+  box.addEventListener("mousemove", (e) => { if (!box.classList.contains("zoomed")) return; const r = box.getBoundingClientRect(); box.style.setProperty("--zx", ((e.clientX - r.left) / r.width * 100) + "%"); box.style.setProperty("--zy", ((e.clientY - r.top) / r.height * 100) + "%"); });
+  const close = () => { z.remove(); document.body.style.overflow = ""; };
+  z.querySelector(".zoom-x").onclick = close; z.addEventListener("click", (e) => { if (e.target === z) close(); });
+  document.addEventListener("keydown", function k(e) { if (e.key === "Escape") { close(); document.removeEventListener("keydown", k); } });
 }
