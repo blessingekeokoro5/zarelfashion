@@ -1,4 +1,4 @@
-// Zarell secure checkout — Stripe payment gateway.
+// Zarel secure checkout — Stripe payment gateway.
 //   POST /api/checkout { items:[{id,colour,size,qty}], customer:{email,name,phone}, address:{line1,line2,city,state,postcode} }
 //        → creates a Stripe Checkout Session (card, Apple Pay, Google Pay, and any other methods enabled in Stripe)
 //          and saves the order as "pending". Returns { url } to redirect to.
@@ -9,7 +9,7 @@ import { store, validEmail, sessionFrom } from "../lib/session.mjs";
 import { saveOrder, refreshOrder, newOrderNo } from "../lib/orders.mjs";
 import { sendMail, layout, esc, CARE_EMAIL, mailReady } from "../lib/mail.mjs";
 
-const { PRODUCTS, ZARELL } = catalog;
+const { PRODUCTS, ZAREL } = catalog;
 const SHIP_FEE = 12;
 const STATES = ["ACT", "NSW", "NT", "QLD", "SA", "TAS", "VIC", "WA"];
 const clean = (s, n) => String(s ?? "").trim().slice(0, n);
@@ -35,7 +35,7 @@ export default async (req) => {
         <tr><td style="padding-top:10px;color:#8f8a85">Shipping</td><td style="text-align:right;padding-top:10px">${o.shipping ? "$" + o.shipping.toFixed(2) : "Free"}</td></tr>
         <tr><td style="font-weight:bold;padding-top:6px">Total</td><td style="text-align:right;font-weight:bold;padding-top:6px">$${o.total.toFixed(2)} AUD</td></tr></table>
         <p style="font-size:13px;margin-top:16px"><b>Delivering to</b><br>${esc(o.name)}<br>${addr}</p>`;
-      sendMail({ to: o.email, replyTo: CARE_EMAIL(), subject: `Your Zarell order ${o.orderNo} is confirmed`, html: layout("Thank you for your order", body + `<p style="font-size:13px;color:#8f8a85">We'll email your delivery estimate as soon as your order ships. Track it any time at ${url.origin}/track.html</p>`) }).catch(() => {});
+      sendMail({ to: o.email, replyTo: CARE_EMAIL(), subject: `Your Zarel order ${o.orderNo} is confirmed`, html: layout("Thank you for your order", body + `<p style="font-size:13px;color:#8f8a85">We'll email your delivery estimate as soon as your order ships. Track it any time at ${url.origin}/track.html</p>`) }).catch(() => {});
       sendMail({ to: CARE_EMAIL(), replyTo: o.email, subject: `New order ${o.orderNo} — $${o.total.toFixed(2)} — ${o.name}`, html: layout(`New order ${o.orderNo}`, body + `<p style="font-size:13px">Customer: ${esc(o.email)}${o.phone ? " · " + esc(o.phone) : ""}</p>`) }).catch(() => {});
     }
     return json({ order: o });
@@ -63,7 +63,7 @@ export default async (req) => {
   if (!lines.length) return json({ error: "empty_cart" }, 400);
 
   const subtotal = lines.reduce((n, l) => n + l.price * l.qty, 0);
-  const shipping = subtotal >= ((ZARELL && ZARELL.freeShipOver) || 250) ? 0 : SHIP_FEE;
+  const shipping = subtotal >= ((ZAREL && ZAREL.freeShipOver) || 250) ? 0 : SHIP_FEE;
   const orderNo = await newOrderNo(s);
   const origin = url.origin;
 
@@ -75,7 +75,7 @@ export default async (req) => {
   f.set("client_reference_id", orderNo);
   f.set("allow_promotion_codes", "true");
   f.set("metadata[order_no]", orderNo);
-  f.set("payment_intent_data[description]", `Zarell order ${orderNo}`);
+  f.set("payment_intent_data[description]", `Zarel order ${orderNo}`);
   f.set("payment_intent_data[metadata][order_no]", orderNo);
   f.set("payment_intent_data[shipping][name]", customer.name);
   if (customer.phone) f.set("payment_intent_data[shipping][phone]", customer.phone);

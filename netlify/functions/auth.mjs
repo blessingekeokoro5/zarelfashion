@@ -1,4 +1,4 @@
-// Zarell accounts — sign in / sign up with an emailed 6-digit code. Path: /api/auth
+// Zarel accounts — sign in / sign up with an emailed 6-digit code. Path: /api/auth
 //   POST { action:"send-code", email }           → emails a code (valid 10 min)
 //   POST { action:"verify", email, code }          → signs in (creates the account if new), sets cookie
 //   GET  ?action=me                                → { account } or { account:null }
@@ -30,8 +30,8 @@ export default async (req) => {
       const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
       await s.setJSON(`otp/${ek}`, { h: await hashCode(code, ek, s), exp: Date.now() + 10 * 60_000, tries: 0 });
       const isNew = !(await s.get(`acct/${ek}`));
-      const sent = await sendMail({ to: email, subject: `${code} is your Zarell code`,
-        html: layout(isNew ? "Welcome to Zarell" : "Your sign-in code", `<p style="font-size:14px">Enter this code to ${isNew ? "create your account" : "sign in"}:</p>
+      const sent = await sendMail({ to: email, subject: `${code} is your Zarel code`,
+        html: layout(isNew ? "Welcome to Zarel" : "Your sign-in code", `<p style="font-size:14px">Enter this code to ${isNew ? "create your account" : "sign in"}:</p>
           <p style="font-size:34px;letter-spacing:10px;font-weight:bold;margin:18px 0;color:#211d1a">${code}</p>
           <p style="font-size:12px;color:#8f8a85">The code expires in 10 minutes. If you didn't ask for it, you can ignore this email.</p>`) });
       if (!sent.ok) return json({ error: "mail_failed" }, 502);

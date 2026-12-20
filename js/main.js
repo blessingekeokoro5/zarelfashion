@@ -1,5 +1,5 @@
 /* ============================================================
-   ZARELL — app logic (nav, cart, product rendering, pages)
+   ZAREL — app logic (nav, cart, product rendering, pages)
    ============================================================ */
 
 /* ---------- Helpers ---------- */
@@ -30,7 +30,7 @@ function addToCart(id, qty, colour, size) {
   openMiniBag(p, colour, size);
 }
 function shipProgress(sub) {
-  const goal = ZARELL.freeShipOver, pct = Math.min(100, Math.round((sub / goal) * 100));
+  const goal = ZAREL.freeShipOver, pct = Math.min(100, Math.round((sub / goal) * 100));
   return `<div class="ship-prog"><p>${sub >= goal ? "🎉 You've unlocked <b>free express shipping</b>" : `You're <b>${money(goal - sub)}</b> away from free express shipping`}</p><div class="sp-bar"><i style="width:${pct}%"></i></div></div>`;
 }
 function openMiniBag(p, colour, size) {
@@ -193,7 +193,7 @@ function buildHeader() {
     <header class="site-header">
       <div class="container nav-top">
         <button class="nav-toggle" id="navToggle" aria-label="Menu">&#9776;</button>
-        <a class="brand" href="index.html" aria-label="${ZARELL.name}, Luxury Fashion House"><span class="brand-name">${ZARELL.name}</span><span class="brand-tag">Luxury Fashion House</span></a>
+        <a class="brand" href="index.html" aria-label="${ZAREL.name}, Luxury Fashion House"><span class="brand-name">Zarel</span><span class="brand-tag">Fashion</span></a>
         <ul class="nav-primary">
           <li><a href="index.html">Home</a></li>
           <li><a href="shop.html">Shop</a></li>
@@ -247,7 +247,7 @@ const SOCIAL_ICONS = {
 };
 function buildFooter() {
   const y = new Date().getFullYear();
-  const s = ZARELL.socials || {};
+  const s = ZAREL.socials || {};
   const pays = ["Visa", "Mastercard", "AMEX", "PayPal", "Apple&nbsp;Pay", "G&nbsp;Pay", "Afterpay", "Zip", "Klarna"];
   const socials = ["instagram", "tiktok", "facebook"]
     .map((k) => `<a href="${s[k] || "#"}" target="_blank" rel="noopener" aria-label="${k.charAt(0).toUpperCase() + k.slice(1)}">${SOCIAL_ICONS[k]}</a>`).join("");
@@ -273,7 +273,7 @@ function buildFooter() {
             <a href="contact.html">Contact Us</a>
           </div>
           <div class="ft2-col"><h4>Company</h4>
-            <a href="about.html">About Zarell</a>
+            <a href="about.html">About Zarel</a>
             <a href="about.html#our-promise">Our Promise</a>
             <a href="reviews.html">Client Reviews</a>
             <a href="contact.html">Careers</a>
@@ -283,17 +283,17 @@ function buildFooter() {
             <a href="shop.html?cat=New In">New In</a>
             <a href="size-guide.html">Size Guide</a>
             <a href="look.html">Shop the Look</a>
-            <a href="capsule.html">Zarell Capsule</a>
+            <a href="capsule.html">Zarel Capsule</a>
             <a href="contact.html">Gift Cards</a>
           </div>
           <div class="ft2-sign">
             <h4>Sign up for discounts + updates</h4>
-            <form class="ft2-form" data-form="Newsletter" data-success="Thank you, you're on the list! Use code ZARELL10 for 10% off your first order.">
+            <form class="ft2-form" data-form="Newsletter" data-success="Thank you, you're on the list! Use code ZAREL10 for 10% off your first order.">
               <input type="text" placeholder="Phone number or email" required aria-label="Phone number or email">
               <button type="submit" aria-label="Sign up">›</button>
               <div class="form-success" style="display:none"></div>
             </form>
-            <p class="ft2-fine">Save 10% on your first order with code ZARELL10 and hear about new arrivals and private sales first. By signing up you agree to receive marketing messages from Zarell by email or SMS. You can unsubscribe at any time; reply STOP to opt out of texts. See our <a href="policies.html#terms">Terms</a> and <a href="policies.html#privacy">Privacy Policy</a>.</p>
+            <p class="ft2-fine">Save 10% on your first order with code ZAREL10 and hear about new arrivals and private sales first. By signing up you agree to receive marketing messages from Zarel by email or SMS. You can unsubscribe at any time; reply STOP to opt out of texts. See our <a href="policies.html#terms">Terms</a> and <a href="policies.html#privacy">Privacy Policy</a>.</p>
             <div class="ft2-social">${socials}</div>
           </div>
         </div>
@@ -304,7 +304,7 @@ function buildFooter() {
         </div>
 
         <div class="ft2-bottom">
-          <span>© ${y} ${ZARELL.name}. All rights reserved.</span>
+          <span>© ${y} ${ZAREL.name}. All rights reserved.</span>
           <nav><a href="policies.html#promo">Promo T&amp;Cs</a><a href="policies.html#privacy">Privacy Policy</a><a href="policies.html#terms">Terms of Service</a><a href="policies.html#returns">Return Policy</a><a href="policies.html#shipping">Shipping Policy</a></nav>
         </div>
       </div>
@@ -374,11 +374,11 @@ function showPromoPopup() {
       <div class="promo-top">
         <span class="pp-eye">A gift for you</span>
         <h3>10% off</h3>
-        <p>your first order at Zarell</p>
+        <p>your first order at Zarel</p>
       </div>
       <div class="promo-body">
         <p class="muted" style="margin:0 0 4px">Use code at checkout</p>
-        <span class="pp-code">ZARELL10</span>
+        <span class="pp-code">ZAREL10</span>
         <a class="btn" href="shop.html">Shop the collection</a>
         <button class="pp-no" type="button">No thanks, maybe later</button>
       </div>
@@ -486,10 +486,10 @@ function initReveal() {
 
 /* ---------- Forms (Web3Forms if key set, else demo) ---------- */
 async function deliverForm(data, subject) {
-  const key = (typeof ZARELL !== "undefined" && ZARELL.formAccessKey) || "";
+  const key = (typeof ZAREL !== "undefined" && ZAREL.formAccessKey) || "";
   if (key) {
     try {
-      const payload = { access_key: key, subject, from_name: ZARELL.name + " Website" };
+      const payload = { access_key: key, subject, from_name: ZAREL.name + " Website" };
       data.forEach(([k, v]) => (payload[k] = v));
       const res = await fetch("https://api.web3forms.com/submit", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(payload) });
       return res.ok;
@@ -504,7 +504,7 @@ function wireForms() {
       const data = [...form.querySelectorAll("input, textarea, select")].filter((i) => i.type !== "submit").map((i) => [i.getAttribute("placeholder") || i.name || "Field", i.value]);
       const btn = form.querySelector('button[type="submit"]');
       if (btn) { btn.disabled = true; btn.dataset.l = btn.textContent; btn.textContent = "Sending…"; }
-      await deliverForm(data, ZARELL.name + " — " + (form.dataset.form || "enquiry"));
+      await deliverForm(data, ZAREL.name + " — " + (form.dataset.form || "enquiry"));
       const ok = form.querySelector(".form-success");
       if (ok) { ok.style.display = "block"; ok.textContent = form.dataset.success || "Thank you! We'll be in touch soon."; }
       form.reset();
@@ -590,7 +590,7 @@ function renderReviews(sel, limit) {
   const el = qs(sel); if (!el || typeof REVIEWS === "undefined") return;
   if (!REVIEWS.length) {
     el.innerHTML = `<div class="rv-empty reveal"><span class="eyebrow">Verified reviews</span><h3>Our first client reviews are on their way</h3>
-      <p class="muted">We only publish reviews from real Zarell orders. Bought from us? We'd love to hear from you.</p>
+      <p class="muted">We only publish reviews from real Zarel orders. Bought from us? We'd love to hear from you.</p>
       <a class="btn btn--ghost" href="contact.html">Share your review</a></div>`;
     el.classList.add("is-empty"); initReveal(); return;
   }
@@ -626,7 +626,7 @@ function renderLookPage() {
   if (id && typeof LOOKS !== "undefined") {
     const l = LOOKS.find((x) => x.id === id);
     if (!l) { wrap.innerHTML = "<p class='muted'>Look not found. <a class='link-line' href='look.html'>See all looks</a></p>"; return; }
-    document.title = l.title + " — " + ZARELL.name;
+    document.title = l.title + " — " + ZAREL.name;
     if (titleEl) titleEl.textContent = l.title;
     const items = l.items.map(findProduct).filter(Boolean);
     wrap.innerHTML = `
@@ -737,7 +737,7 @@ function renderProductPage() {
   const p = findProduct(id);
   const wrap = qs("#pdpWrap");
   if (!p) { wrap.innerHTML = `<div class="empty"><h2>Product not found</h2><a class="link-line" href="shop.html">Back to shop</a></div>`; return; }
-  document.title = p.name + " — " + ZARELL.name;
+  document.title = p.name + " — " + ZAREL.name;
   pdpColour = p.colours && p.colours.length ? p.colours[0].name : null;
   pdpSize = p.sizes && p.sizes.length ? p.sizes[0] : null;
   const onSale = p.was && p.was > p.price;
@@ -760,14 +760,14 @@ function renderProductPage() {
           <button class="btn btn--ghost wish-lg ${isWished(p.id) ? "on" : ""}" data-wish="${p.id}" onclick="toggleWish('${p.id}', this, event)" aria-label="Save to wishlist">${ICONS.heart}</button>
         </div>
         <div class="pdp-meta">
-          <span>✦ Free express shipping over ${money(ZARELL.freeShipOver)}</span>
+          <span>✦ Free express shipping over ${money(ZAREL.freeShipOver)}</span>
           <span>↺ 30-day returns</span>
           <span>🔒 Secure checkout</span>
         </div>
         <div class="acc">
           <details open><summary>The details</summary><p>${p.desc || ""}</p>${p.brand ? `<p class="muted">From the house of ${p.brand}${(BRANDS.find((b) => b.name === p.brand) || {}).region ? ", " + BRANDS.find((b) => b.name === p.brand).region : ""}.</p>` : ""}</details>
           <details><summary>Delivery</summary><p>We ship from our Australian-based store with tracked delivery. Your delivery estimate is emailed to you as soon as your order is on its way.</p></details>
-          <details><summary>Shipping &amp; returns</summary><p>Free express shipping on orders over ${money(ZARELL.freeShipOver)}. Changed your mind? Return unworn pieces within 30 days.</p></details>
+          <details><summary>Shipping &amp; returns</summary><p>Free express shipping on orders over ${money(ZAREL.freeShipOver)}. Changed your mind? Return unworn pieces within 30 days.</p></details>
           <details><summary>Need help with sizing?</summary><p>See our <a class="link-line" href="size-guide.html#${sizeGuideAnchor(p)}">size guide</a>, or chat with our team and we'll help you choose.</p></details>
         </div>
       </div>
@@ -786,10 +786,10 @@ function renderProductPage() {
   // structured data for search engines
   const ld = document.createElement("script"); ld.type = "application/ld+json";
   const img = ((p.colours || []).find((c) => c.img) || {}).img || p.img;
-  ld.textContent = JSON.stringify({ "@context": "https://schema.org", "@type": "Product", name: p.name, description: p.desc, sku: p.id, brand: { "@type": "Brand", name: p.brand || "Zarell" }, ...(img ? { image: location.origin + "/" + img } : {}),
+  ld.textContent = JSON.stringify({ "@context": "https://schema.org", "@type": "Product", name: p.name, description: p.desc, sku: p.id, brand: { "@type": "Brand", name: p.brand || "Zarel" }, ...(img ? { image: location.origin + "/" + img } : {}),
     offers: { "@type": "Offer", priceCurrency: "AUD", price: p.price, availability: "https://schema.org/InStock", url: location.href } });
   document.head.appendChild(ld);
-  const md = document.querySelector('meta[name="description"]'); if (md) md.setAttribute("content", `${p.name} — ${p.desc || ""} Shop at Zarell.`.slice(0, 160));
+  const md = document.querySelector('meta[name="description"]'); if (md) md.setAttribute("content", `${p.name} — ${p.desc || ""} Shop at Zarel.`.slice(0, 160));
   // related
   const related = PRODUCTS.filter((x) => x.cat === p.cat && x.id !== p.id).slice(0, 4);
   if (related.length) { qs("#relatedSection").style.display = "block"; renderProducts("#relatedGrid", related); }
@@ -827,12 +827,12 @@ function renderCartPage() {
     </div>`;
   }).join("");
   const sub = cartTotal();
-  const ship = sub >= ZARELL.freeShipOver || sub === 0 ? 0 : 12;
+  const ship = sub >= ZAREL.freeShipOver || sub === 0 ? 0 : 12;
   summary.innerHTML = shipProgress(sub) + `
     <div class="summary">
       <div class="summary-row"><span>Subtotal</span><span>${money(sub)}</span></div>
       <div class="summary-row"><span>Shipping</span><span>${ship === 0 ? "Free" : money(ship)}</span></div>
-      ${ship ? `<div class="muted" style="font-size:.82rem">Free shipping over ${money(ZARELL.freeShipOver)}</div>` : ""}
+      ${ship ? `<div class="muted" style="font-size:.82rem">Free shipping over ${money(ZAREL.freeShipOver)}</div>` : ""}
       <div class="summary-row total"><span>Total</span><span>${money(sub + ship)}</span></div>
       <button class="btn btn--block" style="margin-top:16px" id="checkoutBtn" onclick="location.href='checkout.html'">Checkout</button>
       <p class="co-note">🔒 Payments processed securely by Stripe</p>
@@ -871,7 +871,7 @@ function renderWishlistPage() {
   renderProducts("#wishGrid", list);
 }
 
-/* ---------- Zarell Capsule (personal styling) ---------- */
+/* ---------- Zarel Capsule (personal styling) ---------- */
 function initCapsule() {
   const file = qs("#capFile"), uploadBtn = qs("#capUploadBtn"), camBtn = qs("#capCamBtn"), skip = qs("#capSkip"), drop = qs("#capDrop");
   if (uploadBtn && file) uploadBtn.addEventListener("click", () => file.click());
@@ -943,7 +943,7 @@ function capsuleStyle() {
   const results = qs("#capResults");
   results.innerHTML = `
     <div class="cap-result reveal">
-      <div class="section-head" style="margin:36px 0 20px"><span class="eyebrow">Styled for you</span><h2>Your Zarell Capsule</h2>
+      <div class="section-head" style="margin:36px 0 20px"><span class="eyebrow">Styled for you</span><h2>Your Zarel Capsule</h2>
         <p class="muted">${capsule.length} pieces curated to complete your ${occ.toLowerCase()} look. Add the whole capsule, or shop each piece.</p></div>
       <div class="grid" id="capGrid"></div>
       <div class="center" style="margin-top:28px"><button class="btn" type="button" onclick="capAddAll('${capsule.map((p) => p.id).join(",")}')">Add capsule to bag</button>

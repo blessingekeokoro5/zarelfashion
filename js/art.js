@@ -1,5 +1,5 @@
 /* ============================================================
-   ZARELL — product illustrations
+   ZAREL — product illustrations
    Draws an elegant line-art garment in the product's first colour,
    used until real photography is added. To use a real photo for a
    product, add  img: "assets/products/your-photo.jpg"  to it in data.js.

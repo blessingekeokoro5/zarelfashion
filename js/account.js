@@ -1,5 +1,5 @@
 /* ============================================================
-   ZARELL — My Account (orders, gift cards, store credit, notify list,
+   ZAREL — My Account (orders, gift cards, store credit, notify list,
    notifications, my info, addresses). Uses /api/auth.
    ============================================================ */
 (function () {

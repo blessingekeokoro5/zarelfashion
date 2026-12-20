@@ -1,10 +1,10 @@
 /* ============================================================
-   ZARELL — luxury fashion house · site data
+   ZAREL — luxury fashion house · site data
    Edit this file to change branding, catalogue, brands & looks.
    ============================================================ */
 
-const ZARELL = {
-  name: "Zarell",
+const ZAREL = {
+  name: "Zarel Fashion",
   tagline: "Australian-based luxury fashion house",
   blurb: "An Australian-based luxury fashion house: dresses, occasionwear, bags, shoes, jewellery and hair from designers around the world, made to be worn for years, not seasons.",
   email: "zarellfashion@hotmail.com",
@@ -325,10 +325,10 @@ const ANNOUNCEMENTS = [
   "30-day returns · signature gift packaging"
 ];
 
-/* Customer reviews — add REAL reviews from Zarell orders only, e.g.
+/* Customer reviews — add REAL reviews from Zarel orders only, e.g.
    { name: "Amara O.", loc: "Sydney, AU", stars: 5, item: "Asoebi Lace Gown", text: "…" },
    While this list is empty the site shows a "first reviews on their way" panel. */
 const REVIEWS = [];
 
 /* Lets the secure checkout function read the same catalogue and prices (ignored by browsers) */
-if (typeof module !== "undefined" && module.exports) module.exports = { ZARELL, PRODUCTS };
+if (typeof module !== "undefined" && module.exports) module.exports = { ZAREL, PRODUCTS };

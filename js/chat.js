@@ -1,10 +1,10 @@
 /* ============================================================
-   ZARELL — AI chat assistant + live chat + tickets
+   ZAREL — AI chat assistant + live chat + tickets
    Talks to /api/chat (Claude). If AI isn't switched on yet, it answers
    from the built-in replies below so shoppers always get a response.
    ============================================================ */
 (function () {
-  const EMAIL = (typeof ZARELL !== "undefined" && ZARELL.email) || "";
+  const EMAIL = (typeof ZAREL !== "undefined" && ZAREL.email) || "";
   /* Live chat with the Customer Care team (our own /api/live). The team is "online"
      while someone has the Customer Care desk (care-desk.html) open and set to Available. */
   async function teamOnline() {
@@ -44,10 +44,10 @@
   }
   function localReply(q) {
     const t = q.toLowerCase();
-    const freeOver = (typeof ZARELL !== "undefined" && ZARELL.freeShipOver) || 250;
+    const freeOver = (typeof ZAREL !== "undefined" && ZAREL.freeShipOver) || 250;
     const R = (text, handoff) => ({ text, handoff: !!handoff });
     if (/\b(hi|hello|hey|good (morning|afternoon|evening))\b/.test(t) && t.length < 25)
-      return R("Hello and welcome to Zarell! I can help you find a piece, or answer questions about shipping, returns and sizing. What are you shopping for today?");
+      return R("Hello and welcome to Zarel! I can help you find a piece, or answer questions about shipping, returns and sizing. What are you shopping for today?");
     if (/track|where.*order|order status/.test(t) && !/cancel|refund|damaged|wrong/.test(t))
       return R("You can check your order any time on our [Track Order page](track.html) with your order number (it starts with ZFH-11020) and email. Need more help? Our team is here.", true);
     if (/my order|order number|delay|late|cancel|refund|damaged|faulty|wrong (item|size)|complain|charged|payment (failed|issue)|custom|alter|wholesale/.test(t))
@@ -55,7 +55,7 @@
     if (/human|person|agent|someone|real|call|talk to|live chat|ticket/.test(t))
       return R("Of course, let me connect you with our team.", true);
     if (/where.*(you|store|based|located)|australia|local|authentic|genuine/.test(t))
-      return R("Zarell is an Australian-based fashion house. We hand-pick pieces from designers around the world and look after every order ourselves. [Our promise](about.html#our-promise)");
+      return R("Zarel is an Australian-based fashion house. We hand-pick pieces from designers around the world and look after every order ourselves. [Our promise](about.html#our-promise)");
     if (/ship|deliver|postage|how long|arrive/.test(t))
       return R(`We offer free express shipping on orders over $${freeOver} (otherwise $12). Every order is tracked, and we email you a delivery estimate as soon as it ships.`);
     if (/return|exchange|change my mind/.test(t))
@@ -63,13 +63,13 @@
     if (/size|sizing|fit|measure/.test(t))
       return R("Sizes are shown on each product page. Not sure between two? Tell our team your usual size and a stylist will help you choose.", true);
     if (/discount|code|promo|coupon|sale|offer/.test(t))
-      return R("New customers get 10% off their first order with code **ZARELL10** (enter it on the payment page at checkout). See what's reduced in our [Sale](shop.html?cat=Sale).");
+      return R("New customers get 10% off their first order with code **ZAREL10** (enter it on the payment page at checkout). See what's reduced in our [Sale](shop.html?cat=Sale).");
     if (/pay|afterpay|zip|klarna|paypal|card/.test(t))
       return R("You can pay securely by card at checkout, processed by Stripe.");
     if (/account|sign ?in|log ?in|sign ?up|register/.test(t))
       return R("You can [sign in or create a free account](account.html) any time.");
     if (/what (should|to) wear|style me|outfit idea/.test(t))
-      return R("Our Zarell Capsule puts a look together for your occasion. [Start styling](capsule.html), or browse ready-made looks in [Shop the Look](look.html).");
+      return R("Our Zarel Capsule puts a look together for your occasion. [Start styling](capsule.html), or browse ready-made looks in [Shop the Look](look.html).");
     const found = findProducts(q);
     if (found.length)
       return R("Here's what I found:\n" + found.map((p) => `• [${p.name}](product.html?id=${p.id}) · $${p.price}`).join("\n") + "\nWould you like help with sizing or colours?");
@@ -92,7 +92,7 @@
     const d = new Date(), p = (n) => String(n).padStart(2, "0");
     return `ZR-${String(d.getFullYear()).slice(2)}${p(d.getMonth() + 1)}${p(d.getDate())}-${Math.floor(1000 + Math.random() * 9000)}`;
   }
-  window.ZarellCare = {
+  window.ZarelCare = {
     async raiseTicket(data) {
       const payload = Object.assign({ page: location.pathname }, data);
       let ticket = newTicketId();
@@ -186,7 +186,7 @@
           if (m.from === "customer" && live.shown && live.shown[m.key]) return;
           live.shown = live.shown || {}; live.shown[m.key] = 1;
           const img = m.image ? `<a href="${liveImg(m.image)}" target="_blank" rel="noopener"><img class="zc-photo" src="${liveImg(m.image)}" alt="Photo"></a>` : "";
-          if (m.from === "agent") { hideTyping(); bubble("agent", `<span class="zc-who">Zarell team</span>` + img + (m.text ? fmt(m.text) : "")); if (!panelOpen) unread(1); }
+          if (m.from === "agent") { hideTyping(); bubble("agent", `<span class="zc-who">Zarel team</span>` + img + (m.text ? fmt(m.text) : "")); if (!panelOpen) unread(1); }
           else if (m.from === "system") bubble("sys", esc(m.text));
           else bubble("user", img + (m.text ? esc(m.text) : ""));
         });
@@ -201,7 +201,7 @@
   }
   const liveImg = (k) => `/api/live?action=img&id=${encodeURIComponent(live.id)}&k=${encodeURIComponent(k)}&token=${encodeURIComponent(live.token)}`;
   let typingEl = null;
-  function showTyping() { if (typingEl && typingEl.isConnected) return; typingEl = bubble("agent typing", `<span class="zc-who">Zarell team is typing</span><span></span><span></span><span></span>`); }
+  function showTyping() { if (typingEl && typingEl.isConnected) return; typingEl = bubble("agent typing", `<span class="zc-who">Zarel team is typing</span><span></span><span></span><span></span>`); }
   function hideTyping() { if (typingEl) { typingEl.remove(); typingEl = null; } }
   let lastTypingSent = 0;
   function sendTypingPing() {
@@ -293,7 +293,7 @@
     f.onsubmit = async (e) => {
       e.preventDefault();
       const btn = f.querySelector("button"); btn.disabled = true; btn.textContent = "Sending…";
-      const r = await window.ZarellCare.raiseTicket({ name: f.name.value, email: f.email.value, order: f.order.value, topic: "Chat hand-off", message: f.message.value, transcript: transcript() });
+      const r = await window.ZarelCare.raiseTicket({ name: f.name.value, email: f.email.value, order: f.order.value, topic: "Chat hand-off", message: f.message.value, transcript: transcript() });
       d.innerHTML = r.ok
         ? fmt(`**Ticket ${r.ticket} received.** Thank you, ${f.name.value.split(" ")[0] || "there"}! Our Customer Care team will reply to ${f.email.value} as soon as possible.`)
         : fmt(`We couldn't send your ticket just now. Please email it to us instead and quote **${r.ticket}**.`) + `<a class="zc-care-btn tk" style="margin-top:8px" href="${esc(r.mail)}"><span class="zc-tk-ic">✉</span><span><b>Email our team</b></span></a>`;
@@ -326,10 +326,10 @@
     const w = document.createElement("div"); w.id = "zchat";
     w.innerHTML = `
       <button class="zc-fab" id="zcFab" aria-label="Open chat">${ICON_CHAT}</button>
-      <div class="zc-panel" id="zcPanel" role="dialog" aria-label="Zarell Customer Care">
+      <div class="zc-panel" id="zcPanel" role="dialog" aria-label="Zarel Customer Care">
         <div class="zc-head">
           <div class="zc-av">Z</div>
-          <div><strong>Zarell Customer Care</strong><span id="zcSub">AI assistant · replies instantly</span></div>
+          <div><strong>Zarel Customer Care</strong><span id="zcSub">AI assistant · replies instantly</span></div>
           <button class="zc-end" id="zcEnd" type="button" hidden>End chat</button>
           <button class="zc-x" id="zcX" aria-label="Close chat">×</button>
         </div>
@@ -349,7 +349,7 @@
         if (history.length) {
           const c = document.getElementById("zcChips"); if (c) c.remove();
           history.forEach((m) => bubble(m.role === "user" ? "user" : "bot", m.role === "user" ? esc(m.content) : fmt(m.content)));
-        } else bubble("bot", fmt("Welcome to Zarell ✦ Discover pieces from designers around the world. What are you shopping for today?"));
+        } else bubble("bot", fmt("Welcome to Zarel ✦ Discover pieces from designers around the world. What are you shopping for today?"));
       }
       const b = document.querySelector("#zcFab .zc-badge"); if (b) b.remove();
       if (live) { const c = document.getElementById("zcChips"); if (c) c.remove(); setLiveUI(true); }

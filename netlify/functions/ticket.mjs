@@ -32,7 +32,7 @@ export default async (req) => {
   });
   // Customer confirmation (best effort — needs a verified sending domain in Resend)
   sendMail({ to: t.email, replyTo: CARE_EMAIL(), subject: `We've received your request (${ticket})`,
-    html: layout("Thank you for contacting Zarell", `<p style="font-size:14px;line-height:1.6">Hi ${esc(t.name.split(" ")[0])},<br><br>Your Customer Care ticket <b>${ticket}</b> has been received. Our team will reply to this email address, usually within one business day.</p>
+    html: layout("Thank you for contacting Zarel", `<p style="font-size:14px;line-height:1.6">Hi ${esc(t.name.split(" ")[0])},<br><br>Your Customer Care ticket <b>${ticket}</b> has been received. Our team will reply to this email address, usually within one business day.</p>
       <p style="font-size:13px;color:#8f8a85;border-left:3px solid #f07228;padding-left:12px">${esc(t.message).replace(/\n/g, "<br>")}</p>`) }).catch(() => {});
   return Response.json({ ok: team.ok, ticket }, { status: team.ok ? 200 : 502 });
 };

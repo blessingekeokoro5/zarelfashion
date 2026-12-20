@@ -40,7 +40,7 @@ export async function updateOrderStatus(orderNo, upd, s = store()) {
       ? `<p style="font-size:14px;line-height:1.6">Good news, ${esc(o.name.split(" ")[0])}! Your order <b>${esc(o.orderNo)}</b> is on its way.</p>
          ${o.tracking && o.tracking.number ? `<p style="font-size:14px">${esc(o.tracking.carrier)} tracking number: <b>${esc(o.tracking.number)}</b></p>${link ? `<p><a href="${esc(link)}" style="display:inline-block;background:#f07228;color:#fff;padding:12px 22px;text-decoration:none;letter-spacing:2px;font-size:12px">TRACK YOUR PARCEL</a></p>` : ""}` : ""}`
       : `<p style="font-size:14px;line-height:1.6">Your order <b>${esc(o.orderNo)}</b> has been delivered. We hope you love it! Questions? Just reply to this email.</p>`;
-    sendMail({ to: o.email, replyTo: CARE_EMAIL(), subject: o.status === "shipped" ? `Your Zarell order ${o.orderNo} has shipped` : `Your Zarell order ${o.orderNo} has been delivered`,
+    sendMail({ to: o.email, replyTo: CARE_EMAIL(), subject: o.status === "shipped" ? `Your Zarel order ${o.orderNo} has shipped` : `Your Zarel order ${o.orderNo} has been delivered`,
       html: layout(o.status === "shipped" ? "Your order is on its way" : "Delivered", body) }).catch(() => {});
   }
   return o;

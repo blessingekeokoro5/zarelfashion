@@ -1,4 +1,4 @@
-// Morning digest for Zarell Customer Care — emailed to CARE_EMAIL every day at about 7am Adelaide time.
+// Morning digest for Zarel Customer Care — emailed to CARE_EMAIL every day at about 7am Adelaide time.
 // Lists tickets waiting for a reply (flagging any older than 12 hours), follow-ups due, orders to send and
 // yesterday's live chats. On Mondays it adds a summary of the past week.
 import { getStore } from "@netlify/blobs";
@@ -45,7 +45,7 @@ export async function buildDigest(now = Date.now()) {
   }
   html += `<p style="margin-top:24px"><a href="https://zarellfashion.netlify.app/care-desk.html" style="display:inline-block;background:#f07228;color:#fff;padding:12px 22px;text-decoration:none;letter-spacing:2px;font-size:12px">OPEN THE DESK</a></p>`;
   const quiet = !open.length && !due.length && !toSend.length && !chats.length && !monday;
-  return { quiet, subject: `Zarell Customer Care — ${open.length} waiting · ${toSend.length} to send · ${adl(now, { weekday: "short", day: "numeric", month: "short" })}`, html: layout(monday ? "Your morning digest + weekly summary" : "Your morning digest", html) };
+  return { quiet, subject: `Zarel Customer Care — ${open.length} waiting · ${toSend.length} to send · ${adl(now, { weekday: "short", day: "numeric", month: "short" })}`, html: layout(monday ? "Your morning digest + weekly summary" : "Your morning digest", html) };
 }
 
 export default async () => {

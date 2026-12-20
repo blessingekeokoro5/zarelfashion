@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
-  <title>Zarell | Customer Care Service</title>
+  <title>Zarel Fashion | Customer Care Service</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
@@ -13,7 +13,7 @@
   <meta name="theme-color" content="#211d1a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Zarell Desk">
+  <meta name="apple-mobile-web-app-title" content="Zarel Desk">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="apple-touch-icon" href="/assets/desk-icon-192.png">
   <style>
@@ -215,7 +215,7 @@
 </head>
 <body>
   <header>
-    <div class="logo">ZARELL<small>CUSTOMER CARE SERVICE</small></div>
+    <div class="logo">ZAREL<small>CUSTOMER CARE SERVICE</small></div>
     <div class="grow"></div>
     <div class="avail" id="availBox" hidden><span class="lbl" id="availLbl">Available</span><button class="switch on" id="availSw" aria-label="Available or away"></button></div>
     <button class="hbtn" id="alertsBtn" hidden>🔔 <span class="hide-sm">Phone alerts: off</span></button>
@@ -230,7 +230,7 @@
 
   <form class="login" id="login" hidden>
     <h2>Customer Care Service</h2>
-    <p>Sign in to the Zarell team desk.</p>
+    <p>Sign in to the Zarel team desk.</p>
     <div id="step1">
       <label class="field"><span>Email</span><input type="email" id="lEmail" autocomplete="username" required></label>
       <label class="field"><span>Password</span><input type="password" id="lPw" autocomplete="current-password" required></label>
@@ -387,6 +387,7 @@
   /* ---------- TODAY ---------- */
   async function loadToday() {
     let o; try { o = await desk("overview"); } catch (e) { return; }
+    o.recentTickets = o.recentTickets || []; o.recentOrders = o.recentOrders || [];
     const unread = convs.filter((c) => c.unread).length;
     const waits = convs.filter((c) => !c.closed && c.waitingSince && c.unread).map((c) => c.waitingSince);
     const longest = waits.length ? Math.min(...waits) : null;
@@ -431,7 +432,7 @@
       const waiting = convs.filter((c) => c.unread && c.id !== selChat);
       if (waiting.length > lastUnread) { chime(); notify(waiting[0]); }
       lastUnread = waiting.length;
-      document.title = (waiting.length ? `(${waiting.length}) ` : "") + "Zarell | Customer Care Service";
+      document.title = (waiting.length ? `(${waiting.length}) ` : "") + "Zarel | Customer Care Service";
       badges();
     } catch (e) {}
     listTimer = setTimeout(loadChats, 4000);
@@ -557,7 +558,7 @@
         <div class="box"><h4>Email reply to ${esc(t.email)}</h4><div class="qr" id="tQR" style="padding:0 0 10px;border:none"></div>
           <textarea class="inp" id="tTxt" rows="7" placeholder="Write your reply…" style="resize:vertical;line-height:1.5">${esc(t.draft || "")}</textarea>
           <div class="acts"><button class="btn" id="tSend">Send &amp; mark replied</button><button class="btn dark" id="tSendClose">Send &amp; close</button><button class="btn line" id="tSuggest">✨ Suggest a reply</button></div>
-          <p class="note" style="margin-top:8px">The customer gets your reply by email from Zarell Customer Care. Their answer comes back to ${esc("zarellfashion@hotmail.com")}.</p></div>
+          <p class="note" style="margin-top:8px">The customer gets your reply by email from Zarel Customer Care. Their answer comes back to ${esc("zarellfashion@hotmail.com")}.</p></div>
       </div><div>
         <div class="box"><h4>Details</h4><dl class="kv"><dt>Name</dt><dd>${esc(t.name)}</dd><dt>Email</dt><dd>${esc(t.email)}</dd>${t.order ? `<dt>Order</dt><dd>${esc(t.order)}</dd>` : ""}<dt>Topic</dt><dd>${esc(t.topic || "General")}</dd><dt>From</dt><dd>${esc(t.source || "website")}${t.page ? " · " + esc(t.page) : ""}</dd></dl>
           <div class="acts">${orderNo ? `<button class="btn line sm" id="tOrder">📦 Look up ${esc(orderNo)}</button>` : ""}<button class="btn line sm" id="tCust">👤 Customer history</button></div></div>
@@ -626,7 +627,7 @@
     $$(".oc-h", root).forEach((h) => (h.onclick = () => h.parentElement.classList.toggle("open")));
     $$(".oc", root).forEach((card) => {
       const o = orders.find((x) => x.orderNo === card.dataset.no); if (!o) return;
-      $("[data-mail]", card).onclick = () => emailModal({ to: o.email, name: o.name, subject: `About your Zarell order ${o.orderNo}`, order: o });
+      $("[data-mail]", card).onclick = () => emailModal({ to: o.email, name: o.name, subject: `About your Zarel order ${o.orderNo}`, order: o });
       $("[data-cust]", card).onclick = () => { closeModal(); go("customers"); loadCustomer(o.email); };
       $(".oc-f", card).onsubmit = async (e) => {
         e.preventDefault(); const f = e.target, b = $("button[type=submit]", f); b.disabled = true; b.textContent = "Saving…";
@@ -647,7 +648,7 @@
   async function orderModal(no) {
     if (!orders.length) { try { orders = (await live("GET", "?action=orders")).orders || []; } catch (e) {} }
     const o = orders.find((x) => x.orderNo.toUpperCase() === String(no).toUpperCase().replace(/^ZFH(?!-)/, "ZFH-"));
-    const m = modal(no, o ? orderCard(o, true) : `<p class="note">No order ${esc(no)} was found. Check the number with the customer — Zarell order numbers start with ZFH-11020.</p>`);
+    const m = modal(no, o ? orderCard(o, true) : `<p class="note">No order ${esc(no)} was found. Check the number with the customer — Zarel order numbers start with ZFH-11020.</p>`);
     $(".mbox").style.width = "860px";
     if (o) wireOrders(m);
   }
@@ -664,9 +665,9 @@
     const fill = (i) => UPDATE_TPL[i][1]({ first: (ctx.name || "there").split(" ")[0], no: ctx.order ? ctx.order.orderNo : "" });
     const m = modal("Email " + (ctx.name || ctx.to), `<form id="emF"><label class="field"><span>Template</span><select name="tpl">${UPDATE_TPL.map((t, i) => `<option value="${i}">${esc(t[0])}</option>`).join("")}</select></label>
       <label class="field"><span>To</span><input name="to" type="email" required value="${esc(ctx.to)}"></label>
-      <label class="field"><span>Subject</span><input name="subject" required value="${esc(ctx.subject || "A message from Zarell Customer Care")}"></label>
+      <label class="field"><span>Subject</span><input name="subject" required value="${esc(ctx.subject || "A message from Zarel Customer Care")}"></label>
       <label class="field"><span>Message</span><textarea name="message" required rows="8">${esc(fill(0))}</textarea></label>
-      <p class="note" style="margin-bottom:12px">Signed “Warm regards, Zarell Customer Care” in the Zarell email design.</p>
+      <p class="note" style="margin-bottom:12px">Signed “Warm regards, Zarel Customer Care” in the Zarel email design.</p>
       <button class="btn">Send email</button><div class="err" id="emErr"></div></form>`);
     const f = $("#emF", m); f.tpl.onchange = () => (f.message.value = fill(f.tpl.value));
     f.onsubmit = async (e) => { e.preventDefault(); const b = $("button", f); b.disabled = true;
@@ -690,7 +691,7 @@
     $$("#custBody [data-ord]").forEach((b) => (b.onclick = () => orderModal(b.dataset.ord)));
     $$("#custBody [data-tk]").forEach((b) => (b.onclick = () => { go("tickets"); tkFilter = "all"; loadTickets().then(() => openTicket(b.dataset.tk)); }));
     $$("#custBody [data-chat]").forEach((b) => (b.onclick = () => { go("chats"); openChat(b.dataset.chat); }));
-    $("#custMail").onclick = () => emailModal({ to: email, name, subject: "A message from Zarell Customer Care" });
+    $("#custMail").onclick = () => emailModal({ to: email, name, subject: "A message from Zarel Customer Care" });
     $("#custTicket").onclick = () => newTicketModal({ name, email });
   }
 
@@ -704,7 +705,7 @@
         if (!rows.length) { toast("Nothing to export yet."); b.disabled = false; return; }
         const cols = Object.keys(rows[0]); const cell = (v) => { v = String(v == null ? "" : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; };
         const csv = "\ufeff" + [cols.join(","), ...rows.map((r) => cols.map((c) => cell(r[c])).join(","))].join("\r\n");
-        const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = `zarell-${b.dataset.k}-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+        const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = `zarel-${b.dataset.k}-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
       } catch (e) { toast(failMsg(e)); }
       b.disabled = false;
     }));

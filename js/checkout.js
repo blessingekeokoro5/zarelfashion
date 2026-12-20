@@ -1,5 +1,5 @@
 /* ============================================================
-   ZARELL — checkout: contact → delivery → pay securely with Stripe
+   ZAREL — checkout: contact → delivery → pay securely with Stripe
    ============================================================ */
 (function () {
   const app = document.getElementById("coApp");
@@ -9,7 +9,7 @@
 
   function summary(cart) {
     const sub = cart.reduce((n, i) => n + i.price * i.qty, 0);
-    const ship = sub >= ZARELL.freeShipOver ? 0 : SHIP_FEE;
+    const ship = sub >= ZAREL.freeShipOver ? 0 : SHIP_FEE;
     const items = cart.map((i) => { const p = findProduct(i.id); const c = p && (p.colours || []).find((x) => x.name === i.colour);
       return `<div class="co-item"><div class="co-thumb">${p ? productMedia(p, c && c.hex) : ""}<span>${i.qty}</span></div>
         <div><b>${esc(i.name)}</b><small>${esc([i.colour, i.size].filter(Boolean).join(" · "))}</small></div><span>${money(i.price * i.qty)}</span></div>`; }).join("");
@@ -17,7 +17,7 @@
       <h3>Order summary</h3>${items}
       <div class="summary-row"><span>Subtotal</span><span>${money(sub)}</span></div>
       <div class="summary-row"><span>Shipping</span><span>${ship ? money(ship) : "Free"}</span></div>
-      ${ship ? `<p class="co-hint">Add ${money(ZARELL.freeShipOver - sub)} more for free express shipping.</p>` : ""}
+      ${ship ? `<p class="co-hint">Add ${money(ZAREL.freeShipOver - sub)} more for free express shipping.</p>` : ""}
       <div class="summary-row total"><span>Total</span><span>${money(sub + ship)} <small>AUD</small></span></div>
       <p class="co-hint">Promo codes can be entered on the payment page.</p>
     </aside>`;
@@ -63,7 +63,7 @@
       </div>
     </form>${summary(cart)}`;
     const sub = cart.reduce((n, i) => n + i.price * i.qty, 0);
-    document.getElementById("shipPrice").textContent = sub >= ZARELL.freeShipOver ? "Free" : money(SHIP_FEE);
+    document.getElementById("shipPrice").textContent = sub >= ZAREL.freeShipOver ? "Free" : money(SHIP_FEE);
     const f = document.getElementById("coForm");
     const lg = document.getElementById("coLogin");
     if (lg) lg.onclick = () => { const b = document.getElementById("acctBtn"); if (b) { window.scrollTo({ top: 0, behavior: "smooth" }); b.click(); } };

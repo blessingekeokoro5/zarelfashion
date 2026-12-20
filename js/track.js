@@ -1,4 +1,4 @@
-/* ZARELL — Track Order (ZFH-11020… order numbers) */
+/* ZAREL — Track Order (ZFH-11020… order numbers) */
 (function () {
   const f = document.getElementById("trackForm"), out = document.getElementById("trackResult"), msg = document.getElementById("trackMsg");
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));

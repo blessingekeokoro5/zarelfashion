@@ -1,4 +1,4 @@
-// Zarell Live Chat — real-time chat between shoppers and the Customer Care team.
+// Zarel Live Chat — real-time chat between shoppers and the Customer Care team.
 //   Shoppers:  GET  /api/live?action=status                       → { online }
 //              POST /api/live { action:"start", name, email, message, transcript } → { id, token }
 //              POST /api/live { action:"send", id, token, text }
@@ -41,8 +41,8 @@ async function sendTranscript(s, id, c) {
   await s.set(`transcript-sent/${id}`, String(now()));
   const msgs = await readMsgs(s, id, "");
   const rows = msgs.map((m) => m.from === "system" ? `<p style="text-align:center;color:#8f8a85;font-size:12px">${esc(m.text)}</p>`
-    : `<p style="margin:8px 0;font-size:14px"><b style="color:${m.from === "agent" ? "#d1571a" : "#211d1a"}">${m.from === "agent" ? "Zarell team" : esc(c.name)}</b> <span style="color:#8f8a85;font-size:11px">${new Date(m.t).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit", timeZone: "Australia/Adelaide" })}</span><br>${m.image ? "[photo]" : esc(m.text).replace(/\n/g, "<br>")}</p>`).join("");
-  await sendMail({ to: c.email, replyTo: CARE_EMAIL(), subject: "Your chat with Zarell Customer Care",
+    : `<p style="margin:8px 0;font-size:14px"><b style="color:${m.from === "agent" ? "#d1571a" : "#211d1a"}">${m.from === "agent" ? "Zarel team" : esc(c.name)}</b> <span style="color:#8f8a85;font-size:11px">${new Date(m.t).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit", timeZone: "Australia/Adelaide" })}</span><br>${m.image ? "[photo]" : esc(m.text).replace(/\n/g, "<br>")}</p>`).join("");
+  await sendMail({ to: c.email, replyTo: CARE_EMAIL(), subject: "Your chat with Zarel Customer Care",
     html: layout("Thanks for chatting with us", `<p style="font-size:14px">Hi ${esc(c.name.split(" ")[0])}, here's a copy of your chat. Need anything else? Just reply to this email.</p><div style="border-top:1px solid #ebe7e3;margin-top:14px;padding-top:6px">${rows}</div>`) });
 }
 
@@ -60,7 +60,7 @@ async function emailReply(s, id, c, text) {
   const last = Number(await s.get(`reply-mailed/${id}`)) || 0;
   if (now() - last < 600_000) return false;
   await s.set(`reply-mailed/${id}`, String(now()));
-  const r = await sendMail({ to: c.email, replyTo: CARE_EMAIL(), subject: "Zarell Customer Care replied to your chat",
+  const r = await sendMail({ to: c.email, replyTo: CARE_EMAIL(), subject: "Zarel Customer Care replied to your chat",
     html: layout("You have a reply from our team", `<p style="font-size:14px">Hi ${esc(c.name.split(" ")[0])},</p>
       <p style="font-size:14px;border-left:3px solid #f07228;padding-left:12px;white-space:pre-wrap">${esc(text)}</p>
       <p style="font-size:14px">Just reply to this email to continue the conversation.</p>`) });
@@ -242,7 +242,7 @@ export default async (req, context) => {
       return json({ key, emailed });
     }
     if (action === "close") {
-      if (!(await s.get(`closed/${id}`))) { await addMsg(s, id, "system", "Our team has closed this chat. Thank you for chatting with Zarell!"); await s.set(`closed/${id}`, String(now())); }
+      if (!(await s.get(`closed/${id}`))) { await addMsg(s, id, "system", "Our team has closed this chat. Thank you for chatting with Zarel!"); await s.set(`closed/${id}`, String(now())); }
       sendTranscript(s, id, c).catch(() => {});
       return json({ ok: true });
     }

@@ -1,4 +1,4 @@
-# Zarell — luxury fashion storefront
+# Zarel — luxury fashion storefront
 
 A static, self-contained storefront (HTML/CSS/JS, no build step) — **completely separate from DecoMuse**.
 
@@ -13,7 +13,7 @@ A static, self-contained storefront (HTML/CSS/JS, no build step) — **completel
 
 ## Edit the brand & catalogue
 Everything lives in **`js/data.js`**:
-- `ZARELL` — name, tagline, email, socials, `formAccessKey`, free-ship threshold
+- `ZAREL` — name, tagline, email, socials, `formAccessKey`, free-ship threshold
 - `CATEGORIES` — nav & filters (Women, Men, Dresses, Wedding, Bubu Gowns, Bags, Slides, Shoes, Hair & Wigs)
 - `DRESS_OCCASIONS` / `DRESS_STYLES` / `DRESS_LENGTHS` — dress filters; give each dress `occasion: [...]`, `style`, `length`
 - `SUBTYPES` — sub-categories for Wedding and Hair & Wigs (set each product's `type`)
@@ -40,13 +40,13 @@ To use a real photo, add `img: "assets/products/your-photo.jpg"` to that product
 - AI assistant (`netlify/functions/chat.mjs`, `/api/chat`) uses Claude Haiku through **Netlify AI Gateway**:
   no API key needed on a credit-based Netlify plan (Free / Personal / Pro). On an older plan, add your own
   `ANTHROPIC_API_KEY` env var instead. Usage costs Netlify credits; requests are rate-limited.
-- For difficult questions (orders, refunds, complaints, custom requests) the AI hands off: **Live chat** connects to the team (Tidio, `ZARELL.liveChat.tidioKey`) during care hours;
+- For difficult questions (orders, refunds, complaints, custom requests) the AI hands off: **Live chat** connects to the team (Tidio, `ZAREL.liveChat.tidioKey`) during care hours;
   when no one is online it asks the shopper to raise a ticket instead, **Raise a ticket** sends a `care-ticket` Netlify Form with a ticket number (ZR-YYMMDD-####).
 - Tickets: turn on Netlify → Forms → *Enable form detection*, redeploy, then add an email notification for the
   `care-ticket` form so each ticket lands in your inbox. Until then, tickets fall back to email.
 
 ## AI chat & WhatsApp (old notes)
-- `js/chat.js` — chat bubble on every page + green WhatsApp button (number in `ZARELL.whatsapp`).
+- `js/chat.js` — chat bubble on every page + green WhatsApp button (number in `ZAREL.whatsapp`).
 - `netlify/functions/chat.mjs` — serves `/api/chat` using Claude. Turn AI on by adding an
   `ANTHROPIC_API_KEY` environment variable in Netlify (scope: Functions), then redeploy.
   Without it, the chat answers from built-in replies and points shoppers to WhatsApp.
@@ -56,7 +56,7 @@ To use a real photo, add `img: "assets/products/your-photo.jpg"` to that product
 |---|---|
 | `STRIPE_SECRET_KEY` | Checkout / payments (use `sk_test_…` first, then the live key) |
 | `RESEND_API_KEY` | Emails: sign-in codes, order confirmations, tickets to the Customer Care inbox |
-| `MAIL_FROM` | Sender, e.g. `Zarell <care@yourdomain.com>` (domain verified in Resend) |
+| `MAIL_FROM` | Sender, e.g. `Zarel <care@yourdomain.com>` (domain verified in Resend) |
 | `CARE_EMAIL` | Optional: where tickets & new-order emails go (default zarellfashion@hotmail.com) |
 | `AGENT_PASSWORD` | Password for the live chat desk (/care-desk.html) |
 | `AUTH_SECRET` | Optional: signing secret for customer logins (auto-created if not set) |
@@ -80,16 +80,16 @@ To use a real photo, add `img: "assets/products/your-photo.jpg"` to that product
 - `netlify/functions/ticket.mjs` (`/api/ticket`) emails each ticket to the Customer Care inbox and confirms to the customer.
 
 ## Forms
-Contact & newsletter deliver via **Web3Forms** if you set `ZARELL.formAccessKey` in `js/data.js` (free at web3forms.com). Otherwise they show a demo success message.
+Contact & newsletter deliver via **Web3Forms** if you set `ZAREL.formAccessKey` in `js/data.js` (free at web3forms.com). Otherwise they show a demo success message.
 
 ## Deploy to Netlify (and fix the duplicate issue)
 This project needs its **own GitHub repo** and to be linked to the **`zarell` Netlify site** (not the decomuse repo).
 
 ```bash
-cd "C:/Users/direc/Zarell"
+cd "C:/Users/direc/Zarel"
 git init
 git add -A
-git commit -m "Zarell luxury storefront"
+git commit -m "Zarel luxury storefront"
 # create a NEW empty repo on GitHub called e.g. "zarell", then:
 git remote add origin https://github.com/<your-username>/zarell.git
 git branch -M main

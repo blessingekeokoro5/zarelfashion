@@ -1,4 +1,4 @@
-// Zarell | Customer Care Service — private dashboard API (used by care-desk.html).
+// Zarel | Customer Care Service — private dashboard API (used by care-desk.html).
 //   POST /api/desk { action:"login", email, password, code? }  → { token }
 //   Everything else needs "Authorization: Bearer <token>":
 //   overview · tickets · ticket · ticket-update · ticket-reply · ticket-create · customer · templates · templates-save
@@ -18,12 +18,12 @@ const validEmail = (e) => /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(String(e || ""));
 const ONLINE_MS = 45_000;
 
 export const DEFAULT_TEMPLATES = [
-  ["Greeting", "Hi! Thanks for reaching out to Zarell. How can I help you today?"],
+  ["Greeting", "Hi! Thanks for reaching out to Zarel. How can I help you today?"],
   ["Sizing help", "Great choice! That piece is available. Would you like help with sizing? Our size guide is at zarellfashion.netlify.app/size-guide.html."],
   ["Shipping", "We offer free express shipping on orders over $250, otherwise $12. Every parcel is tracked across Australia."],
   ["Returns", "You can return unworn pieces with tags attached within 30 days. Send me your order number and I'll start the return for you."],
   ["Track an order", "You can track your order at zarellfashion.netlify.app/track.html with your order number (it starts with ZFH-11020) and your email."],
-  ["Welcome offer", "New customers get 10% off their first order with code ZARELL10."],
+  ["Welcome offer", "New customers get 10% off their first order with code ZAREL10."],
   ["Order delayed", "I'm sorry your order is taking longer than expected. I've checked with our dispatch team and will email you the tracking details as soon as it moves."],
   ["Closing", "Thank you for chatting with us! Is there anything else I can help with?"],
 ];
@@ -51,7 +51,7 @@ async function allChats(ls, limit = 200) {
 async function chatText(ls, id) {
   const { blobs } = await ls.list({ prefix: `msg/${id}/` });
   const lines = [];
-  for (const k of blobs.map((b) => b.key).sort().slice(-40)) { const m = await ls.get(k, { type: "json" }); if (m) lines.push(`${m.from === "agent" ? "Zarell team" : m.from === "system" ? "(system)" : "Customer"}: ${m.image ? "[photo] " : ""}${m.text || ""}`); }
+  for (const k of blobs.map((b) => b.key).sort().slice(-40)) { const m = await ls.get(k, { type: "json" }); if (m) lines.push(`${m.from === "agent" ? "Zarel team" : m.from === "system" ? "(system)" : "Customer"}: ${m.image ? "[photo] " : ""}${m.text || ""}`); }
   return lines.join("\n");
 }
 const newTicketNo = () => { const d = new Date(), p = (n) => String(n).padStart(2, "0"); return `ZR-${String(d.getFullYear()).slice(2)}${p(d.getMonth() + 1)}${p(d.getDate())}-${randomInt(1000, 10000)}`; };
@@ -111,9 +111,9 @@ export default async (req, context) => {
         if (!t) return json({ error: "not_found" }, 404);
         const text = clean(b.text, 5000); if (!text) return json({ error: "empty" }, 400);
         if (!mailReady()) return json({ error: "mail_not_configured" }, 503);
-        const r = await sendMail({ to: t.email, replyTo: CARE_EMAIL(), subject: `Re: your Zarell request ${t.ticket}${t.topic ? " — " + t.topic : ""}`,
+        const r = await sendMail({ to: t.email, replyTo: CARE_EMAIL(), subject: `Re: your Zarel request ${t.ticket}${t.topic ? " — " + t.topic : ""}`,
           html: layout(`About your request ${t.ticket}`, `<p style="font-size:14px;line-height:1.6">${para(text)}</p>
-            <p style="font-size:14px;line-height:1.6">Warm regards,<br>Zarell Customer Care</p>
+            <p style="font-size:14px;line-height:1.6">Warm regards,<br>Zarel Customer Care</p>
             <p style="font-size:12px;color:#8f8a85;border-left:3px solid #ebe7e3;padding-left:12px;margin-top:22px">Your message:<br>${para(t.message)}</p>`) });
         if (!r.ok) return json({ error: "mail_failed" }, 502);
         t.replies = [...(t.replies || []), { t: Date.now(), text }];
@@ -147,7 +147,7 @@ export default async (req, context) => {
         if (!validEmail(to) || !subject || !message) return json({ error: "missing_details" }, 400);
         if (!mailReady()) return json({ error: "mail_not_configured" }, 503);
         const r = await sendMail({ to, replyTo: CARE_EMAIL(), subject,
-          html: layout(subject, `<p style="font-size:14px;line-height:1.6">${para(message)}</p><p style="font-size:14px;line-height:1.6">Warm regards,<br>Zarell Customer Care</p>`) });
+          html: layout(subject, `<p style="font-size:14px;line-height:1.6">${para(message)}</p><p style="font-size:14px;line-height:1.6">Warm regards,<br>Zarel Customer Care</p>`) });
         if (r.ok && b.ticketId) {
           const k = `ticket/${clean(b.ticketId, 30)}`; const t = await ts.get(k, { type: "json" });
           if (t) { t.replies = [...(t.replies || []), { t: Date.now(), text: message }]; t.status = "replied"; t.updated = Date.now(); await ts.setJSON(k, t); }
@@ -161,7 +161,7 @@ export default async (req, context) => {
         if (!ctx) return json({ error: "empty" }, 400);
         const tpl = ((await ls.get("config/templates", { type: "json" })) || DEFAULT_TEMPLATES).map((t) => `- ${t[1]}`).join("\n");
         const res = await new Anthropic().messages.create({ model: "claude-haiku-5-5", max_tokens: 400,
-          system: `You draft replies for Zarell Customer Care. Zarell is an Australian-based luxury fashion house (women, men, dresses, wedding and Asoebi, bubu gowns, bags, slides, shoes, sunglasses, jewellery, hair & wigs). Write ONE reply the team member can send as-is: warm, short (2–5 sentences), Australian English, no sign-off name, no placeholders unless a fact is truly unknown (then use [brackets]). Never invent order details, prices or dates that aren't in the conversation. Never give out a phone number or WhatsApp. Facts you may use:\n${tpl}`,
+          system: `You draft replies for Zarel Customer Care. Zarel is an Australian-based luxury fashion house (women, men, dresses, wedding and Asoebi, bubu gowns, bags, slides, shoes, sunglasses, jewellery, hair & wigs). Write ONE reply the team member can send as-is: warm, short (2–5 sentences), Australian English, no sign-off name, no placeholders unless a fact is truly unknown (then use [brackets]). Never invent order details, prices or dates that aren't in the conversation. Never give out a phone number or WhatsApp. Facts you may use:\n${tpl}`,
           messages: [{ role: "user", content: `${b.chatId ? "Live chat so far" : "Customer request"}:\n\n${ctx}\n\nDraft the team's next reply.` }] });
         return json({ reply: (res.content || []).filter((c) => c.type === "text").map((c) => c.text).join("").trim() });
       }
@@ -185,8 +185,8 @@ export default async (req, context) => {
         const cur = await getTotp(ls); if (cur && cur.on) return json({ error: "already_on" }, 409);
         const secret = newTotpSecret();
         await ls.setJSON("config/totp", { on: false, secret, t: Date.now() });
-        const label = encodeURIComponent(`Zarell Desk:${deskEmail()}`);
-        return json({ secret, uri: `otpauth://totp/${label}?secret=${secret}&issuer=${encodeURIComponent("Zarell Desk")}&digits=6&period=30` });
+        const label = encodeURIComponent(`Zarel Desk:${deskEmail()}`);
+        return json({ secret, uri: `otpauth://totp/${label}?secret=${secret}&issuer=${encodeURIComponent("Zarel Desk")}&digits=6&period=30` });
       }
       case "2fa-confirm": {
         const cur = await getTotp(ls); if (!cur || !cur.secret) return json({ error: "no_setup" }, 400);

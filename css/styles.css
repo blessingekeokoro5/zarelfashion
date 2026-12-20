@@ -1,5 +1,5 @@
 /* ============================================================
-   ZARELL — styles
+   ZAREL — styles
    Palette: warm cream background, espresso-brown ink, vibrant orange accent.
    ============================================================ */
 :root {
@@ -351,7 +351,7 @@ h3 { font-size: 1.3rem; }
 .eyebrow { color: var(--accent-deep); }
 .brand { letter-spacing: .3em; }
 
-/* Zarell Capsule */
+/* Zarel Capsule */
 .cap-drop { border: 1.5px dashed var(--line); border-radius: var(--radius); padding: 48px 24px; text-align: center; background: var(--bg-2); }
 .cap-drop.drag { border-color: var(--accent); background: #fff; }
 .cap-ic { font-size: 2rem; color: var(--accent); }
@@ -743,7 +743,7 @@ h1 em, h2 em { font-style: italic; color: var(--accent-deep); }
 .zc-act.wa { background: #25d366; color: #fff; }
 .zc-act svg { width: 17px; height: 17px; }
 
-/* Primary logo lockup: ZARELL / LUXURY FASHION HOUSE */
+/* Primary logo lockup: ZAREL / LUXURY FASHION HOUSE */
 .brand { display: inline-flex; flex-direction: column; align-items: center; gap: 5px; line-height: 1; text-transform: uppercase; }
 .brand-name { font-family: "Bodoni Moda", "Didot", Georgia, serif; font-weight: 500; font-size: 1.75rem; letter-spacing: .28em; padding-left: .28em; color: var(--ink); }
 .brand-tag { font-family: var(--font-body); font-weight: 500; font-size: .52rem; letter-spacing: .5em; padding-left: .5em; color: #8a6a22; white-space: nowrap; }
