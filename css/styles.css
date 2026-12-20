@@ -752,3 +752,4 @@ h1 em, h2 em { font-style: italic; color: var(--accent-deep); }
   .brand-tag { font-size: .46rem; letter-spacing: .4em; padding-left: .4em; }
 }
 .ha1 .pimg { object-position: center 72%; }
+.ha2 .pimg { object-position: center 30%; }

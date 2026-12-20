@@ -50,7 +50,7 @@ export default async (req) => {
     f.set(`line_items[${i}][price_data][currency]`, "aud");
     f.set(`line_items[${i}][price_data][unit_amount]`, String(Math.round(l.p.price * 100)));
     f.set(`line_items[${i}][price_data][product_data][name]`, l.p.name);
-    f.set(`line_items[${i}][price_data][product_data][description]`, (opts ? opts + " · " : "") + "Imported from overseas");
+    f.set(`line_items[${i}][price_data][product_data][description]`, opts || "Zarell");
     f.set(`line_items[${i}][price_data][product_data][metadata][product_id]`, l.p.id);
   });
   f.set("metadata[items]", lines.map((l) => `${l.p.id}x${l.qty}${l.colour ? "/" + l.colour : ""}${l.size ? "/" + l.size : ""}`).join(", ").slice(0, 490));

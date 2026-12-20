@@ -58,8 +58,8 @@
       return R("Our Customer Care team will look after this for you personally.", true);
     if (/human|person|agent|someone|real|call|talk to|live chat|ticket/.test(t))
       return R("Of course, let me connect you with our team.", true);
-    if (/import|overseas|where.*(from|made)|origin|authentic|genuine/.test(t))
-      return R("Every Zarell piece comes from designers in Europe, the UK, the USA and Africa, brought to you directly and tracked all the way. [How we source](about.html#imported)");
+    if (/where.*(you|store|based|located)|australia|local|authentic|genuine/.test(t))
+      return R("Zarell is an Australian-based fashion house. We hand-pick pieces from designers around the world and look after every order ourselves. [Our promise](about.html#our-promise)");
     if (/ship|deliver|postage|how long|arrive/.test(t))
       return R(`We offer free express shipping on orders over $${freeOver} (otherwise $12). Every order is tracked, and we email you a delivery estimate as soon as it ships.`);
     if (/return|exchange|change my mind/.test(t))

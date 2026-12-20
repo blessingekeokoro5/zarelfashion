@@ -5,8 +5,8 @@
 
 const ZARELL = {
   name: "Zarell",
-  tagline: "Luxury fashion, imported from the world's ateliers",
-  blurb: "A curated house of imported luxury — tailoring, occasionwear, bags, shoes, slides and hair, sourced from designers overseas, made to be worn for years, not seasons.",
+  tagline: "Australian-based luxury fashion house",
+  blurb: "An Australian-based luxury fashion house: dresses, occasionwear, bags, shoes, jewellery and hair from designers around the world, made to be worn for years, not seasons.",
   email: "hello@zarell.com",
   // Live chat with the Customer Care team. Outside these hours, or until a live chat key is added,
   // shoppers are asked to raise a ticket instead. tidioKey = your Tidio public key (Tidio › Settings › Developer).
@@ -320,7 +320,7 @@ const LOOKS = [
 
 /* Rotating announcement bar */
 const ANNOUNCEMENTS = [
-  "Every piece imported from overseas ateliers",
+  "Australian-based luxury fashion house",
   "Complimentary express shipping over $250",
   "New In has arrived — discover the latest",
   "30-day returns · signature gift packaging"

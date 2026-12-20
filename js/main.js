@@ -176,7 +176,7 @@ function buildHeader() {
           <li><a href="index.html">Home</a></li>
           <li><a href="shop.html">Shop</a></li>
           <li><a href="capsule.html">Capsule</a></li>
-          <li><a href="about.html#imported">Imported</a></li>
+          <li><a href="about.html#our-promise">Our Promise</a></li>
           <li><a class="sale" href="shop.html?cat=Sale">Sale</a></li>
           <li><a href="about.html">About</a></li>
           <li><a href="contact.html">Customer Care</a></li>
@@ -243,13 +243,13 @@ function buildFooter() {
             <a href="contact.html">Customer Care</a>
             <a href="#" onclick="window.zarellTicket && zarellTicket(); return false;">Raise a Ticket</a>
             <a href="#" onclick="window.zarellTicket && zarellTicket('Where is my order? My order number is: '); return false;">Track Order</a>
-            <a href="about.html#imported">Shipping Info</a>
+            <a href="about.html#our-promise">Shipping Info</a>
             <a href="contact.html">Returns</a>
             <a href="contact.html">Contact Us</a>
           </div>
           <div class="ft2-col"><h4>Company</h4>
             <a href="about.html">About Zarell</a>
-            <a href="about.html#imported">How We Source</a>
+            <a href="about.html#our-promise">Our Promise</a>
             <a href="reviews.html">Client Reviews</a>
             <a href="contact.html">Careers</a>
             <a href="contact.html">Stockists &amp; Wholesale</a>
@@ -389,7 +389,7 @@ function productCard(p) {
       <button class="quick-add" onclick="quickAdd('${p.id}', event)">Quick add +</button>
     </div>
     <div class="card-body">
-      <div class="card-cat">${p.brand ? p.brand : p.cat}<span class="card-imp">Imported</span></div>
+      <div class="card-cat">${p.brand ? p.brand : p.cat}</div>
       <div class="card-name">${p.name}</div>
       <div class="card-price">${price}</div>
       ${sw ? `<div class="swatches">${sw}</div>` : ""}
@@ -651,7 +651,6 @@ function renderProductPage() {
       <div>
         <div class="cat">${p.brand ? p.brand + " · " : ""}${p.cat}</div>
         <h1>${p.name}</h1>
-        <span class="imp-pill">✈ Imported from overseas</span>
         <div class="price">${price}</div>
         <p class="pdp-lead">${p.desc || ""}</p>
         ${colours ? `<div class="opt-label">Colour: <strong id="pdpColour">${pdpColour}</strong></div><div class="opt-row">${colours}</div>` : ""}
@@ -668,7 +667,7 @@ function renderProductPage() {
         </div>
         <div class="acc">
           <details open><summary>The details</summary><p>${p.desc || ""}</p>${p.brand ? `<p class="muted">From the house of ${p.brand}${(BRANDS.find((b) => b.name === p.brand) || {}).region ? ", " + BRANDS.find((b) => b.name === p.brand).region : ""}.</p>` : ""}</details>
-          <details><summary>Imported from overseas</summary><p>Every Zarell piece is sourced from designers and ateliers abroad and brought to you directly. Your order is tracked from dispatch to your door, and we'll email you a delivery estimate as soon as it's on its way.</p></details>
+          <details><summary>Delivery</summary><p>We ship from our Australian-based store with tracked delivery. Your delivery estimate is emailed to you as soon as your order is on its way.</p></details>
           <details><summary>Shipping &amp; returns</summary><p>Free express shipping on orders over ${money(ZARELL.freeShipOver)}. Changed your mind? Return unworn pieces within 30 days.</p></details>
           <details><summary>Need help with sizing?</summary><p>Our stylists are happy to help you choose. <a class="link-line" href="contact.html">Ask a stylist</a></p></details>
         </div>
