@@ -43,7 +43,7 @@ export async function buildDigest(now = Date.now()) {
       `<li>${tickets.filter((t) => t.created > weekAgo).length} new tickets · ${tickets.filter((t) => t.status === "closed" && (t.updated || 0) > weekAgo).length} closed</li>`,
       `<li>${convs.filter((c) => c.created > weekAgo).length} live chats${wkRatings.length ? ` · average rating ${(wkRatings.reduce((a, b) => a + b, 0) / wkRatings.length).toFixed(1)} ★ from ${wkRatings.length}` : ""}</li>`]);
   }
-  html += `<p style="margin-top:24px"><a href="https://zarellfashion.netlify.app/care-desk.html" style="display:inline-block;background:#f07228;color:#fff;padding:12px 22px;text-decoration:none;letter-spacing:2px;font-size:12px">OPEN THE DESK</a></p>`;
+  html += `<p style="margin-top:24px"><a href="https://zarelfashion.com/care-desk.html" style="display:inline-block;background:#f07228;color:#fff;padding:12px 22px;text-decoration:none;letter-spacing:2px;font-size:12px">OPEN THE DESK</a></p>`;
   const quiet = !open.length && !due.length && !toSend.length && !chats.length && !monday;
   return { quiet, subject: `Zarel Customer Care — ${open.length} waiting · ${toSend.length} to send · ${adl(now, { weekday: "short", day: "numeric", month: "short" })}`, html: layout(monday ? "Your morning digest + weekly summary" : "Your morning digest", html) };
 }

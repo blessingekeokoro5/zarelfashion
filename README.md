@@ -113,7 +113,7 @@ Set the site's **own** environment variables (its own Web3Forms key, Stripe keys
 - **After a chat:** the shopper rates it (1–5 stars plus a comment, shown on the desk) and is emailed a transcript.
 
 ## Customer Care dashboard — /desk (care-desk.html)
-Private team dashboard, not linked anywhere on the shop. Open **zarellfashion.netlify.app/desk**.
+Private team dashboard, not linked anywhere on the shop. Open **zarelfashion.com/desk**.
 - **Sign in:** email `zarellfashion@hotmail.com` (change with `DESK_EMAIL`) + the `AGENT_PASSWORD` you set in Netlify. Turn on **two-step sign-in** from Menu → Security (Google/Microsoft Authenticator). Ten wrong attempts lock sign-in for 15 minutes. While Netlify team login is on, the desk opens without a password.
 - **Today:** tickets waiting, unread chats, longest wait, orders to send, follow-ups due, sales this week, chat rating, plus a setup checklist.
 - **Live chats:** waiting timers, AI "Suggest a reply", quick replies, photos, create ticket from chat, customer history, order lookup when a ZFH- number is mentioned, "also email this reply". Replies are emailed automatically when the shopper has left the chat, and shoppers see an "away" note when no one is available.

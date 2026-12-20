@@ -19,10 +19,10 @@ const ONLINE_MS = 45_000;
 
 export const DEFAULT_TEMPLATES = [
   ["Greeting", "Hi! Thanks for reaching out to Zarel. How can I help you today?"],
-  ["Sizing help", "Great choice! That piece is available. Would you like help with sizing? Our size guide is at zarellfashion.netlify.app/size-guide.html."],
+  ["Sizing help", "Great choice! That piece is available. Would you like help with sizing? Our size guide is at zarelfashion.com/size-guide.html."],
   ["Shipping", "We offer free express shipping on orders over $250, otherwise $12. Every parcel is tracked across Australia."],
   ["Returns", "You can return unworn pieces with tags attached within 30 days. Send me your order number and I'll start the return for you."],
-  ["Track an order", "You can track your order at zarellfashion.netlify.app/track.html with your order number (it starts with ZFH-11020) and your email."],
+  ["Track an order", "You can track your order at zarelfashion.com/track.html with your order number (it starts with ZFH-11020) and your email."],
   ["Welcome offer", "New customers get 10% off their first order with code ZAREL10."],
   ["Order delayed", "I'm sorry your order is taking longer than expected. I've checked with our dispatch team and will email you the tracking details as soon as it moves."],
   ["Closing", "Thank you for chatting with us! Is there anything else I can help with?"],

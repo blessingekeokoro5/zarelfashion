@@ -5,4 +5,4 @@ Disallow: /care-desk.html
 Disallow: /checkout.html
 Disallow: /account.html
 Disallow: /order-success.html
-Sitemap: https://zarellfashion.netlify.app/sitemap.xml
+Sitemap: https://zarelfashion.com/sitemap.xml

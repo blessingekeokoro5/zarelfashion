@@ -1,4 +1,4 @@
-// Email sending via Resend (https://resend.com). Env vars: RESEND_API_KEY, MAIL_FROM (e.g. "Zarel <care@yourdomain.com>").
+// Email sending via Resend (https://resend.com), Zarel-only account. Sends from care@mail.zarelfashion.com (override with MAIL_FROM); replies go to CARE_EMAIL.
 // Without a verified domain, Resend's test sender (onboarding@resend.dev) can only email the Resend account's own address.
 export const CARE_EMAIL = () => Netlify.env.get("CARE_EMAIL") || "zarellfashion@hotmail.com";
 export const mailReady = () => !!Netlify.env.get("RESEND_API_KEY");
@@ -8,7 +8,7 @@ export { esc };
 export async function sendMail({ to, subject, html, replyTo }) {
   const key = Netlify.env.get("RESEND_API_KEY");
   if (!key) return { ok: false, error: "mail_not_configured" };
-  const from = Netlify.env.get("MAIL_FROM") || "Zarel Fashion <onboarding@resend.dev>";
+  const from = Netlify.env.get("MAIL_FROM") || "Zarel Fashion <care@mail.zarelfashion.com>";
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
