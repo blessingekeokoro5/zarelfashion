@@ -171,7 +171,7 @@ function buildHeader() {
     <header class="site-header">
       <div class="container nav-top">
         <button class="nav-toggle" id="navToggle" aria-label="Menu">&#9776;</button>
-        <a class="brand" href="index.html">${ZARELL.name}</a>
+        <a class="brand" href="index.html" aria-label="${ZARELL.name}, Luxury Fashion House"><span class="brand-name">${ZARELL.name}</span><span class="brand-tag">Luxury Fashion House</span></a>
         <ul class="nav-primary">
           <li><a href="index.html">Home</a></li>
           <li><a href="shop.html">Shop</a></li>
