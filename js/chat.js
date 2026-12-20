@@ -185,17 +185,66 @@
           if (m.from === "customer" && live.mine && live.mine[m.key]) return;
           if (m.from === "customer" && live.shown && live.shown[m.key]) return;
           live.shown = live.shown || {}; live.shown[m.key] = 1;
-          if (m.from === "agent") { bubble("agent", `<span class="zc-who">Zarell team</span>` + fmt(m.text)); if (!panelOpen) unread(1); }
+          const img = m.image ? `<a href="${liveImg(m.image)}" target="_blank" rel="noopener"><img class="zc-photo" src="${liveImg(m.image)}" alt="Photo"></a>` : "";
+          if (m.from === "agent") { hideTyping(); bubble("agent", `<span class="zc-who">Zarell team</span>` + img + (m.text ? fmt(m.text) : "")); if (!panelOpen) unread(1); }
           else if (m.from === "system") bubble("sys", esc(m.text));
-          else bubble("user", esc(m.text));
+          else bubble("user", img + (m.text ? esc(m.text) : ""));
         });
         saveLive();
-        if (j.closed) { bubble("sys", "This chat has ended. You can keep chatting with our AI assistant, or start a new live chat any time."); endLive(false); return; }
+        if (j.agentTyping) showTyping(); else hideTyping();
+        if (j.closed) { hideTyping(); const ended = { ...live }; bubble("sys", "This chat has ended. We've emailed you a copy of the conversation."); endLive(true); ratingCard(ended); return; }
       } catch (e) {}
       pollBusy = false;
     }
     const open = document.getElementById("zcPanel") && document.getElementById("zcPanel").classList.contains("open");
     livePoll = setTimeout(pollLive, open ? 2500 : 8000);
+  }
+  const liveImg = (k) => `/api/live?action=img&id=${encodeURIComponent(live.id)}&k=${encodeURIComponent(k)}&token=${encodeURIComponent(live.token)}`;
+  let typingEl = null;
+  function showTyping() { if (typingEl && typingEl.isConnected) return; typingEl = bubble("agent typing", `<span class="zc-who">Zarell team is typing</span><span></span><span></span><span></span>`); }
+  function hideTyping() { if (typingEl) { typingEl.remove(); typingEl = null; } }
+  let lastTypingSent = 0;
+  function sendTypingPing() {
+    if (!live || Date.now() - lastTypingSent < 3000) return;
+    lastTypingSent = Date.now();
+    fetch("/api/live", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "typing", id: live.id, token: live.token }) }).catch(() => {});
+  }
+  /* Shrink a photo in the browser before sending (max 1600px, JPEG) */
+  function shrinkImage(file) {
+    return new Promise((res, rej) => {
+      if (!/^image\//.test(file.type)) return rej(new Error("type"));
+      const fr = new FileReader();
+      fr.onload = () => { const im = new Image(); im.onload = () => {
+        const k = Math.min(1, 1600 / Math.max(im.width, im.height)); const c = document.createElement("canvas");
+        c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+        res(c.toDataURL("image/jpeg", 0.85)); }; im.onerror = rej; im.src = fr.result; };
+      fr.onerror = rej; fr.readAsDataURL(file);
+    });
+  }
+  async function sendPhoto(file) {
+    if (!live) return;
+    let data; try { data = await shrinkImage(file); } catch (e) { bubble("sys", "Please choose a photo (JPG or PNG)."); return; }
+    const b = bubble("user", `<img class="zc-photo" src="${data}" alt="Photo"><small class="zc-sending">Sending…</small>`);
+    clearTimeout(livePoll); pollBusy = true;
+    try {
+      const r = await fetch("/api/live", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "send-image", id: live.id, token: live.token, data }) });
+      const j = await r.json();
+      if (r.ok && j.key) { live.mine = live.mine || {}; live.mine[j.key] = 1; saveLive(); const s2 = b.querySelector(".zc-sending"); if (s2) s2.remove(); }
+      else throw new Error("fail");
+    } catch (e) { const s2 = b.querySelector(".zc-sending"); if (s2) s2.textContent = "Photo not sent. Please try again."; }
+    pollBusy = false; if (live) pollLive();
+  }
+  function ratingCard(ended) {
+    const d = bubble("bot care", `<strong>How was your chat?</strong>
+      <div class="zc-stars" role="radiogroup" aria-label="Rate your chat">${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-s="${n}" aria-label="${n} star${n > 1 ? "s" : ""}">★</button>`).join("")}</div>
+      <textarea class="zc-rate-c" rows="2" placeholder="Anything we could do better? (optional)" hidden></textarea>
+      <button class="btn btn--sm btn--block zc-rate-go" type="button" hidden>Send feedback</button>`);
+    let stars = 0;
+    d.querySelectorAll("[data-s]").forEach((b) => (b.onclick = () => { stars = +b.dataset.s; d.querySelectorAll("[data-s]").forEach((x) => x.classList.toggle("on", +x.dataset.s <= stars)); d.querySelector(".zc-rate-c").hidden = false; d.querySelector(".zc-rate-go").hidden = false; }));
+    d.querySelector(".zc-rate-go").onclick = async () => {
+      try { await fetch("/api/live", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "rate", id: ended.id, token: ended.token, stars, comment: d.querySelector(".zc-rate-c").value }) }); } catch (e) {}
+      d.innerHTML = `<strong>Thank you for your feedback!</strong> ${"★".repeat(stars)}`;
+    };
   }
   async function sendLive(text) {
     bubble("user", esc(text));
@@ -288,7 +337,7 @@
         <div class="zc-chips" id="zcChips">
           <button>Shipping &amp; delivery</button><button>Where is my order?</button><button>Help with sizing</button><button>Wedding guest dresses</button><button>Braided wigs</button>
         </div>
-        <form class="zc-form" id="zcForm"><input id="zcIn" placeholder="Ask about a piece, sizing, delivery…" autocomplete="off" maxlength="500"><button aria-label="Send">➤</button></form>
+        <form class="zc-form" id="zcForm"><button type="button" class="zc-attach" id="zcAttach" aria-label="Send a photo" title="Send a photo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-7 8"/></svg></button><input type="file" id="zcPhoto" accept="image/*" hidden><input id="zcIn" placeholder="Ask about a piece, sizing, delivery…" autocomplete="off" maxlength="500"><button aria-label="Send">➤</button></form>
         <div class="zc-actions"><button class="zc-act" id="zcLive" type="button">${ICON_LIVE}<span>Live chat</span></button><button class="zc-act" id="zcTicket" type="button">✉ <span>Raise a ticket</span></button></div>
       </div>`;
     document.body.appendChild(w);
@@ -313,7 +362,11 @@
     document.querySelectorAll("#zcChips button").forEach((b) => b.addEventListener("click", () => send(b.textContent)));
     document.getElementById("zcLive").addEventListener("click", () => { if (!panel.classList.contains("open")) open(); const c = document.getElementById("zcChips"); if (c) c.remove(); liveChat(); });
     document.getElementById("zcTicket").addEventListener("click", () => { if (!panel.classList.contains("open")) open(); const c = document.getElementById("zcChips"); if (c) c.remove(); ticketForm(""); });
-    document.getElementById("zcEnd").addEventListener("click", () => { bubble("sys", "You ended the live chat."); endLive(false); });
+    document.getElementById("zcEnd").addEventListener("click", async () => { const ended = { ...live }; bubble("sys", "You ended the live chat. We've emailed you a copy of the conversation."); await endLive(false); ratingCard(ended); });
+    const photoIn = document.getElementById("zcPhoto");
+    document.getElementById("zcAttach").addEventListener("click", () => photoIn.click());
+    photoIn.addEventListener("change", () => { const f = photoIn.files && photoIn.files[0]; photoIn.value = ""; if (f) sendPhoto(f); });
+    document.getElementById("zcIn").addEventListener("input", () => { if (live) sendTypingPing(); });
     if (live) { live.shown = {}; live.mine = {}; live.since = ""; setLiveUI(true); }
     window.zarellChat = open;
     window.zarellTicket = (msg) => { open(); const c = document.getElementById("zcChips"); if (c) c.remove(); ticketForm(typeof msg === "string" ? msg : ""); };

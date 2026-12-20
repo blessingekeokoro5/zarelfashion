@@ -9,6 +9,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
   <link rel="icon" href="/assets/favicon.svg">
+  <link rel="manifest" href="/desk-manifest.json">
+  <meta name="theme-color" content="#211d1a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Zarell Desk">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="/assets/desk-icon-192.png">
   <style>
     :root { --ink: #211d1a; --accent: #f07228; --accent-deep: #d1571a; --gold: #c19a3e; --line: #ebe7e3; --bg2: #f6f4f2; --muted: #8f8a85; --ok: #2e8b57; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -41,7 +48,7 @@
     .conv.unread b::after { content: "New"; margin-left: 8px; background: var(--ok); color: #fff; font-size: .62rem; padding: 2px 7px; border-radius: 999px; letter-spacing: .08em; }
     .conv.closed { opacity: .55; }
     .empty { padding: 30px 18px; color: var(--muted); font-size: .9rem; }
-    .chat { display: flex; flex-direction: column; min-height: 0; }
+    .chat { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
     .chat-head { background: #fff; border-bottom: 1px solid var(--line); padding: 14px 22px; display: flex; align-items: center; gap: 14px; }
     .chat-head .who b { font-size: 1.05rem; font-weight: 500; } .chat-head .who span { display: block; font-size: .82rem; color: var(--muted); }
     .chat-head .btn { margin-left: auto; padding: 8px 14px; background: var(--ink); }
@@ -74,6 +81,20 @@
     .oc-b label { display: block; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 10px 0 4px; }
     .oc-b select, .oc-b input { width: 100%; border: 1px solid var(--line); padding: 9px 12px; font-family: inherit; font-size: .9rem; }
     .oc-b .btn { margin-top: 12px; } .oc-note { font-size: .8rem; color: var(--muted); margin-top: 8px; }
+    .qr { display: flex; gap: 6px; padding: 10px 22px 0; background: #fff; border-top: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+    .qr::-webkit-scrollbar { display: none; }
+    .qr button { flex: none; border: 1px solid var(--line); background: var(--bg2); border-radius: 999px; padding: 6px 12px; font-family: inherit; font-size: .8rem; cursor: pointer; white-space: nowrap; }
+    .qr button:hover { border-color: var(--accent); color: var(--accent-deep); } .qr .add { background: #fff; color: var(--muted); }
+    .reply { border-top: none; align-items: flex-end; }
+    .attach { background: none; border: 1px solid var(--line); width: 48px; height: 48px; cursor: pointer; color: var(--muted); flex: none; }
+    .m img { display: block; max-width: 240px; max-height: 260px; border-radius: 8px; margin-bottom: 4px; cursor: zoom-in; }
+    .typing { align-self: flex-start; color: var(--muted); font-size: .82rem; font-style: italic; padding: 0 4px; }
+    .rate { font-size: .8rem; color: var(--gold); } .rate em { color: var(--muted); font-style: normal; }
+    .conv .rate { display: block; margin-top: 3px; }
+    .hint { background: #fff4ec; border: 1px solid var(--accent); padding: 10px 14px; margin: 12px 18px; font-size: .82rem; line-height: 1.5; }
+    .hint button { background: none; border: none; color: var(--accent-deep); text-decoration: underline; cursor: pointer; font-family: inherit; }
+    #alertsBtn.on { color: #fff; border-color: var(--ok); background: var(--ok); }
+    @media (max-width: 760px) { header { flex-wrap: wrap; gap: 10px; padding: 10px 14px; } .logo { font-size: 1.2rem; } #alertsBtn { padding: 6px 9px; font-size: .68rem; } .avail span { display: none; } .log { padding: 14px; } .reply, .qr { padding-left: 14px; padding-right: 14px; } .m { max-width: 86%; } }
     @media (max-width: 760px) { .oc-b { grid-template-columns: 1fr; } .tabs button { padding: 6px 8px; font-size: .68rem; } .back { display: block; } .desk { grid-template-columns: 1fr; } .desk.has-sel .list { display: none; } .desk:not(.has-sel) .chat { display: none; } header h1 { display: none; } }
   </style>
 </head>
@@ -82,6 +103,7 @@
     <div class="logo">ZARELL<small>CUSTOMER CARE</small></div>
     <nav class="tabs"><button class="on" data-tab="chats">Live chats</button><button data-tab="orders">Orders</button></nav>
     <div class="grow"></div>
+    <button class="btn ghost" id="alertsBtn" hidden title="Get alerts for new chats">🔔 Alerts</button>
     <div class="avail" id="availBox" hidden><span id="availLbl">Available</span><button class="switch on" id="availSw" aria-label="Toggle availability"></button></div>
     <button class="btn ghost" id="logout" hidden>Sign out</button>
   </header>
@@ -162,22 +184,22 @@
       catch (err) { b.disabled = false; b.textContent = "Save & notify customer"; alert("Couldn't save. Please try again."); }
     }));
   }
-  function start() {
+  var start = function () {
     $("#login").hidden = true; $("#desk").hidden = view !== "chats"; $("#ordersView").hidden = view !== "orders"; $("#availBox").hidden = false; $("#logout").hidden = false;
     api("POST", "", { action: "presence", available: true }).catch(() => {});
     loadList();
-  }
+  };
   async function loadList() {
     clearTimeout(listTimer);
     try {
       const j = await api("GET", "?action=convs");
       convCache = j.convs || [];
       const open = convCache.filter((c) => !c.closed), closed = convCache.filter((c) => c.closed);
-      const row = (c) => `<button class="conv ${c.unread && c.id !== sel ? "unread" : ""} ${c.closed ? "closed" : ""} ${c.id === sel ? "sel" : ""}" data-id="${c.id}"><span class="t">${ago(c.last ? c.last.t : c.created)}</span><b>${esc(c.name)}</b><p>${c.last ? (c.last.from === "agent" ? "You: " : "") + esc(c.last.text) : ""}</p></button>`;
+      const row = (c) => `<button class="conv ${c.unread && c.id !== sel ? "unread" : ""} ${c.closed ? "closed" : ""} ${c.id === sel ? "sel" : ""}" data-id="${c.id}"><span class="t">${ago(c.last ? c.last.t : c.created)}</span><b>${esc(c.name)}</b><p>${c.last ? (c.last.from === "agent" ? "You: " : "") + (c.last.image ? "📷 Photo" : esc(c.last.text)) : ""}</p>${c.rating ? `<span class="rate">${"★".repeat(c.rating.stars)}${"☆".repeat(5 - c.rating.stars)}</span>` : ""}</button>`;
       $("#list").innerHTML = `<h3>Open chats (${open.length})</h3>` + (open.length ? open.map(row).join("") : `<div class="empty">No open chats right now.</div>`) + (closed.length ? `<h3>Recently closed</h3>` + closed.map(row).join("") : "");
       $("#list").querySelectorAll(".conv").forEach((b) => (b.onclick = () => openConv(b.dataset.id)));
       const unread = convCache.filter((c) => c.unread && c.id !== sel).length;
-      if (unread > lastUnread) chime();
+      if (unread > lastUnread) { chime(); notify(convCache.filter((c) => c.unread && c.id !== sel)); }
       lastUnread = unread;
       document.title = (unread ? `(${unread}) ` : "") + "Customer Care Desk — Zarell";
     } catch (e) {}
@@ -188,7 +210,14 @@
     const c = convCache.find((x) => x.id === id) || { name: "", email: "" };
     $("#chat").innerHTML = `<div class="chat-head"><button type="button" class="back" id="back" aria-label="Back to chats">←</button><div class="who"><b>${esc(c.name)}</b><span>${esc(c.email)}</span></div><button class="btn" id="closeChat">Close chat</button></div>
       <div class="log" id="log"></div>
-      <form class="reply" id="reply"><textarea id="txt" placeholder="Type your reply… (Enter to send)"></textarea><button class="btn" type="submit">Send</button></form>`;
+      <div class="qr" id="qr"></div>
+      <form class="reply" id="reply"><button type="button" class="attach" id="attach" title="Send a photo">📷</button><input type="file" id="photo" accept="image/*" hidden><textarea id="txt" placeholder="Type your reply… (Enter to send)"></textarea><button class="btn" type="submit">Send</button></form>`;
+    drawQR();
+    $("#attach").onclick = () => $("#photo").click();
+    $("#photo").onchange = async () => { const f = $("#photo").files[0]; $("#photo").value = ""; if (!f) return;
+      try { const data = await shrink(f); await api("POST", "", { action: "reply-image", id, data }); pollConv(); } catch (e) { alert("Couldn't send that photo."); } };
+    let lastPing = 0;
+    $("#txt").addEventListener("input", () => { if (Date.now() - lastPing > 3000) { lastPing = Date.now(); api("POST", "", { action: "agent-typing", id }).catch(() => {}); } });
     $("#back").onclick = () => { sel = null; $("#desk").classList.remove("has-sel"); };
     $("#closeChat").onclick = async () => { if (!confirm("Close this chat? The customer will see that it has ended.")) return; await api("POST", "", { action: "close", id }); pollConv(); loadList(); };
     $("#reply").onsubmit = async (e) => { e.preventDefault(); const t = $("#txt").value.trim(); if (!t) return; $("#txt").value = ""; await api("POST", "", { action: "reply", id, text: t }); pollConv(); };
@@ -203,8 +232,13 @@
       if (id !== sel) return;
       const log = $("#log");
       if (first && j.conv && j.conv.transcript) log.insertAdjacentHTML("beforeend", `<details class="ctx"><summary>Earlier chat with the AI assistant${j.conv.page ? " · on " + esc(j.conv.page) : ""}</summary><pre>${esc(j.conv.transcript)}</pre></details>`);
-      (j.messages || []).forEach((m) => { since = m.key; log.insertAdjacentHTML("beforeend", `<div class="m ${m.from}">${esc(m.text)}${m.from !== "system" ? `<small>${m.from === "agent" ? "You" : "Customer"} · ${time(m.t)}</small>` : ""}</div>`); });
-      if ((j.messages || []).length) log.scrollTop = log.scrollHeight;
+      const tp = document.getElementById("typingNote"); if (tp) tp.remove();
+      (j.messages || []).forEach((m) => { since = m.key; const img = m.image ? `<a href="${imgUrl(id, m.image)}" target="_blank" rel="noopener"><img src="${imgUrl(id, m.image)}" alt="Photo"></a>` : "";
+        log.insertAdjacentHTML("beforeend", `<div class="m ${m.from}">${img}${esc(m.text)}${m.from !== "system" ? `<small>${m.from === "agent" ? "You" : "Customer"} · ${time(m.t)}</small>` : ""}</div>`); });
+      if (j.customerTyping && !j.closed) log.insertAdjacentHTML("beforeend", `<div class="typing" id="typingNote">Customer is typing…</div>`);
+      if (j.rating && !document.getElementById("rateNote")) log.insertAdjacentHTML("beforeend", `<div class="m system" id="rateNote"><span class="rate">${"★".repeat(j.rating.stars)}${"☆".repeat(5 - j.rating.stars)}</span> customer rating${j.rating.comment ? ` · <em>“${esc(j.rating.comment)}”</em>` : ""}</div>`);
+      if ((j.messages || []).length || j.customerTyping || j.rating) log.scrollTop = log.scrollHeight;
+      const qr = $("#qr"); if (qr) qr.style.display = j.closed ? "none" : "";
       const closed = j.closed; $("#reply").style.display = closed ? "none" : ""; $("#closeChat").style.display = closed ? "none" : "";
     } catch (e) {}
     chatTimer = setTimeout(pollConv, 2500);
@@ -217,6 +251,48 @@
     } catch (e) {}
     $("#login").hidden = false;
   }
+  const imgUrl = (id, k) => `/api/live?action=agent-img&id=${encodeURIComponent(id)}&k=${encodeURIComponent(k)}&auth=${encodeURIComponent(token)}`;
+  function shrink(file) {
+    return new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1600 / Math.max(im.width, im.height)); const c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL("image/jpeg", 0.85)); }; im.onerror = rej; im.src = fr.result; }; fr.onerror = rej; fr.readAsDataURL(file); });
+  }
+  /* Quick replies — saved on this device */
+  const QR_DEFAULT = [
+    "Hi! Thanks for reaching out to Zarell. How can I help you today?",
+    "Great choice! That piece is available. Would you like help with sizing?",
+    "We offer free express shipping on orders over $250, otherwise $12. Delivery is tracked across Australia.",
+    "You can return unworn pieces with tags within 30 days. Just send me your order number and I'll start the return.",
+    "You can track your order at zarellfashion.netlify.app/track.html with your order number and email.",
+    "New customers get 10% off their first order with code ZARELL10.",
+    "Thank you for chatting with us! Is there anything else I can help with?"
+  ];
+  const getQR = () => { try { return JSON.parse(localStorage.getItem("zarell_qr")) || QR_DEFAULT; } catch (e) { return QR_DEFAULT; } };
+  function drawQR() {
+    const qr = $("#qr"); if (!qr) return;
+    const list = getQR();
+    qr.innerHTML = list.map((t, i) => `<button type="button" data-i="${i}" title="${esc(t)}">${esc(t.length > 34 ? t.slice(0, 32) + "…" : t)}</button>`).join("") + `<button type="button" class="add" id="qrAdd">+ Save reply</button><button type="button" class="add" id="qrEdit">Edit</button>`;
+    qr.querySelectorAll("[data-i]").forEach((b) => (b.onclick = () => { const t = $("#txt"); t.value = list[b.dataset.i]; t.focus(); }));
+    $("#qrAdd").onclick = () => { const t = ($("#txt").value || "").trim() || prompt("Type the quick reply to save:"); if (!t) return; localStorage.setItem("zarell_qr", JSON.stringify([...getQR(), t.trim()])); drawQR(); };
+    $("#qrEdit").onclick = () => { const cur = getQR(); const n = prompt("Which quick reply should be removed? Enter its number:\n\n" + cur.map((t, i) => `${i + 1}. ${t}`).join("\n")); const k = parseInt(n, 10) - 1; if (k >= 0 && k < cur.length) { cur.splice(k, 1); localStorage.setItem("zarell_qr", JSON.stringify(cur)); drawQR(); } };
+  }
+  /* Alerts (browser notifications) */
+  const canNotify = "Notification" in window;
+  function setAlertsBtn() { const b = $("#alertsBtn"); if (!b) return; b.hidden = !canNotify; b.classList.toggle("on", canNotify && Notification.permission === "granted"); b.textContent = canNotify && Notification.permission === "granted" ? "🔔 Alerts on" : "🔔 Turn on alerts"; }
+  $("#alertsBtn").onclick = async () => { if (!canNotify) return; await Notification.requestPermission(); setAlertsBtn(); };
+  function notify(list) {
+    if (!canNotify || Notification.permission !== "granted" || !document.hidden && document.hasFocus()) return;
+    const c = list[0]; if (!c) return;
+    try { const n = new Notification(`New message from ${c.name}`, { body: c.last ? (c.last.image ? "📷 Photo" : c.last.text) : "New live chat", tag: "zarell-" + c.id, icon: "/assets/desk-icon-192.png" }); n.onclick = () => { window.focus(); openConv(c.id); n.close(); }; } catch (e) {}
+  }
+  /* "Add to Home Screen" tip on phones */
+  function installHint() {
+    const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+    if (standalone || localStorage.getItem("zarell_hint_done") || !/iphone|ipad|android/i.test(navigator.userAgent)) return;
+    const ios = /iphone|ipad/i.test(navigator.userAgent);
+    $("#list").insertAdjacentHTML("afterbegin", `<div class="hint" id="hint"><b>Answer chats from your phone:</b> ${ios ? "tap the Share button, then <b>Add to Home Screen</b>" : "tap the ⋮ menu, then <b>Add to Home screen</b>"}. Keep the desk open while you're available. <button id="hintX">Got it</button></div>`);
+    $("#hintX").onclick = () => { localStorage.setItem("zarell_hint_done", "1"); $("#hint").remove(); };
+  }
+  const _start = start;
+  start = function () { _start(); setAlertsBtn(); setTimeout(installHint, 1500); const h = location.hash.slice(1); if (/^[a-z0-9-]{8,40}$/.test(h)) setTimeout(() => openConv(h), 800); };
   if (token) start(); else { $("#login").hidden = true; autoLogin(); }
 })();
 </script>

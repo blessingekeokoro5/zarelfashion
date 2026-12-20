@@ -104,3 +104,10 @@ Set the site's **own** environment variables (its own Web3Forms key, Stripe keys
 - Stripe checkout via a Netlify Function
 - Wishlist, product reviews, size guide
 - Real photography + editorial lookbook
+
+### Live chat extras (desk)
+- **Phone alerts:** open `/care-desk.html` on your phone and tap **Turn on alerts**. On iPhone, add it to the Home Screen first (Share → Add to Home Screen). Alerts come through while the desk is open. Each new chat also emails `CARE_EMAIL` (this needs `RESEND_API_KEY`).
+- **Quick replies:** tap a saved reply to fill the box. Use **+ Save reply** / **Edit** to manage them.
+- **Photos:** both the shopper and the team can send photos (up to 3.5 MB; they are shrunk automatically).
+- **Typing indicators:** these show on both sides.
+- **After a chat:** the shopper rates it (1–5 stars plus a comment, shown on the desk) and is emailed a transcript.
