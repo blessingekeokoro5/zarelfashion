@@ -15,3 +15,28 @@
     X-Frame-Options = "DENY"
     Referrer-Policy = "no-referrer"
     Cache-Control = "no-cache"
+
+# zarelfashion.online (and www) always go to the main address
+[[redirects]]
+  from = "https://zarelfashion.online/*"
+  to = "https://zarelfashion.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.zarelfashion.online/*"
+  to = "https://zarelfashion.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://zarelfashion.online/*"
+  to = "https://zarelfashion.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.zarelfashion.online/*"
+  to = "https://zarelfashion.com/:splat"
+  status = 301
+  force = true
