@@ -404,7 +404,7 @@ function renderProducts(sel, list) {
 /* ---------- Hero collage ---------- */
 function renderHeroArt() {
   const el = qs("#heroArt"); if (!el) return;
-  const tote = findProduct("z116");
+  const tote = findProduct("z115");
   const tiles = [
     { img: "assets/products/women/draped-jumpsuit-mustard.jpg", label: "The Occasion Edit", cta: "Shop women", href: "shop.html?cat=Women", alt: "Mustard draped jumpsuit" },
     tote ? { media: productMedia(tote), label: tote.name, cta: money(tote.price), href: `product.html?id=${tote.id}` } : null,
