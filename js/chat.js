@@ -63,7 +63,7 @@
     if (/size|sizing|fit|measure/.test(t))
       return R("Sizes are shown on each product page. Not sure between two? Tell our team your usual size and a stylist will help you choose.", true);
     if (/discount|code|promo|coupon|sale|offer/.test(t))
-      return R("Sign up at the bottom of the page for 10% off your first order, and see what's reduced in our [Sale](shop.html?cat=Sale).");
+      return R("New customers get 10% off their first order with code **ZARELL10** (enter it on the payment page at checkout). See what's reduced in our [Sale](shop.html?cat=Sale).");
     if (/pay|afterpay|zip|klarna|paypal|card/.test(t))
       return R("You can pay securely by card at checkout, processed by Stripe.");
     if (/account|sign ?in|log ?in|sign ?up|register/.test(t))

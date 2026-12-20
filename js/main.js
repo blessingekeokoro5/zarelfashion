@@ -288,12 +288,12 @@ function buildFooter() {
           </div>
           <div class="ft2-sign">
             <h4>Sign up for discounts + updates</h4>
-            <form class="ft2-form" data-form="Newsletter" data-success="Thank you, you are on the list. Watch out for your welcome offer.">
+            <form class="ft2-form" data-form="Newsletter" data-success="Thank you, you're on the list! Use code ZARELL10 for 10% off your first order.">
               <input type="text" placeholder="Phone number or email" required aria-label="Phone number or email">
               <button type="submit" aria-label="Sign up">›</button>
               <div class="form-success" style="display:none"></div>
             </form>
-            <p class="ft2-fine">Save 10% on your first order and hear about new arrivals and private sales first. By signing up you agree to receive marketing messages from Zarell by email or SMS. You can unsubscribe at any time; reply STOP to opt out of texts. See our <a href="policies.html#terms">Terms</a> and <a href="policies.html#privacy">Privacy Policy</a>.</p>
+            <p class="ft2-fine">Save 10% on your first order with code ZARELL10 and hear about new arrivals and private sales first. By signing up you agree to receive marketing messages from Zarell by email or SMS. You can unsubscribe at any time; reply STOP to opt out of texts. See our <a href="policies.html#terms">Terms</a> and <a href="policies.html#privacy">Privacy Policy</a>.</p>
             <div class="ft2-social">${socials}</div>
           </div>
         </div>
@@ -353,7 +353,7 @@ function injectChrome() {
   initPromoPopup();
 }
 
-/* 20% welcome offer — appears 5 minutes after the shopper starts scrolling */
+/* 10% welcome offer — appears 5 minutes after the shopper starts scrolling */
 function initPromoPopup() {
   if (localStorage.getItem("zarell_promo_seen")) return;
   let started = false, timer = null;
@@ -369,16 +369,16 @@ function showPromoPopup() {
   const wrap = document.createElement("div");
   wrap.className = "promo-pop";
   wrap.innerHTML = `
-    <div class="promo-card" role="dialog" aria-label="20% off your first order">
+    <div class="promo-card" role="dialog" aria-label="10% off your first order">
       <button class="promo-close" type="button" aria-label="Close">×</button>
       <div class="promo-top">
         <span class="pp-eye">A gift for you</span>
-        <h3>20% off</h3>
+        <h3>10% off</h3>
         <p>your first order at Zarell</p>
       </div>
       <div class="promo-body">
         <p class="muted" style="margin:0 0 4px">Use code at checkout</p>
-        <span class="pp-code">ZARELL20</span>
+        <span class="pp-code">ZARELL10</span>
         <a class="btn" href="shop.html">Shop the collection</a>
         <button class="pp-no" type="button">No thanks, maybe later</button>
       </div>
