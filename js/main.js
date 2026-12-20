@@ -162,7 +162,7 @@ function buildHeader() {
       ${SHOP_CATS.map((c) => `<li><a href="${catUrl(c)}">${c}</a></li>`).join("")}
       <li><a class="sale" href="shop.html?cat=Sale">Sale</a></li>
       <li><a href="about.html">About</a></li>
-      <li><a href="contact.html">Contact</a></li>
+      <li><a href="contact.html">Customer Care</a></li>
       <li><a href="wishlist.html">Wishlist</a></li>
       <li><a href="account.html">Sign in / Create account</a></li>
     </ul>`;
@@ -179,7 +179,7 @@ function buildHeader() {
           <li><a href="about.html#imported">Imported</a></li>
           <li><a class="sale" href="shop.html?cat=Sale">Sale</a></li>
           <li><a href="about.html">About</a></li>
-          <li><a href="contact.html">Contact</a></li>
+          <li><a href="contact.html">Customer Care</a></li>
         </ul>
         <div class="nav-icons">
           <a href="account.html" class="ni-ico ni-acct" aria-label="Sign in or create an account">${ICONS.user}<span class="ni-lbl" id="acctLbl">Sign in</span></a>
@@ -238,10 +238,11 @@ function buildFooter() {
               <span><small>Order &amp; chat on</small>WhatsApp</span></a>
             <a class="ft2-chat" href="#" onclick="window.zarellChat && zarellChat(); return false;">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5h16v11H9l-5 4z"/></svg>
-              <span><small>Ask our</small>Zarell Assistant</span></a>
+              <span><small>Customer Care</small>AI Assistant</span></a>
           </div>
           <div class="ft2-col"><h4>Help</h4>
-            <a href="contact.html">Help Centre</a>
+            <a href="contact.html">Customer Care</a>
+            <a href="#" onclick="window.zarellTicket && zarellTicket(); return false;">Raise a Ticket</a>
             <a href="${wa}" target="_blank" rel="noopener">Track Order</a>
             <a href="about.html#imported">Shipping Info</a>
             <a href="contact.html">Returns</a>

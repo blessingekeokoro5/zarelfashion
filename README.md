@@ -28,7 +28,16 @@ Real photos: drop images in `/assets` and swap the `.ph` gradient blocks for `<i
 Products show drawn illustrations (in each product's colour) from `js/art.js` until you add photos.
 To use a real photo, add `img: "assets/products/your-photo.jpg"` to that product in `js/data.js`.
 
-## AI chat & WhatsApp
+## Customer Care (AI chat, live chat, tickets)
+- AI assistant (`netlify/functions/chat.mjs`, `/api/chat`) uses Claude Haiku through **Netlify AI Gateway**:
+  no API key needed on a credit-based Netlify plan (Free / Personal / Pro). On an older plan, add your own
+  `ANTHROPIC_API_KEY` env var instead. Usage costs Netlify credits; requests are rate-limited.
+- For difficult questions (orders, refunds, complaints, custom requests) the AI hands off: **Live chat** opens
+  WhatsApp with the question pre-filled, **Raise a ticket** sends a `care-ticket` Netlify Form with a ticket number (ZR-YYMMDD-####).
+- Tickets: turn on Netlify → Forms → *Enable form detection*, redeploy, then add an email notification for the
+  `care-ticket` form so each ticket lands in your inbox. Until then, tickets fall back to WhatsApp.
+
+## AI chat & WhatsApp (old notes)
 - `js/chat.js` — chat bubble on every page + green WhatsApp button (number in `ZARELL.whatsapp`).
 - `netlify/functions/chat.mjs` — serves `/api/chat` using Claude. Turn AI on by adding an
   `ANTHROPIC_API_KEY` environment variable in Netlify (scope: Functions), then redeploy.

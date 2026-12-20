@@ -715,3 +715,30 @@ h1 em, h2 em { font-style: italic; color: var(--accent-deep); }
 .co-fallback { margin-top: 14px; font-size: .86rem; background: var(--bg-2); padding: 14px; border-left: 3px solid var(--accent); }
 .co-fallback .btn { margin-top: 10px; }
 .ok-tick { width: 64px; height: 64px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 2rem; display: grid; place-items: center; margin: 0 auto 16px; }
+
+/* Customer Care */
+.care-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 70px; }
+.care-card { border: 1px solid var(--line); padding: 30px 26px; display: flex; flex-direction: column; gap: 10px; background: #fff; }
+.care-card h3 { font-size: 1.6rem; }
+.care-card .btn { margin-top: auto; }
+.care-ic { width: 46px; height: 46px; border-radius: 50%; background: var(--ink); color: var(--gold); display: grid; place-items: center; font-size: 1.1rem; }
+.care-ic.wa { background: #25d366; color: #fff; }
+.care-fine { font-size: .8rem; color: var(--muted); text-align: center; }
+.ticket-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: start; scroll-margin-top: 220px; }
+.ticket-ok { margin-top: 14px; padding: 12px 14px; background: #edf7f1; border-left: 3px solid #2e8b57; font-size: .9rem; }
+@media (max-width: 860px) { .care-grid, .ticket-wrap { grid-template-columns: 1fr; } }
+.zc-msg.care { max-width: 94%; }
+.zc-care { display: grid; gap: 8px; margin-top: 10px; }
+.zc-care-btn { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); background: #fff; padding: 10px 12px; border-radius: 8px; cursor: pointer; text-align: left; font-family: var(--font-body); color: var(--ink) !important; text-decoration: none !important; width: 100%; }
+.zc-care-btn.wa { background: #25d366; border-color: #25d366; color: #fff !important; }
+.zc-care-btn svg { width: 22px; height: 22px; flex: none; }
+.zc-care-btn span { display: flex; flex-direction: column; line-height: 1.25; }
+.zc-care-btn small { font-size: .72rem; opacity: .85; }
+.zc-tk-ic { width: 22px; align-items: center; font-size: 1.1rem; color: var(--accent); }
+.zc-tf { display: grid; gap: 7px; margin-top: 10px; }
+.zc-tf input, .zc-tf textarea { border: 1px solid var(--line); border-radius: 6px; padding: 9px 10px; font-family: var(--font-body); font-size: .86rem; width: 100%; }
+.zc-tf input:focus, .zc-tf textarea:focus { outline: none; border-color: var(--accent); }
+.zc-actions { display: grid; grid-template-columns: 1fr 1fr; }
+.zc-act { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 11px; font-size: .8rem; letter-spacing: .03em; border: none; cursor: pointer; font-family: var(--font-body); background: var(--ink); color: #fff; }
+.zc-act.wa { background: #25d366; color: #fff; }
+.zc-act svg { width: 17px; height: 17px; }

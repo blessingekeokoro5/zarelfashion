@@ -1,46 +1,49 @@
-// Zarell AI chat — POST /api/chat  { messages: [{role, content}], catalog: "..." }
-// Uses Claude via ANTHROPIC_API_KEY (set it in Netlify → Site configuration → Environment variables,
-// scope "Functions"), or Netlify AI Gateway if it's enabled for the site. Without a key it returns 503
-// and the website falls back to its built-in instant answers.
+// Zarell Customer Care — AI assistant. POST /api/chat  { messages: [{role, content}], catalog: "..." }
+// Uses Claude through Netlify AI Gateway (credentials injected automatically on credit-based plans),
+// or your own ANTHROPIC_API_KEY if you set one. Returns { reply, handoff } — handoff=true means the
+// assistant thinks a person should help, and the chat offers Live Chat (WhatsApp) or Raise a Ticket.
+import Anthropic from "@anthropic-ai/sdk";
 
 const MODEL = "claude-haiku-5-5";
+const HANDOFF = "[[HANDOFF]]";
 
 export default async (req) => {
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
-  const key = Netlify.env.get("ANTHROPIC_API_KEY");
-  if (!key) return Response.json({ error: "ai_not_configured" }, { status: 503 });
-  const base = (Netlify.env.get("ANTHROPIC_BASE_URL") || "https://api.anthropic.com").replace(/\/$/, "");
+  if (!process.env.ANTHROPIC_API_KEY) return Response.json({ error: "ai_not_configured" }, { status: 503 });
 
   let body;
   try { body = await req.json(); } catch { return Response.json({ error: "bad_request" }, { status: 400 }); }
   const messages = (Array.isArray(body.messages) ? body.messages : [])
-    .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
+    .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && m.content.trim())
     .slice(-12)
     .map((m) => ({ role: m.role, content: m.content.slice(0, 1000) }));
-  if (!messages.length || messages[0].role !== "user") return Response.json({ error: "bad_request" }, { status: 400 });
-  const catalog = String(body.catalog || "").slice(0, 14000);
+  while (messages.length && messages[0].role !== "user") messages.shift();
+  if (!messages.length || messages[messages.length - 1].role !== "user") return Response.json({ error: "bad_request" }, { status: 400 });
+  const catalog = String(body.catalog || "").slice(0, 16000);
 
-  const system = `You are the Zarell Assistant, the friendly shopping assistant for Zarell, a luxury fashion house in Australia. Every Zarell piece is imported from designers and ateliers overseas (Europe, the UK, the USA and Africa).
+  const system = `You are Zarell Customer Care, the AI assistant for Zarell, a luxury fashion house in Australia. Zarell sells pieces from designers around the world (Europe, the UK, the USA and Africa).
 Categories: Women, Men, Dresses (by occasion, style and length), Wedding (wedding dresses, Asoebi dresses, bridal accessories), Bubu Gowns, Bags, Slides, Shoes, Sunglasses, Jewellery (earrings, necklaces, bracelets, rings), Hair & Wigs (braided, weavon, lace and closure wigs, bundles).
-Policies: free express shipping on orders over $250 (AUD); 30-day returns on unworn pieces; every order is tracked and the customer is emailed a delivery estimate once it ships; signature gift-ready packaging.
-For order problems, delivery times for a specific order, custom requests, or anything you are unsure of, invite the customer to message the team on WhatsApp (+61 424 047 509) for a faster response, or use the contact page.
-Rules: answer in 1–4 short sentences, warm and polished. Recommend only products from the catalogue below and quote their exact prices. Link a product as [Product Name](product.html?id=ID). Never invent stock levels, delivery dates, discounts or policies beyond those above. Stay on the topic of Zarell, fashion and styling.
+Policies you may state: prices are in AUD; free express shipping on orders over $250, otherwise $12; returns on unworn pieces within 30 days; every order is tracked and the customer is emailed a delivery estimate once it ships; secure card checkout by Stripe; signature gift-ready packaging. Members can create a free account (Sign in at the top of the page).
+
+How to answer: warm, polished and brief (1–4 short sentences). Recommend only products from the catalogue below, with exact prices, linking them as [Product Name](product.html?id=ID). Link categories as [Dresses](shop.html?cat=Dresses) etc. Never invent stock levels, delivery dates, order details, discounts or policies.
+
+Hand-off rule: if the customer needs something you cannot do or know — a specific order (status, tracking, changes, cancellations), a refund or return to arrange, a damaged or wrong item, a complaint, payment problems, custom orders or alterations, wholesale, or anything you are unsure of — or they ask for a person, reply with one short, kind sentence saying our team will help, then end your message with ${HANDOFF} on its own. Do not ask them for their order number or details yourself.
+Stay on the topic of Zarell, fashion and styling.
 
 <catalogue>
 ${catalog}
 </catalogue>`;
 
   try {
-    const r = await fetch(`${base}/v1/messages`, {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({ model: MODEL, max_tokens: 400, system, messages }),
-    });
-    if (!r.ok) return Response.json({ error: "ai_error" }, { status: 502 });
-    const data = await r.json();
-    const reply = (data.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n").trim();
-    return Response.json({ reply });
-  } catch {
+    const anthropic = new Anthropic();
+    const res = await anthropic.messages.create({ model: MODEL, max_tokens: 450, system, messages });
+    let reply = (res.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n").trim();
+    const handoff = reply.includes(HANDOFF);
+    reply = reply.replace(HANDOFF, "").trim();
+    if (!reply) reply = "Let me connect you with our team, who can help with this.";
+    return Response.json({ reply, handoff });
+  } catch (e) {
+    console.error("AI error", e && e.message);
     return Response.json({ error: "ai_error" }, { status: 502 });
   }
 };
