@@ -164,6 +164,7 @@ function buildHeader() {
       <li><a href="about.html">About</a></li>
       <li><a href="contact.html">Contact</a></li>
       <li><a href="wishlist.html">Wishlist</a></li>
+      <li><a href="account.html">Sign in / Create account</a></li>
     </ul>`;
   return `
     <div class="announce" id="announce">${ANNOUNCEMENTS[0]}</div>
@@ -181,6 +182,7 @@ function buildHeader() {
           <li><a href="contact.html">Contact</a></li>
         </ul>
         <div class="nav-icons">
+          <a href="account.html" class="ni-ico ni-acct" aria-label="Sign in or create an account">${ICONS.user}<span class="ni-lbl" id="acctLbl">Sign in</span></a>
           <a href="wishlist.html" class="ni-ico ni-bag" aria-label="Wishlist">${ICONS.heart}<span class="cart-count" id="wishCount" style="display:none">0</span></a>
           <a href="cart.html" class="ni-ico ni-bag" aria-label="Bag">${ICONS.bag}<span class="cart-count" id="cartCount" style="display:none">0</span></a>
         </div>
@@ -223,7 +225,7 @@ function buildFooter() {
   const s = ZARELL.socials || {};
   const wa = ZARELL.whatsapp ? `https://wa.me/${ZARELL.whatsapp}` : "contact.html";
   const pays = ["Visa", "Mastercard", "AMEX", "PayPal", "Apple&nbsp;Pay", "G&nbsp;Pay", "Afterpay", "Zip", "Klarna"];
-  const socials = ["instagram", "tiktok", "youtube", "snapchat", "facebook", "pinterest"]
+  const socials = ["instagram", "tiktok", "facebook"]
     .map((k) => `<a href="${s[k] || "#"}" target="_blank" rel="noopener" aria-label="${k.charAt(0).toUpperCase() + k.slice(1)}">${SOCIAL_ICONS[k]}</a>`).join("");
   return `
     <footer class="site-footer ft2">
@@ -285,10 +287,18 @@ function buildFooter() {
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg></button>
     </footer>`;
 }
+(function () {
+  const h = location.hash || "";
+  if (/(confirmation|recovery|invite|email_change)_token=|access_token=/.test(h) && !/account\.html$/.test(location.pathname)) {
+    location.replace("account.html" + h);
+  }
+})();
+function zSetAcctLabel(name) { const l = qs("#acctLbl"); if (l) l.textContent = name || "Sign in"; try { name ? localStorage.setItem("zarell_acct", name) : localStorage.removeItem("zarell_acct"); } catch (e) {} }
 function injectChrome() {
   const h = qs("#site-header"); if (h) h.innerHTML = buildHeader();
   const f = qs("#site-footer"); if (f) f.innerHTML = buildFooter();
   updateCartCount(); updateWishCount();
+  try { const n = localStorage.getItem("zarell_acct"); if (n) zSetAcctLabel(n); } catch (e) {}
   // desktop category menus open in the header (pushing the page down) instead of covering it
   const nav = qs("#navCats"), panel = qs("#catPanel"), panelIn = qs("#catPanelIn");
   if (nav && panel && panelIn) {
@@ -703,9 +713,30 @@ function renderCartPage() {
       <div class="summary-row"><span>Shipping</span><span>${ship === 0 ? "Free" : money(ship)}</span></div>
       ${ship ? `<div class="muted" style="font-size:.82rem">Free shipping over ${money(ZARELL.freeShipOver)}</div>` : ""}
       <div class="summary-row total"><span>Total</span><span>${money(sub + ship)}</span></div>
-      <button class="btn btn--block" style="margin-top:16px" onclick="showToast('Checkout is opening soon — contact us to order')">Checkout</button>
+      <button class="btn btn--block" style="margin-top:16px" id="checkoutBtn" onclick="zCheckout(this)">Secure checkout</button>
+      <p class="co-note">🔒 Payments processed securely by Stripe</p>
+      <div id="coFallback"></div>
       <a class="link-line" href="shop.html" style="display:inline-block;margin-top:16px">Continue shopping</a>
     </div>`;
+}
+
+/* ---------- Checkout (Stripe) ---------- */
+async function zCheckout(btn) {
+  const cart = getCart(); if (!cart.length) return;
+  const label = btn.textContent; btn.disabled = true; btn.textContent = "Opening secure checkout…";
+  try {
+    const r = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ items: cart.map((i) => ({ id: i.id, colour: i.colour, size: i.size, qty: i.qty })) }) });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok && d.url) { location.href = d.url; return; }
+    throw new Error(d.error || "checkout_unavailable");
+  } catch (e) {
+    btn.disabled = false; btn.textContent = label;
+    const fb = qs("#coFallback");
+    const list = cart.map((i) => `${i.qty} × ${i.name}${i.colour ? " (" + i.colour + (i.size ? ", " + i.size : "") + ")" : i.size ? " (" + i.size + ")" : ""}`).join("\n");
+    const wa = `https://wa.me/${ZARELL.whatsapp}?text=${encodeURIComponent("Hi Zarell, I'd like to order:\n" + list + "\nTotal: " + money(cartTotal()))}`;
+    if (fb) fb.innerHTML = `<div class="co-fallback">Card checkout isn't available right now. You can place your order with our team on WhatsApp instead.<a class="btn wa-btn btn--block" href="${wa}" target="_blank" rel="noopener">Order on WhatsApp</a></div>`;
+  }
 }
 
 /* ---------- Page: Wishlist ---------- */
@@ -845,4 +876,5 @@ document.addEventListener("DOMContentLoaded", () => {
   else if (page === "look") { renderLookPage(); }
   else if (page === "capsule") { initCapsule(); }
   else if (page === "wishlist") { renderWishlistPage(); }
+  else if (page === "order-success") { if (new URLSearchParams(location.search).get("session_id")) saveCart([]); }
 });

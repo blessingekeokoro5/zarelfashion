@@ -51,7 +51,7 @@
     if (/discount|code|promo|coupon|sale|offer/.test(t))
       return "Sign up to The List at the bottom of the page for 10% off your first order, and see what's reduced in our [Sale](shop.html?cat=Sale).";
     if (/pay|afterpay|zip|klarna|paypal|card/.test(t))
-      return "Our secure checkout is opening soon. To order now, message our team on WhatsApp and we'll take care of it for you.";
+      return "You can pay securely by card at checkout (processed by Stripe). Prefer to order with a person? Message our team on WhatsApp.";
     if (/what (should|to) wear|style me|outfit idea/.test(t))
       return "Our Zarell Capsule puts a look together for your occasion. [Start styling](capsule.html), or browse our ready-made looks in [Shop the Look](look.html).";
     if (/human|person|agent|someone|call|whatsapp|talk/.test(t))

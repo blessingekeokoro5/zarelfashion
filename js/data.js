@@ -13,7 +13,7 @@ const ZARELL = {
   location: "Australia",
   currency: "AUD",
   freeShipOver: 250,
-  socials: { instagram: "#", tiktok: "#", youtube: "#", snapchat: "#", facebook: "#", pinterest: "#" },  // ← paste your profile links here
+  socials: { instagram: "#", tiktok: "#", facebook: "#" },  // ← paste your profile links here
   formAccessKey: ""  // ← add your Web3Forms access key for contact/newsletter delivery
 };
 
@@ -308,3 +308,6 @@ const ANNOUNCEMENTS = [
    { name: "Amara O.", loc: "Sydney, AU", stars: 5, item: "Asoebi Lace Gown", text: "…" },
    While this list is empty the site shows a "first reviews on their way" panel. */
 const REVIEWS = [];
+
+/* Lets the secure checkout function read the same catalogue and prices (ignored by browsers) */
+if (typeof module !== "undefined" && module.exports) module.exports = { ZARELL, PRODUCTS };

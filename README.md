@@ -34,6 +34,19 @@ To use a real photo, add `img: "assets/products/your-photo.jpg"` to that product
   `ANTHROPIC_API_KEY` environment variable in Netlify (scope: Functions), then redeploy.
   Without it, the chat answers from built-in replies and points shoppers to WhatsApp.
 
+## Checkout (Stripe)
+- `netlify/functions/checkout.mjs` serves `/api/checkout`: it builds a Stripe Checkout page from the bag,
+  using prices from `js/data.js` on the server (shoppers can't change prices), AUD, free express shipping over $250 (else $12).
+- Turn it on: add `STRIPE_SECRET_KEY` (Zarell's own Stripe account, scope: Functions) in Netlify → Environment variables, then redeploy.
+  Use a `sk_test_…` key first to test with Stripe's test cards, then switch to the live key.
+- Shipping countries: `SHIP_COUNTRIES` at the top of the function (currently Australia only).
+- Until the key is set, the bag shows an "Order on WhatsApp" button with the order pre-filled.
+
+## Customer accounts (Netlify Identity)
+- `account.html` + `js/account.js` (uses `js/identity.bundle.js`, a browser build of `@netlify/identity`).
+- Turn it on: Netlify → the zarellfashion project → Identity → Enable Identity. Optional: Google sign-in under External providers.
+- Until Identity is enabled the page says "Accounts are opening soon".
+
 ## Forms
 Contact & newsletter deliver via **Web3Forms** if you set `ZARELL.formAccessKey` in `js/data.js` (free at web3forms.com). Otherwise they show a demo success message.
 
