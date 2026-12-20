@@ -92,13 +92,21 @@
   }
   window.ZarellCare = {
     async raiseTicket(data) {
-      const ticket = newTicketId();
-      const fields = Object.assign({ "form-name": "care-ticket", ticket, page: location.pathname }, data);
-      const mail = EMAIL ? `mailto:${EMAIL}?subject=${encodeURIComponent("Customer Care ticket " + ticket)}&body=${encodeURIComponent(`Name: ${data.name || ""}\nEmail: ${data.email || ""}${data.order ? "\nOrder: " + data.order : ""}\n\n${data.message || ""}`)}` : "contact.html";
+      const payload = Object.assign({ page: location.pathname }, data);
+      let ticket = newTicketId();
       try {
-        const r = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(fields).toString() });
-        return { ok: r.ok, ticket, mail };
-      } catch (e) { return { ok: false, ticket, mail }; }
+        const r = await fetch("/api/ticket", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+        const j = await r.json().catch(() => ({}));
+        if (j.ticket) ticket = j.ticket;
+        if (r.ok && j.ok) return { ok: true, ticket, mail: "" };
+      } catch (e) {}
+      // Fallback: Netlify Forms (if form detection is on)
+      try {
+        const r2 = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(Object.assign({ "form-name": "care-ticket", ticket }, payload)).toString() });
+        if (r2.ok) return { ok: true, ticket, mail: "" };
+      } catch (e) {}
+      const mail = EMAIL ? `mailto:${EMAIL}?subject=${encodeURIComponent("Customer Care ticket " + ticket)}&body=${encodeURIComponent(`Name: ${data.name || ""}\nEmail: ${data.email || ""}${data.order ? "\nOrder: " + data.order : ""}\n\n${data.message || ""}`)}` : "contact.html";
+      return { ok: false, ticket, mail };
     }
   };
 

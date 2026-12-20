@@ -1,77 +1,118 @@
-// Zarell secure checkout — POST /api/checkout  { items: [{ id, colour, size, qty }] }
-// Creates a Stripe Checkout Session and returns its URL. Prices are taken from js/data.js on the
-// server, never from the browser. Set STRIPE_SECRET_KEY in Netlify → Site configuration →
-// Environment variables (scope "Functions"). Without it, returns 503 and the bag offers to send the order to Customer Care as a ticket.
+// Zarell secure checkout — Stripe payment gateway.
+//   POST /api/checkout { items:[{id,colour,size,qty}], customer:{email,name,phone}, address:{line1,line2,city,state,postcode} }
+//        → creates a Stripe Checkout Session (card, Apple Pay, Google Pay, and any other methods enabled in Stripe)
+//          and saves the order as "pending". Returns { url } to redirect to.
+//   GET  /api/checkout?session_id=…  → confirms payment with Stripe, marks the order "paid", returns the order.
+// Prices always come from js/data.js on the server. Set STRIPE_SECRET_KEY in Netlify (scope: Functions).
 import catalog from "../../js/data.js";
+import { randomInt } from "node:crypto";
+import { store, validEmail, sessionFrom } from "../lib/session.mjs";
+import { saveOrder, refreshOrder } from "../lib/orders.mjs";
+import { sendMail, layout, esc, CARE_EMAIL, mailReady } from "../lib/mail.mjs";
 
 const { PRODUCTS, ZARELL } = catalog;
-const SHIP_FEE = 12;               // AUD, same as the bag page
-const SHIP_COUNTRIES = ["AU"];     // add more two-letter country codes to ship abroad, e.g. "NZ", "GB", "US"
+const SHIP_FEE = 12;
+const STATES = ["ACT", "NSW", "NT", "QLD", "SA", "TAS", "VIC", "WA"];
+const clean = (s, n) => String(s ?? "").trim().slice(0, n);
+const json = (d, status = 200) => Response.json(d, { status, headers: { "cache-control": "no-store" } });
 
 export default async (req) => {
-  if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
   const key = Netlify.env.get("STRIPE_SECRET_KEY");
-  if (!key) return Response.json({ error: "checkout_not_configured" }, { status: 503 });
+  const s = store();
+  const url = new URL(req.url);
 
-  let body;
-  try { body = await req.json(); } catch { return Response.json({ error: "bad_request" }, { status: 400 }); }
-  const items = (Array.isArray(body.items) ? body.items : []).slice(0, 50);
-  const lines = [];
-  for (const it of items) {
-    const p = PRODUCTS.find((x) => x.id === it.id);
-    const qty = Math.max(1, Math.min(20, parseInt(it.qty, 10) || 1));
-    if (!p) return Response.json({ error: "unknown_item" }, { status: 400 });
-    const colour = (p.colours || []).some((c) => c.name === it.colour) ? it.colour : "";
-    const size = (p.sizes || []).includes(it.size) ? it.size : "";
-    lines.push({ p, qty, colour, size });
+  if (req.method === "GET") {
+    const sid = url.searchParams.get("session_id") || "";
+    if (!/^cs_[A-Za-z0-9_]{10,200}$/.test(sid)) return json({ error: "bad_request" }, 400);
+    let o = await s.get(`orders/${sid}`, { type: "json" });
+    if (!o) return json({ error: "not_found" }, 404);
+    const was = o.status;
+    o = await refreshOrder(o, s);
+    if (was === "pending" && o.status === "paid" && mailReady()) {
+      const lines = o.items.map((i) => `<tr><td style="padding:6px 0">${i.qty} × ${esc(i.name)}${i.opts ? ` <span style="color:#8f8a85">(${esc(i.opts)})</span>` : ""}</td><td style="text-align:right">$${(i.price * i.qty).toFixed(2)}</td></tr>`).join("");
+      const addr = [o.address.line1, o.address.line2, `${o.address.city} ${o.address.state} ${o.address.postcode}`].filter(Boolean).map(esc).join("<br>");
+      const body = `<p style="font-size:14px">Order <b>${o.orderNo}</b> · ${new Date(o.created).toLocaleDateString("en-AU")}</p>
+        <table style="width:100%;font-size:14px;border-collapse:collapse">${lines}
+        <tr><td style="padding-top:10px;color:#8f8a85">Shipping</td><td style="text-align:right;padding-top:10px">${o.shipping ? "$" + o.shipping.toFixed(2) : "Free"}</td></tr>
+        <tr><td style="font-weight:bold;padding-top:6px">Total</td><td style="text-align:right;font-weight:bold;padding-top:6px">$${o.total.toFixed(2)} AUD</td></tr></table>
+        <p style="font-size:13px;margin-top:16px"><b>Delivering to</b><br>${esc(o.name)}<br>${addr}</p>`;
+      sendMail({ to: o.email, replyTo: CARE_EMAIL(), subject: `Your Zarell order ${o.orderNo} is confirmed`, html: layout("Thank you for your order", body + `<p style="font-size:13px;color:#8f8a85">We'll email your delivery estimate as soon as your order ships.</p>`) }).catch(() => {});
+      sendMail({ to: CARE_EMAIL(), replyTo: o.email, subject: `New order ${o.orderNo} — $${o.total.toFixed(2)} — ${o.name}`, html: layout(`New order ${o.orderNo}`, body + `<p style="font-size:13px">Customer: ${esc(o.email)}${o.phone ? " · " + esc(o.phone) : ""}</p>`) }).catch(() => {});
+    }
+    return json({ order: o });
   }
-  if (!lines.length) return Response.json({ error: "empty_cart" }, { status: 400 });
 
-  const origin = new URL(req.url).origin;
-  const subtotal = lines.reduce((n, l) => n + l.p.price * l.qty, 0);
-  const freeOver = (ZARELL && ZARELL.freeShipOver) || 250;
-  const ship = subtotal >= freeOver ? 0 : SHIP_FEE;
+  if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
+  if (!key) return json({ error: "checkout_not_configured" }, 503);
+  let body; try { body = await req.json(); } catch { return json({ error: "bad_request" }, 400); }
+
+  const c = body.customer || {}, a = body.address || {};
+  const customer = { email: clean(c.email, 120).toLowerCase(), name: clean(c.name, 80), phone: clean(c.phone, 30) };
+  const address = { line1: clean(a.line1, 120), line2: clean(a.line2, 120), city: clean(a.city, 60), state: clean(a.state, 4).toUpperCase(), postcode: clean(a.postcode, 4) };
+  if (!validEmail(customer.email) || !customer.name) return json({ error: "missing_contact" }, 400);
+  if (!address.line1 || !address.city || !STATES.includes(address.state) || !/^\d{4}$/.test(address.postcode)) return json({ error: "missing_address" }, 400);
+
+  const lines = [];
+  for (const it of (Array.isArray(body.items) ? body.items : []).slice(0, 50)) {
+    const p = PRODUCTS.find((x) => x.id === it.id);
+    if (!p) return json({ error: "unknown_item" }, 400);
+    const qty = Math.max(1, Math.min(20, parseInt(it.qty, 10) || 1));
+    const col = (p.colours || []).find((x) => x.name === it.colour);
+    const size = (p.sizes || []).includes(it.size) ? it.size : "";
+    lines.push({ id: p.id, name: p.name, price: p.price, qty, colour: col ? col.name : "", size, opts: [col && col.name, size].filter(Boolean).join(" · "), img: (col && col.img) || p.img || "" });
+  }
+  if (!lines.length) return json({ error: "empty_cart" }, 400);
+
+  const subtotal = lines.reduce((n, l) => n + l.price * l.qty, 0);
+  const shipping = subtotal >= ((ZARELL && ZARELL.freeShipOver) || 250) ? 0 : SHIP_FEE;
+  const d = new Date(), pad = (n) => String(n).padStart(2, "0");
+  const orderNo = `ZR${String(d.getFullYear()).slice(2)}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${randomInt(10000, 100000)}`;
+  const origin = url.origin;
 
   const f = new URLSearchParams();
   f.set("mode", "payment");
   f.set("success_url", `${origin}/order-success.html?session_id={CHECKOUT_SESSION_ID}`);
-  f.set("cancel_url", `${origin}/cart.html`);
-  f.set("billing_address_collection", "auto");
-  f.set("phone_number_collection[enabled]", "true");
+  f.set("cancel_url", `${origin}/checkout.html?cancelled=1`);
+  f.set("customer_email", customer.email);
+  f.set("client_reference_id", orderNo);
   f.set("allow_promotion_codes", "true");
-  SHIP_COUNTRIES.forEach((c, i) => f.set(`shipping_address_collection[allowed_countries][${i}]`, c));
+  f.set("metadata[order_no]", orderNo);
+  f.set("payment_intent_data[description]", `Zarell order ${orderNo}`);
+  f.set("payment_intent_data[metadata][order_no]", orderNo);
+  f.set("payment_intent_data[shipping][name]", customer.name);
+  if (customer.phone) f.set("payment_intent_data[shipping][phone]", customer.phone);
+  f.set("payment_intent_data[shipping][address][line1]", address.line1);
+  if (address.line2) f.set("payment_intent_data[shipping][address][line2]", address.line2);
+  f.set("payment_intent_data[shipping][address][city]", address.city);
+  f.set("payment_intent_data[shipping][address][state]", address.state);
+  f.set("payment_intent_data[shipping][address][postal_code]", address.postcode);
+  f.set("payment_intent_data[shipping][address][country]", "AU");
   f.set("shipping_options[0][shipping_rate_data][type]", "fixed_amount");
-  f.set("shipping_options[0][shipping_rate_data][display_name]", ship ? "Express shipping" : "Free express shipping");
-  f.set("shipping_options[0][shipping_rate_data][fixed_amount][amount]", String(ship * 100));
+  f.set("shipping_options[0][shipping_rate_data][display_name]", shipping ? "Express shipping (Australia)" : "Free express shipping (Australia)");
+  f.set("shipping_options[0][shipping_rate_data][fixed_amount][amount]", String(shipping * 100));
   f.set("shipping_options[0][shipping_rate_data][fixed_amount][currency]", "aud");
   lines.forEach((l, i) => {
-    const opts = [l.colour, l.size].filter(Boolean).join(" · ");
     f.set(`line_items[${i}][quantity]`, String(l.qty));
     f.set(`line_items[${i}][price_data][currency]`, "aud");
-    f.set(`line_items[${i}][price_data][unit_amount]`, String(Math.round(l.p.price * 100)));
-    f.set(`line_items[${i}][price_data][product_data][name]`, l.p.name);
-    f.set(`line_items[${i}][price_data][product_data][description]`, opts || "Zarell");
-    f.set(`line_items[${i}][price_data][product_data][metadata][product_id]`, l.p.id);
+    f.set(`line_items[${i}][price_data][unit_amount]`, String(Math.round(l.price * 100)));
+    f.set(`line_items[${i}][price_data][product_data][name]`, l.name);
+    if (l.opts) f.set(`line_items[${i}][price_data][product_data][description]`, l.opts);
+    if (l.img) f.set(`line_items[${i}][price_data][product_data][images][0]`, `${origin}/${l.img}`);
   });
-  f.set("metadata[items]", lines.map((l) => `${l.p.id}x${l.qty}${l.colour ? "/" + l.colour : ""}${l.size ? "/" + l.size : ""}`).join(", ").slice(0, 490));
 
   try {
     const r = await fetch("https://api.stripe.com/v1/checkout/sessions", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/x-www-form-urlencoded" },
-      body: f.toString(),
-    });
-    const s = await r.json();
-    if (!r.ok || !s.url) { console.error("Stripe error", s && s.error && s.error.message); return Response.json({ error: "stripe_error" }, { status: 502 }); }
-    return Response.json({ url: s.url });
+      method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/x-www-form-urlencoded" }, body: f.toString() });
+    const sess = await r.json();
+    if (!r.ok || !sess.url) { console.error("Stripe error", sess && sess.error && sess.error.message); return json({ error: "stripe_error" }, 502); }
+    await saveOrder({ key: `${Date.now().toString(36)}-${sess.id.slice(-10)}`, sessionId: sess.id, orderNo, status: "pending", created: Date.now(),
+      email: customer.email, name: customer.name, phone: customer.phone, address, items: lines, subtotal, shipping, total: subtotal + shipping,
+      signedIn: !!(await sessionFrom(req, s)) }, s);
+    return json({ url: sess.url, orderNo });
   } catch (e) {
-    console.error("Stripe request failed", e);
-    return Response.json({ error: "stripe_error" }, { status: 502 });
+    console.error("checkout failed", e && e.message);
+    return json({ error: "stripe_error" }, 502);
   }
 };
 
-export const config = {
-  path: "/api/checkout",
-  method: "POST",
-  rateLimit: { windowLimit: 20, windowSize: 60, aggregateBy: ["ip", "domain"] },
-};
+export const config = { path: "/api/checkout", method: ["GET", "POST"], rateLimit: { windowLimit: 30, windowSize: 60, aggregateBy: ["ip", "domain"] } };

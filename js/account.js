@@ -1,150 +1,108 @@
 /* ============================================================
-   ZARELL — customer accounts (Netlify Identity)
-   Sign in, create account, forgot password, set new password, sign out.
+   ZARELL — My Account (orders, gift cards, store credit, notify list,
+   notifications, my info, addresses). Uses /api/auth.
    ============================================================ */
 (function () {
-  const A = window.ZarellAuth;
   const app = document.getElementById("acctApp");
-  const esc = (s) => String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const nameOf = (u) => (u && ((u.userMetadata && u.userMetadata.full_name) || u.name || (u.email || "").split("@")[0])) || "";
-  const firstName = (u) => nameOf(u).split(" ")[0];
-  let settings = { providers: {}, disableSignup: false, autoconfirm: false };
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const TABS = [["account", "account", "Account"], ["orders", "orders", "My orders"], ["gift-cards", "gift", "Gift Cards"], ["store-credit", "credit", "Store Credit"],
+    ["notify", "notify", "Notify Me List"], ["notifications", "bell", "Notifications"], ["info", "info", "My Info"], ["addresses", "address", "Addresses"]];
+  const STATES = ["ACT", "NSW", "NT", "QLD", "SA", "TAS", "VIC", "WA"];
+  let acct = null;
 
-  function msg(el, text, ok) { el.textContent = text; el.className = "acct-msg " + (ok ? "ok" : "err"); el.hidden = false; }
-  function friendly(e) {
-    const t = ((e && e.message) || "").toLowerCase();
-    if (e && e.status === 429) return "Too many attempts. Please wait a few minutes and check your inbox.";
-    if (/invalid|credentials|password/.test(t) && /grant|login|credential|invalid/.test(t)) return "That email and password don't match. Please try again.";
-    if (/not confirmed|confirm/.test(t)) return "Please confirm your email first — check your inbox for our link.";
-    if (/already|registered|exists/.test(t)) return "An account with this email already exists. Try signing in.";
-    if (/signup.*disabled|disabled/.test(t)) return "New sign-ups are paused at the moment. Please contact us.";
-    if (/password.*(short|least|6)/.test(t)) return "Please choose a password of at least 6 characters.";
-    return "Something went wrong. Please try again, or contact our Customer Care team.";
+  function signedOut() {
+    document.getElementById("acctTitle").textContent = "Log in / Sign up";
+    app.innerHTML = `<div class="acct-card acct-narrow"><div id="pageLogin"></div></div>`;
+    zLoginForm(document.getElementById("pageLogin"), () => location.reload(), { focus: true });
   }
-  async function busy(btn, fn) { const l = btn.textContent; btn.disabled = true; btn.textContent = "Please wait…"; try { await fn(); } finally { btn.disabled = false; btn.textContent = l; } }
-
-  function unavailable() {
-    app.innerHTML = `<div class="acct-card center"><h2>Accounts are opening soon</h2>
-      <p class="muted">You can still shop as a guest, save pieces to your wishlist, and reach our team through Customer Care.</p>
-      <a class="btn" href="shop.html" style="margin-top:16px">Continue shopping</a></div>`;
+  function shell(tab) {
+    document.getElementById("acctTitle").textContent = "Hi, " + (acct.name || acct.email.split("@")[0]);
+    app.innerHTML = `<div class="acct-layout">
+      <aside class="acct-side">${TABS.map(([t, ic, label]) => `<a href="#${t}" class="${t === tab ? "on" : ""}">${ACCT_ICONS[ic]}<span>${label}</span></a>`).join("")}
+        <button type="button" class="lg-out" id="pgOut">Sign out</button></aside>
+      <div class="acct-main" id="acctMain"></div></div>`;
+    document.getElementById("pgOut").onclick = async () => { await zAuth.logout(); location.href = "index.html"; };
   }
+  const card = (title, body) => `<div class="acct-card"><h2 class="acct-h">${title}</h2>${body}</div>`;
+  const msg = (el, t, ok) => { el.textContent = t; el.className = "acct-msg " + (ok ? "ok" : "err"); el.hidden = false; };
 
-  function signedIn(u, note) {
-    zSetAcctLabel(firstName(u));
-    document.getElementById("acctTitle").textContent = "Hello, " + esc(firstName(u) || "there");
-    const wish = (typeof getWish === "function" ? getWish().length : 0);
-    app.innerHTML = `
-      ${note ? `<p class="acct-msg ok">${esc(note)}</p>` : ""}
-      <div class="acct-dash">
-        <div class="acct-card"><span class="eyebrow">Your details</span><h3>${esc(nameOf(u))}</h3><p class="muted">${esc(u.email)}</p>
-          <button class="link-line acct-linkbtn" id="aEdit">Edit name or password</button>
-          <form class="acct-form" id="aEditForm" hidden>
-            <div class="field"><label>Full name</label><input id="aEName" value="${esc(nameOf(u))}"></div>
-            <div class="field"><label>New password <span class="muted">(optional)</span></label><input id="aEPass" type="password" minlength="6" autocomplete="new-password"></div>
-            <button class="btn btn--sm" type="submit">Save changes</button><p class="acct-msg" id="aEMsg" hidden></p>
-          </form></div>
-        <div class="acct-card"><span class="eyebrow">Wishlist</span><h3>${wish} saved ${wish === 1 ? "piece" : "pieces"}</h3><a class="link-line" href="wishlist.html">View wishlist</a></div>
-        <div class="acct-card"><span class="eyebrow">Orders &amp; help</span><h3>Need help with an order?</h3><p class="muted">Chat with our team, or raise a ticket and we'll reply by email.</p>
-          <a class="link-line" href="contact.html">Contact Customer Care</a></div>
-      </div>
-      <div class="center" style="margin-top:28px"><button class="btn btn--ghost" id="aOut">Sign out</button></div>`;
-    document.getElementById("aOut").onclick = async () => { try { await A.logout(); } catch (e) {} zSetAcctLabel(""); render(null); };
-    document.getElementById("aEdit").onclick = () => { document.getElementById("aEditForm").hidden = false; };
-    const f = document.getElementById("aEditForm");
-    f.onsubmit = (e) => { e.preventDefault(); const b = f.querySelector("button"), m = document.getElementById("aEMsg");
-      busy(b, async () => { try {
-        const up = { data: { full_name: document.getElementById("aEName").value.trim() } };
-        const p = document.getElementById("aEPass").value; if (p) up.password = p;
-        const nu = await A.updateUser(up); zSetAcctLabel(firstName(nu)); msg(m, "Saved.", true);
-      } catch (err) { msg(m, friendly(err)); } }); };
-  }
-
-  function setPassword(user, inviteToken) {
-    document.getElementById("acctTitle").textContent = inviteToken ? "Create your password" : "Set a new password";
-    app.innerHTML = `<div class="acct-card acct-narrow"><form class="acct-form" id="aSet">
-      <div class="field"><label>New password</label><input id="aNew" type="password" minlength="6" required autocomplete="new-password"></div>
-      <button class="btn btn--block" type="submit">Save password</button><p class="acct-msg" id="aSetMsg" hidden></p></form></div>`;
-    const f = document.getElementById("aSet");
-    f.onsubmit = (e) => { e.preventDefault(); const b = f.querySelector("button"), m = document.getElementById("aSetMsg");
-      busy(b, async () => { try {
-        const pw = document.getElementById("aNew").value;
-        const u = inviteToken ? await A.acceptInvite(inviteToken, pw) : await A.updateUser({ password: pw });
-        signedIn(u, "Your password has been saved.");
-      } catch (err) { msg(m, friendly(err)); } }); };
-  }
-
-  function render(user, tab) {
-    if (user) return signedIn(user);
-    document.getElementById("acctTitle").textContent = "My Account";
-    tab = tab || "in";
-    const prov = Object.keys(settings.providers || {}).filter((k) => k !== "email" && settings.providers[k]);
-    const oauth = prov.length ? `<div class="acct-or"><span>or</span></div>${prov.map((p) => `<button type="button" class="btn btn--ghost btn--block acct-oauth" data-p="${p}">Continue with ${p.charAt(0).toUpperCase() + p.slice(1)}</button>`).join("")}` : "";
-    app.innerHTML = `
-      <div class="acct-card acct-narrow">
-        <div class="acct-tabs"><button data-t="in" class="${tab === "in" ? "on" : ""}">Sign in</button>${settings.disableSignup ? "" : `<button data-t="up" class="${tab === "up" ? "on" : ""}">Create account</button>`}</div>
-        ${tab === "in" ? `
-        <form class="acct-form" id="aIn">
-          <div class="field"><label>Email</label><input id="aEmail" type="email" required autocomplete="email"></div>
-          <div class="field"><label>Password</label><input id="aPass" type="password" required autocomplete="current-password"></div>
-          <button class="btn btn--block" type="submit">Sign in</button>
-          <button type="button" class="acct-linkbtn" id="aForgot">Forgot your password?</button>
-          <p class="acct-msg" id="aMsg" hidden></p>
-        </form>` : tab === "up" ? `
-        <form class="acct-form" id="aUp">
-          <div class="field"><label>Full name</label><input id="aName" required autocomplete="name"></div>
-          <div class="field"><label>Email</label><input id="aEmail" type="email" required autocomplete="email"></div>
-          <div class="field"><label>Password</label><input id="aPass" type="password" minlength="6" required autocomplete="new-password"></div>
-          <button class="btn btn--block" type="submit">Create account</button>
-          <p class="acct-fine">Members get early access to new arrivals and private sales.</p>
-          <p class="acct-msg" id="aMsg" hidden></p>
-        </form>` : `
-        <form class="acct-form" id="aRec">
-          <p class="muted">Enter your email and we'll send you a link to reset your password.</p>
-          <div class="field"><label>Email</label><input id="aEmail" type="email" required autocomplete="email"></div>
-          <button class="btn btn--block" type="submit">Send reset link</button>
-          <button type="button" class="acct-linkbtn" data-t="in">Back to sign in</button>
-          <p class="acct-msg" id="aMsg" hidden></p>
-        </form>`}
-        ${tab !== "rec" ? oauth : ""}
-      </div>`;
-    app.querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => render(null, b.dataset.t)));
-    app.querySelectorAll(".acct-oauth").forEach((b) => (b.onclick = () => A.oauthLogin(b.dataset.p)));
-    const m = document.getElementById("aMsg");
-    const fIn = document.getElementById("aIn"), fUp = document.getElementById("aUp"), fRec = document.getElementById("aRec");
-    if (fIn) {
-      document.getElementById("aForgot").onclick = () => render(null, "rec");
-      fIn.onsubmit = (e) => { e.preventDefault(); busy(fIn.querySelector("button[type=submit]"), async () => {
-        try { const u = await A.login(document.getElementById("aEmail").value.trim(), document.getElementById("aPass").value); signedIn(u, "Welcome back."); }
-        catch (err) { msg(m, friendly(err)); } }); };
+  async function render() {
+    const tab = (location.hash || "#account").slice(1);
+    const known = TABS.find((t) => t[0] === tab) ? tab : "account";
+    shell(known);
+    const main = document.getElementById("acctMain");
+    if (known === "account") {
+      const wish = typeof getWish === "function" ? getWish().length : 0;
+      main.innerHTML = card("Account", `<p class="muted">Signed in as <b>${esc(acct.email)}</b></p>
+        <div class="acct-tiles">
+          <a href="#orders">${ACCT_ICONS.orders}<b>My orders</b><span>Track and view your orders</span></a>
+          <a href="#addresses">${ACCT_ICONS.address}<b>Addresses</b><span>${(acct.addresses || []).length} saved</span></a>
+          <a href="wishlist.html">${ACCT_ICONS.notify}<b>Wishlist</b><span>${wish} saved ${wish === 1 ? "piece" : "pieces"}</span></a>
+          <a href="#info">${ACCT_ICONS.info}<b>My Info</b><span>Name and phone</span></a>
+        </div>`);
+    } else if (known === "orders") {
+      main.innerHTML = card("My orders", `<p class="muted">Loading your orders…</p>`);
+      let orders = [];
+      try { orders = (await zAuth.api("GET", null, "?action=orders")).orders || []; } catch (e) {}
+      const label = { paid: "Paid · being prepared", pending: "Awaiting payment", cancelled: "Cancelled", shipped: "Shipped", delivered: "Delivered" };
+      main.innerHTML = card("My orders", orders.length ? orders.map((o) => `<div class="ord">
+          <div class="ord-head"><div><b>${esc(o.orderNo)}</b><span>${new Date(o.created).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" })}</span></div>
+            <span class="ord-st ${o.status}">${label[o.status] || esc(o.status)}</span><b>$${Number(o.total).toFixed(2)}</b></div>
+          <div class="ord-items">${o.items.map((i) => `<div class="ord-it">${i.img ? `<img src="${esc(i.img)}" alt="">` : ""}<div><b>${esc(i.name)}</b><span>${esc(i.opts || "")} · Qty ${i.qty}</span></div><span>$${(i.price * i.qty).toFixed(2)}</span></div>`).join("")}</div>
+        </div>`).join("") : `<div class="acct-empty">${ACCT_ICONS.orders}<p>You haven't placed any orders yet.</p><a class="btn" href="shop.html?cat=New In">Start shopping</a></div>`);
+    } else if (known === "gift-cards") {
+      main.innerHTML = card("Gift Cards", `<div class="acct-empty">${ACCT_ICONS.gift}<p>You don't have any gift cards yet.</p><p class="muted">Gift cards you receive or buy will appear here.</p><a class="btn btn--ghost" href="contact.html">Ask about gift cards</a></div>`);
+    } else if (known === "store-credit") {
+      main.innerHTML = card("Store Credit", `<div class="credit-bal"><span>Available balance</span><b>$0.00</b></div><p class="muted">Store credit from returns or goodwill is added here and can be used at checkout.</p>`);
+    } else if (known === "notify") {
+      main.innerHTML = card("Notify Me List", `<div class="acct-empty">${ACCT_ICONS.notify}<p>Nothing on your Notify Me list yet.</p><p class="muted">When a piece you love sells out, save it and we'll let you know when it's back.</p><a class="btn btn--ghost" href="wishlist.html">View your wishlist</a></div>`);
+    } else if (known === "notifications") {
+      const p = acct.prefs || {};
+      main.innerHTML = card("Notifications", `<form class="acct-form" id="nf">
+        <label class="tog"><input type="checkbox" name="orders" ${p.orders !== false ? "checked" : ""}><span><b>Order updates</b>Confirmation, delivery estimate and shipping emails</span></label>
+        <label class="tog"><input type="checkbox" name="newArrivals" ${p.newArrivals ? "checked" : ""}><span><b>New arrivals</b>Be first to see new pieces</span></label>
+        <label class="tog"><input type="checkbox" name="sales" ${p.sales ? "checked" : ""}><span><b>Sales &amp; offers</b>Private sales and member offers</span></label>
+        <button class="btn" type="submit">Save preferences</button><p class="acct-msg" hidden></p></form>`);
+      const f = document.getElementById("nf");
+      f.onsubmit = async (e) => { e.preventDefault(); try { acct = (await zAuth.api("POST", { action: "update", prefs: { orders: f.orders.checked, newArrivals: f.newArrivals.checked, sales: f.sales.checked } })).account; msg(f.querySelector(".acct-msg"), "Preferences saved.", true); } catch (err) { msg(f.querySelector(".acct-msg"), "Couldn't save. Please try again."); } };
+    } else if (known === "info") {
+      main.innerHTML = card("My Info", `<form class="acct-form" id="inf">
+        <div class="field"><label>Full name</label><input name="name" value="${esc(acct.name)}" autocomplete="name"></div>
+        <div class="field"><label>Email</label><input value="${esc(acct.email)}" disabled></div>
+        <div class="field"><label>Mobile</label><input name="phone" value="${esc(acct.phone)}" autocomplete="tel" placeholder="04xx xxx xxx"></div>
+        <button class="btn" type="submit">Save</button><p class="acct-msg" hidden></p></form>`);
+      const f = document.getElementById("inf");
+      f.onsubmit = async (e) => { e.preventDefault(); try { acct = (await zAuth.api("POST", { action: "update", name: f.name.value, phone: f.phone.value })).account; zSetAcctLabel((acct.name || acct.email).split(/[ @]/)[0]); msg(f.querySelector(".acct-msg"), "Saved.", true); } catch (err) { msg(f.querySelector(".acct-msg"), "Couldn't save. Please try again."); } };
+    } else if (known === "addresses") {
+      const list = acct.addresses || [];
+      main.innerHTML = card("Addresses", `${list.length ? `<div class="addr-list">${list.map((x, i) => `<div class="addr">${i === 0 ? `<span class="addr-def">Default</span>` : ""}<b>${esc(x.name)}</b><p>${esc(x.line1)}${x.line2 ? "<br>" + esc(x.line2) : ""}<br>${esc(x.city)} ${esc(x.state)} ${esc(x.postcode)}<br>Australia${x.phone ? "<br>" + esc(x.phone) : ""}</p>
+          <div class="addr-act"><button data-def="${x.id}" ${i === 0 ? "hidden" : ""}>Make default</button><button data-del="${x.id}">Remove</button></div></div>`).join("")}</div>` : `<p class="muted">No saved addresses yet.</p>`}
+        <h3 class="acct-h3">Add an address</h3>${addrForm()}`);
+      main.querySelectorAll("[data-del]").forEach((b) => (b.onclick = async () => { acct = (await zAuth.api("POST", { action: "address-delete", id: b.dataset.del })).account; render(); }));
+      main.querySelectorAll("[data-def]").forEach((b) => (b.onclick = async () => { const x = list.find((y) => y.id === b.dataset.def); acct = (await zAuth.api("POST", { action: "address-save", address: { ...x, default: true } })).account; render(); }));
+      const f = document.getElementById("adf");
+      f.onsubmit = async (e) => { e.preventDefault(); const d = Object.fromEntries(new FormData(f)); d.default = !!f.default.checked;
+        try { acct = (await zAuth.api("POST", { action: "address-save", address: d })).account; render(); } catch (err) { msg(f.querySelector(".acct-msg"), "Please complete the address (4-digit postcode)."); } };
     }
-    if (fUp) fUp.onsubmit = (e) => { e.preventDefault(); busy(fUp.querySelector("button[type=submit]"), async () => {
-      try {
-        const u = await A.signup(document.getElementById("aEmail").value.trim(), document.getElementById("aPass").value, { full_name: document.getElementById("aName").value.trim() });
-        if (settings.autoconfirm) signedIn(u, "Welcome to Zarell! Your account is ready.");
-        else { fUp.reset(); msg(m, "Almost there! We've emailed you a link to confirm your account.", true); }
-      } catch (err) { msg(m, friendly(err)); } }); };
-    if (fRec) fRec.onsubmit = (e) => { e.preventDefault(); busy(fRec.querySelector("button[type=submit]"), async () => {
-      try { await A.requestPasswordRecovery(document.getElementById("aEmail").value.trim()); msg(m, "If there's an account for that email, a reset link is on its way.", true); }
-      catch (err) { msg(m, friendly(err)); } }); };
+    window.scrollTo({ top: 0 });
   }
-
+  function addrForm() {
+    return `<form class="acct-form addr-form" id="adf">
+      <div class="field"><label>Full name</label><input name="name" value="${esc(acct.name)}" required></div>
+      <div class="field"><label>Street address</label><input name="line1" required autocomplete="address-line1"></div>
+      <div class="field"><label>Apartment, unit (optional)</label><input name="line2" autocomplete="address-line2"></div>
+      <div class="addr-row"><div class="field"><label>Suburb</label><input name="city" required autocomplete="address-level2"></div>
+        <div class="field"><label>State</label><select name="state" required>${STATES.map((s) => `<option>${s}</option>`).join("")}</select></div>
+        <div class="field"><label>Postcode</label><input name="postcode" required pattern="\\d{4}" inputmode="numeric" maxlength="4"></div></div>
+      <div class="field"><label>Phone (optional)</label><input name="phone" value="${esc(acct.phone)}" autocomplete="tel"></div>
+      <label class="tog small"><input type="checkbox" name="default"><span>Make this my default address</span></label>
+      <button class="btn" type="submit">Save address</button><p class="acct-msg" hidden></p></form>`;
+  }
   async function boot() {
-    if (!A) return unavailable();
-    try { settings = await A.getSettings(); } catch (e) { return unavailable(); }
-    try {
-      const r = await A.handleAuthCallback();
-      if (r) {
-        history.replaceState(null, "", location.pathname);
-        if (r.type === "invite" && r.token) return setPassword(null, r.token);
-        if (r.type === "recovery") return setPassword(r.user);
-        if (r.user) return signedIn(r.user, r.type === "confirmation" ? "Your email is confirmed. Welcome to Zarell!" : "");
-      }
-    } catch (e) {
-      history.replaceState(null, "", location.pathname);
-      render(null); const m = document.getElementById("aMsg"); if (m) msg(m, "That link has expired or was already used. Please try again."); return;
-    }
-    let u = null; try { u = await A.getUser(); } catch (e) {}
-    render(u, new URLSearchParams(location.search).get("tab") === "signup" ? "up" : "in");
+    acct = await zAuth.me(true);
+    if (!acct) return signedOut();
+    render();
   }
+  window.addEventListener("hashchange", () => { if (acct) render(); });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();

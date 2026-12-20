@@ -7,7 +7,7 @@ const ZARELL = {
   name: "Zarell",
   tagline: "Australian-based luxury fashion house",
   blurb: "An Australian-based luxury fashion house: dresses, occasionwear, bags, shoes, jewellery and hair from designers around the world, made to be worn for years, not seasons.",
-  email: "hello@zarell.com",
+  email: "zarellfashion@hotmail.com",
   // Live chat with the Customer Care team. Outside these hours, or until a live chat key is added,
   // shoppers are asked to raise a ticket instead. tidioKey = your Tidio public key (Tidio › Settings › Developer).
   location: "Australia",

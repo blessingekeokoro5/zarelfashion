@@ -50,18 +50,28 @@ To use a real photo, add `img: "assets/products/your-photo.jpg"` to that product
   `ANTHROPIC_API_KEY` environment variable in Netlify (scope: Functions), then redeploy.
   Without it, the chat answers from built-in replies and points shoppers to WhatsApp.
 
-## Checkout (Stripe)
-- `netlify/functions/checkout.mjs` serves `/api/checkout`: it builds a Stripe Checkout page from the bag,
-  using prices from `js/data.js` on the server (shoppers can't change prices), AUD, free express shipping over $250 (else $12).
-- Turn it on: add `STRIPE_SECRET_KEY` (Zarell's own Stripe account, scope: Functions) in Netlify → Environment variables, then redeploy.
-  Use a `sk_test_…` key first to test with Stripe's test cards, then switch to the live key.
-- Shipping countries: `SHIP_COUNTRIES` at the top of the function (currently Australia only).
-- Until the key is set, the bag shows an "Order on WhatsApp" button with the order pre-filled.
+## Setup checklist (Netlify → zarellfashion → Site configuration → Environment variables, scope "Functions", then redeploy)
+| Variable | What it switches on |
+|---|---|
+| `STRIPE_SECRET_KEY` | Checkout / payments (use `sk_test_…` first, then the live key) |
+| `RESEND_API_KEY` | Emails: sign-in codes, order confirmations, tickets to the Customer Care inbox |
+| `MAIL_FROM` | Sender, e.g. `Zarell <care@yourdomain.com>` (domain verified in Resend) |
+| `CARE_EMAIL` | Optional: where tickets & new-order emails go (default zarellfashion@hotmail.com) |
+| `AGENT_PASSWORD` | Password for the live chat desk (/care-desk.html) |
+| `AUTH_SECRET` | Optional: signing secret for customer logins (auto-created if not set) |
 
-## Customer accounts (Netlify Identity)
-- `account.html` + `js/account.js` (uses `js/identity.bundle.js`, a browser build of `@netlify/identity`).
-- Turn it on: Netlify → the zarellfashion project → Identity → Enable Identity. Optional: Google sign-in under External providers.
-- Until Identity is enabled the page says "Accounts are opening soon".
+## Checkout (Stripe)
+- `checkout.html` → contact, Australian delivery address, express shipping ($12, free over $250) → Stripe's secure payment page.
+- `netlify/functions/checkout.mjs` (`/api/checkout`) creates the Stripe Checkout Session with prices from `js/data.js`, saves the order,
+  and on return (`order-success.html`) confirms payment with Stripe, marks it paid and emails the customer + Customer Care.
+
+## Accounts (log in / sign up with an emailed code)
+- Header person icon opens the Log in / Sign up panel; `account.html` has Account, My orders, Gift Cards, Store Credit,
+  Notify Me List, Notifications, My Info, Addresses.
+- `netlify/functions/auth.mjs` (`/api/auth`); accounts and orders are stored in Netlify Blobs store `accounts`.
+
+## Tickets
+- `netlify/functions/ticket.mjs` (`/api/ticket`) emails each ticket to the Customer Care inbox and confirms to the customer.
 
 ## Forms
 Contact & newsletter deliver via **Web3Forms** if you set `ZARELL.formAccessKey` in `js/data.js` (free at web3forms.com). Otherwise they show a demo success message.

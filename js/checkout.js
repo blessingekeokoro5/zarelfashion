@@ -1,0 +1,95 @@
+/* ============================================================
+   ZARELL — checkout: contact → delivery → pay securely with Stripe
+   ============================================================ */
+(function () {
+  const app = document.getElementById("coApp");
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const STATES = ["ACT", "NSW", "NT", "QLD", "SA", "TAS", "VIC", "WA"];
+  const SHIP_FEE = 12;
+
+  function summary(cart) {
+    const sub = cart.reduce((n, i) => n + i.price * i.qty, 0);
+    const ship = sub >= ZARELL.freeShipOver ? 0 : SHIP_FEE;
+    const items = cart.map((i) => { const p = findProduct(i.id); const c = p && (p.colours || []).find((x) => x.name === i.colour);
+      return `<div class="co-item"><div class="co-thumb">${p ? productMedia(p, c && c.hex) : ""}<span>${i.qty}</span></div>
+        <div><b>${esc(i.name)}</b><small>${esc([i.colour, i.size].filter(Boolean).join(" · "))}</small></div><span>${money(i.price * i.qty)}</span></div>`; }).join("");
+    return `<aside class="co-sum">
+      <h3>Order summary</h3>${items}
+      <div class="summary-row"><span>Subtotal</span><span>${money(sub)}</span></div>
+      <div class="summary-row"><span>Shipping</span><span>${ship ? money(ship) : "Free"}</span></div>
+      ${ship ? `<p class="co-hint">Add ${money(ZARELL.freeShipOver - sub)} more for free express shipping.</p>` : ""}
+      <div class="summary-row total"><span>Total</span><span>${money(sub + ship)} <small>AUD</small></span></div>
+      <p class="co-hint">Promo codes can be entered on the payment page.</p>
+    </aside>`;
+  }
+
+  async function boot() {
+    const cart = getCart();
+    if (!cart.length) { app.innerHTML = `<div class="empty" style="grid-column:1/-1"><h2>Your bag is empty</h2><p class="muted">Add a piece to your bag to check out.</p><a class="btn" href="shop.html" style="margin-top:18px">Shop new in</a></div>`; return; }
+    const acct = await zAuth.me();
+    const addrs = (acct && acct.addresses) || [];
+    const a0 = addrs[0] || {};
+    const cancelled = new URLSearchParams(location.search).get("cancelled");
+    app.innerHTML = `<form class="co-form" id="coForm" novalidate>
+      ${cancelled ? `<p class="acct-msg">Payment was cancelled. Your bag is saved, so you can try again whenever you're ready.</p>` : ""}
+      <div class="co-step"><h3><span>1</span>Contact</h3>
+        ${acct ? `<p class="co-signed">Signed in as <b>${esc(acct.email)}</b></p><input type="hidden" name="email" value="${esc(acct.email)}">`
+          : `<p class="co-signed">Have an account? <button type="button" class="lg-link" id="coLogin">Log in</button> for faster checkout, or continue as a guest.</p>
+             <div class="field"><label>Email</label><input name="email" type="email" required autocomplete="email"></div>`}
+        <div class="field"><label>Mobile (for delivery updates)</label><input name="phone" type="tel" autocomplete="tel" value="${esc((acct && acct.phone) || a0.phone || "")}" placeholder="04xx xxx xxx"></div>
+      </div>
+      <div class="co-step"><h3><span>2</span>Delivery address</h3>
+        ${addrs.length ? `<div class="field"><label>Saved addresses</label><select id="coSaved">${addrs.map((x, i) => `<option value="${i}">${esc(x.name)}, ${esc(x.line1)}, ${esc(x.city)} ${esc(x.state)}</option>`).join("")}<option value="new">Use a new address…</option></select></div>` : ""}
+        <div class="field"><label>Full name</label><input name="name" required autocomplete="name" value="${esc(a0.name || (acct && acct.name) || "")}"></div>
+        <div class="field"><label>Street address</label><input name="line1" required autocomplete="address-line1" value="${esc(a0.line1 || "")}"></div>
+        <div class="field"><label>Apartment, unit, etc. (optional)</label><input name="line2" autocomplete="address-line2" value="${esc(a0.line2 || "")}"></div>
+        <div class="addr-row">
+          <div class="field"><label>Suburb</label><input name="city" required autocomplete="address-level2" value="${esc(a0.city || "")}"></div>
+          <div class="field"><label>State</label><select name="state" required autocomplete="address-level1">${STATES.map((s) => `<option ${a0.state === s ? "selected" : ""}>${s}</option>`).join("")}</select></div>
+          <div class="field"><label>Postcode</label><input name="postcode" required inputmode="numeric" maxlength="4" autocomplete="postal-code" value="${esc(a0.postcode || "")}"></div>
+        </div>
+        <p class="co-hint">Country: Australia</p>
+        ${acct ? `<label class="tog small"><input type="checkbox" name="saveAddr" ${addrs.length ? "" : "checked"}><span>Save this address to my account</span></label>` : ""}
+      </div>
+      <div class="co-step"><h3><span>3</span>Delivery</h3>
+        <label class="co-ship"><input type="radio" checked><span><b>Express shipping</b><small>Tracked delivery across Australia · estimate emailed when your order ships</small></span><b id="shipPrice"></b></label>
+      </div>
+      <div class="co-step"><h3><span>4</span>Payment</h3>
+        <p class="co-pay-note">You'll pay on Stripe's secure payment page. Card details never touch our website.</p>
+        <div class="co-pay-icons"><span class="pay-chip">Visa</span><span class="pay-chip">Mastercard</span><span class="pay-chip">AMEX</span><span class="pay-chip">Apple&nbsp;Pay</span><span class="pay-chip">G&nbsp;Pay</span></div>
+        <button class="btn btn--block co-pay" type="submit">Continue to secure payment</button>
+        <p class="acct-msg" id="coMsg" hidden></p>
+        <p class="co-hint">🔒 Payments processed securely by Stripe. By placing your order you agree to our <a href="contact.html">Terms &amp; Conditions</a>.</p>
+      </div>
+    </form>${summary(cart)}`;
+    const sub = cart.reduce((n, i) => n + i.price * i.qty, 0);
+    document.getElementById("shipPrice").textContent = sub >= ZARELL.freeShipOver ? "Free" : money(SHIP_FEE);
+    const f = document.getElementById("coForm");
+    const lg = document.getElementById("coLogin");
+    if (lg) lg.onclick = () => { const b = document.getElementById("acctBtn"); if (b) { window.scrollTo({ top: 0, behavior: "smooth" }); b.click(); } };
+    const sel = document.getElementById("coSaved");
+    if (sel) sel.onchange = () => { const x = addrs[sel.value] || {}; ["name", "line1", "line2", "city", "postcode"].forEach((k) => (f[k].value = x[k] || (k === "name" && acct ? acct.name || "" : ""))); if (x.state) f.state.value = x.state; if (f.saveAddr) f.saveAddr.checked = sel.value === "new"; };
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      const m = document.getElementById("coMsg"); m.hidden = true;
+      const d = Object.fromEntries(new FormData(f));
+      const bad = !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(d.email || "") ? "Please enter a valid email address." : !d.name ? "Please enter your full name." : !d.line1 || !d.city ? "Please complete your delivery address." : !/^\d{4}$/.test(d.postcode || "") ? "Please enter a 4-digit postcode." : "";
+      if (bad) { m.textContent = bad; m.className = "acct-msg err"; m.hidden = false; return; }
+      const btn = f.querySelector(".co-pay"); btn.disabled = true; btn.textContent = "Opening secure payment…";
+      try {
+        if (acct && d.saveAddr) zAuth.api("POST", { action: "address-save", address: { name: d.name, line1: d.line1, line2: d.line2, city: d.city, state: d.state, postcode: d.postcode, phone: d.phone } }).catch(() => {});
+        const r = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
+          items: getCart().map((i) => ({ id: i.id, colour: i.colour, size: i.size, qty: i.qty })),
+          customer: { email: d.email, name: d.name, phone: d.phone }, address: { line1: d.line1, line2: d.line2, city: d.city, state: d.state, postcode: d.postcode } }) });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok && j.url) { location.href = j.url; return; }
+        throw new Error(j.error || "unavailable");
+      } catch (err) {
+        btn.disabled = false; btn.textContent = "Continue to secure payment";
+        m.innerHTML = err.message === "missing_address" ? "Please check your delivery address." : `Card payments aren't available right now. Please <a href="#" onclick="window.zarellTicket && zarellTicket('I would like to place an order'); return false;">contact Customer Care</a> and we'll help you order.`;
+        m.className = "acct-msg err"; m.hidden = false;
+      }
+    };
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+})();

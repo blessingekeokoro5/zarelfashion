@@ -182,7 +182,10 @@ function buildHeader() {
           <li><a href="contact.html">Customer Care</a></li>
         </ul>
         <div class="nav-icons">
-          <a href="account.html" class="ni-ico ni-acct" aria-label="Sign in or create an account">${ICONS.user}<span class="ni-lbl" id="acctLbl">Sign in</span></a>
+          <div class="acct-menu" id="acctMenu">
+            <button type="button" class="ni-ico ni-acct" id="acctBtn" aria-label="Log in or sign up" aria-haspopup="true" aria-expanded="false">${ICONS.user}<span class="ni-lbl" id="acctLbl">Sign in</span></button>
+            <div class="acct-pop" id="acctPop" role="dialog" aria-label="Your account"></div>
+          </div>
           <a href="wishlist.html" class="ni-ico ni-bag" aria-label="Wishlist">${ICONS.heart}<span class="cart-count" id="wishCount" style="display:none">0</span></a>
           <a href="cart.html" class="ni-ico ni-bag" aria-label="Bag">${ICONS.bag}<span class="cart-count" id="cartCount" style="display:none">0</span></a>
         </div>
@@ -287,18 +290,14 @@ function buildFooter() {
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg></button>
     </footer>`;
 }
-(function () {
-  const h = location.hash || "";
-  if (/(confirmation|recovery|invite|email_change)_token=|access_token=/.test(h) && !/account\.html$/.test(location.pathname)) {
-    location.replace("account.html" + h);
-  }
-})();
+
 function zSetAcctLabel(name) { const l = qs("#acctLbl"); if (l) l.textContent = name || "Sign in"; try { name ? localStorage.setItem("zarell_acct", name) : localStorage.removeItem("zarell_acct"); } catch (e) {} }
 function injectChrome() {
   const h = qs("#site-header"); if (h) h.innerHTML = buildHeader();
   const f = qs("#site-footer"); if (f) f.innerHTML = buildFooter();
   updateCartCount(); updateWishCount();
   try { const n = localStorage.getItem("zarell_acct"); if (n) zSetAcctLabel(n); } catch (e) {}
+  initAcctMenu();
   // desktop category menus open in the header (pushing the page down) instead of covering it
   const nav = qs("#navCats"), panel = qs("#catPanel"), panelIn = qs("#catPanelIn");
   if (nav && panel && panelIn) {
@@ -717,7 +716,7 @@ function renderCartPage() {
       <div class="summary-row"><span>Shipping</span><span>${ship === 0 ? "Free" : money(ship)}</span></div>
       ${ship ? `<div class="muted" style="font-size:.82rem">Free shipping over ${money(ZARELL.freeShipOver)}</div>` : ""}
       <div class="summary-row total"><span>Total</span><span>${money(sub + ship)}</span></div>
-      <button class="btn btn--block" style="margin-top:16px" id="checkoutBtn" onclick="zCheckout(this)">Secure checkout</button>
+      <button class="btn btn--block" style="margin-top:16px" id="checkoutBtn" onclick="location.href='checkout.html'">Checkout</button>
       <p class="co-note">🔒 Payments processed securely by Stripe</p>
       <div id="coFallback"></div>
       <a class="link-line" href="shop.html" style="display:inline-block;margin-top:16px">Continue shopping</a>
@@ -880,5 +879,139 @@ document.addEventListener("DOMContentLoaded", () => {
   else if (page === "look") { renderLookPage(); }
   else if (page === "capsule") { initCapsule(); }
   else if (page === "wishlist") { renderWishlistPage(); }
-  else if (page === "order-success") { if (new URLSearchParams(location.search).get("session_id")) saveCart([]); }
+  else if (page === "order-success") { renderOrderSuccess(); }
 });
+
+
+/* ============================================================
+   Accounts — log in / sign up with an emailed code (/api/auth)
+   ============================================================ */
+const ACCT_ICONS = {
+  account: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="10" r="3.2"/><path d="M6.2 18.4c1.3-2.3 3.4-3.4 5.8-3.4s4.5 1.1 5.8 3.4"/></svg>',
+  orders: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2.8 20.5 7v10L12 21.2 3.5 17V7z"/><path d="M3.5 7 12 11.2 20.5 7M12 11.2v10M7.8 4.9l8.5 4.3"/></svg>',
+  gift: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2.5" y="5.5" width="19" height="13" rx="2"/><path d="M2.5 9.5h19M6 14.5h3"/></svg>',
+  credit: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 3.5h6l-1.5 3h-3z"/><path d="M10.5 6.5C6 8 4 11.5 4 15c0 3.6 3.6 5.5 8 5.5s8-1.9 8-5.5c0-3.5-2-7-6.5-8.5"/><path d="M14 11.6c-.5-.7-1.2-1-2-1-1.1 0-2 .6-2 1.5 0 2 4 1.2 4 3.2 0 .9-.9 1.6-2 1.6-.9 0-1.7-.4-2.1-1.1M12 9.6v1M12 16.9v1"/></svg>',
+  notify: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.5 10v4h3l7 4.5V5.5l-7 4.5z"/><path d="M6.5 14l1.2 5h2.3l-.9-4M17 9a4 4 0 0 1 0 6"/></svg>',
+  bell: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg>',
+  info: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="7.5" r="3.5"/><rect x="5" y="14" width="14" height="6.5" rx="3.25"/></svg>',
+  address: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>'
+};
+const ACCT_LINKS = [["account", "Account", "account"], ["orders", "My orders", "orders"], ["gift", "Gift Cards", "gift-cards"], ["credit", "Store Credit", "store-credit"],
+  ["notify", "Notify Me List", "notify"], ["bell", "Notifications", "notifications"], ["info", "My Info", "info"], ["address", "Addresses", "addresses"]];
+const zAuth = {
+  account: undefined,
+  async api(method, body, q) {
+    const r = await fetch("/api/auth" + (q || ""), { method, cache: "no-store", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(j.error || "error"); e.status = r.status; throw e; }
+    return j;
+  },
+  async me(force) {
+    if (this.account !== undefined && !force) return this.account;
+    try { this.account = (await this.api("GET", null, "?action=me")).account; } catch (e) { this.account = null; }
+    zSetAcctLabel(this.account ? (this.account.name || this.account.email).split(/[ @]/)[0] : "");
+    return this.account;
+  },
+  async logout() { try { await this.api("POST", { action: "logout" }); } catch (e) {} this.account = null; zSetAcctLabel(""); }
+};
+function zAuthError(e) {
+  const m = { invalid_email: "Please enter a valid email address.", mail_not_configured: "Sign in is opening soon. Please check back shortly.", mail_failed: "We couldn't send your code. Please try again.",
+    wrong_code: "That code isn't right. Please check and try again.", code_expired: "That code has expired. Please request a new one." };
+  return m[e && e.message] || (e && e.status === 404 ? "Sign in is opening soon. Please check back shortly." : "Something went wrong. Please try again.");
+}
+/* Renders the log in / sign up box into `el`. onDone(account) runs after a successful sign-in. */
+function zLoginForm(el, onDone, opts) {
+  opts = opts || {};
+  let email = "";
+  const step1 = () => {
+    el.innerHTML = `<form class="lg-form" novalidate>
+      <h4 class="lg-title">Log in / Sign up</h4>
+      <p class="lg-sub">Enter your email and we'll send you a code to continue</p>
+      <input class="lg-input" type="email" name="email" placeholder="Email Address" autocomplete="email" value="${email.replace(/"/g, "")}" required>
+      <button class="lg-btn" type="submit" disabled>Continue</button>
+      <p class="lg-msg" hidden></p>
+      <p class="lg-fine">By selecting Continue you agree to our <a href="contact.html">Privacy Policy</a> and <a href="contact.html">Terms &amp; Conditions</a></p>
+    </form>`;
+    const f = el.querySelector("form"), inp = f.email, btn = f.querySelector("button"), msg = f.querySelector(".lg-msg");
+    const okEmail = () => /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(inp.value.trim());
+    inp.addEventListener("input", () => { btn.disabled = !okEmail(); });
+    btn.disabled = !okEmail();
+    if (opts.focus) setTimeout(() => inp.focus(), 50);
+    f.onsubmit = async (e) => {
+      e.preventDefault(); if (!okEmail()) return;
+      email = inp.value.trim(); btn.disabled = true; btn.textContent = "Sending code…"; msg.hidden = true;
+      try { const j = await zAuth.api("POST", { action: "send-code", email }); step2(j.isNew); }
+      catch (err) { msg.textContent = zAuthError(err); msg.hidden = false; btn.disabled = false; btn.textContent = "Continue"; }
+    };
+  };
+  const step2 = (isNew) => {
+    el.innerHTML = `<form class="lg-form" novalidate>
+      <h4 class="lg-title">${isNew ? "Create your account" : "Welcome back"}</h4>
+      <p class="lg-sub">Enter the 6-digit code we sent to <b>${email.replace(/[<>&"]/g, "")}</b></p>
+      ${isNew ? `<input class="lg-input" name="name" placeholder="Your name (optional)" autocomplete="name">` : ""}
+      <input class="lg-input lg-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" required>
+      <button class="lg-btn" type="submit" disabled>${isNew ? "Create account" : "Log in"}</button>
+      <p class="lg-msg" hidden></p>
+      <p class="lg-fine"><button type="button" class="lg-link" data-a="back">Use a different email</button> · <button type="button" class="lg-link" data-a="resend">Resend code</button></p>
+    </form>`;
+    const f = el.querySelector("form"), btn = f.querySelector("button[type=submit]"), msg = f.querySelector(".lg-msg");
+    f.code.addEventListener("input", () => { f.code.value = f.code.value.replace(/\D/g, ""); btn.disabled = f.code.value.length !== 6; });
+    setTimeout(() => f.code.focus(), 50);
+    f.querySelector('[data-a="back"]').onclick = step1;
+    f.querySelector('[data-a="resend"]').onclick = async () => { try { await zAuth.api("POST", { action: "send-code", email }); msg.textContent = "A new code is on its way."; msg.className = "lg-msg ok"; msg.hidden = false; } catch (err) { msg.textContent = zAuthError(err); msg.className = "lg-msg"; msg.hidden = false; } };
+    f.onsubmit = async (e) => {
+      e.preventDefault(); btn.disabled = true; msg.hidden = true;
+      try {
+        const j = await zAuth.api("POST", { action: "verify", email, code: f.code.value, name: f.name ? f.name.value : "" });
+        zAuth.account = j.account; zSetAcctLabel((j.account.name || j.account.email).split(/[ @]/)[0]);
+        onDone && onDone(j.account);
+      } catch (err) { msg.textContent = zAuthError(err); msg.className = "lg-msg"; msg.hidden = false; btn.disabled = false; }
+    };
+  };
+  step1();
+}
+function zAcctLinks() {
+  return `<nav class="lg-links">${ACCT_LINKS.map(([ic, label, tab]) => `<a href="account.html#${tab}">${ACCT_ICONS[ic]}<span>${label}</span></a>`).join("")}</nav>`;
+}
+function renderAcctPop() {
+  const pop = qs("#acctPop"); if (!pop) return;
+  const a = zAuth.account;
+  if (a) {
+    pop.innerHTML = `<div class="lg-hello"><h4 class="lg-title">Hi, ${(a.name || a.email.split("@")[0]).replace(/[<>&"]/g, "")}</h4><p class="lg-sub">${a.email.replace(/[<>&"]/g, "")}</p></div>${zAcctLinks()}
+      <button type="button" class="lg-out" id="acctOut">Sign out</button>`;
+    qs("#acctOut").onclick = async () => { await zAuth.logout(); renderAcctPop(); if (document.body.dataset.page === "account") location.reload(); };
+  } else {
+    pop.innerHTML = `<div class="lg-box" id="acctLogin"></div>${zAcctLinks()}`;
+    zLoginForm(qs("#acctLogin"), () => { renderAcctPop(); if (document.body.dataset.page === "account" || document.body.dataset.page === "checkout") location.reload(); }, { focus: true });
+  }
+}
+function initAcctMenu() {
+  const menu = qs("#acctMenu"), btn = qs("#acctBtn"), pop = qs("#acctPop"); if (!menu) return;
+  let rendered = false;
+  const open = async () => {
+    if (!rendered) { pop.innerHTML = `<p class="lg-sub" style="padding:10px 4px">Loading…</p>`; }
+    menu.classList.add("open"); btn.setAttribute("aria-expanded", "true");
+    if (!rendered) { await zAuth.me(); renderAcctPop(); rendered = true; }
+  };
+  const close = () => { menu.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); };
+  btn.addEventListener("click", (e) => { e.stopPropagation(); menu.classList.contains("open") ? close() : open(); });
+  document.addEventListener("click", (e) => { if (!menu.contains(e.target)) close(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+  zAuth.me();
+}
+
+/* ---------- Page: Order confirmation ---------- */
+async function renderOrderSuccess() {
+  const sid = new URLSearchParams(location.search).get("session_id");
+  const box = qs("#orderBox"); if (!box || !sid) return;
+  saveCart([]);
+  try {
+    const r = await fetch("/api/checkout?session_id=" + encodeURIComponent(sid), { cache: "no-store" });
+    const j = await r.json(); const o = j.order; if (!o) return;
+    const e = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    box.innerHTML = `<div class="ord" style="text-align:left;margin-top:22px"><div class="ord-head"><div><b>Order ${e(o.orderNo)}</b><span>${o.status === "paid" ? "Payment received" : "Payment processing"}</span></div><b>$${Number(o.total).toFixed(2)}</b></div>
+      <div class="ord-items">${o.items.map((i) => `<div class="ord-it">${i.img ? `<img src="${e(i.img)}" alt="">` : ""}<div><b>${e(i.name)}</b><span>${e(i.opts || "")} · Qty ${i.qty}</span></div><span>$${(i.price * i.qty).toFixed(2)}</span></div>`).join("")}</div>
+      <div class="ord-it" style="display:block"><span>Delivering to</span><br>${e(o.name)}, ${e(o.address.line1)}${o.address.line2 ? ", " + e(o.address.line2) : ""}, ${e(o.address.city)} ${e(o.address.state)} ${e(o.address.postcode)}</div></div>
+      <p class="muted" style="margin-top:14px">A confirmation has been sent to ${e(o.email)}. ${zAuth.account ? `You can track it any time in <a class="link-line" href="account.html#orders">My orders</a>.` : ""}</p>`;
+  } catch (err) {}
+}
