@@ -404,8 +404,13 @@ function renderProducts(sel, list) {
 /* ---------- Hero collage ---------- */
 function renderHeroArt() {
   const el = qs("#heroArt"); if (!el) return;
-  const pick = ["z27", "z116", "z31"].map(findProduct).filter(Boolean);
-  el.innerHTML = pick.map((p, k) => `<a class="ha ha${k}" href="product.html?id=${p.id}">${productMedia(p)}<span>${p.name}<b>${money(p.price)}</b></span></a>`).join("");
+  const tote = findProduct("z116");
+  const tiles = [
+    { img: "assets/products/women/draped-jumpsuit-mustard.jpg", label: "The Occasion Edit", cta: "Shop women", href: "shop.html?cat=Women", alt: "Mustard draped jumpsuit" },
+    tote ? { media: productMedia(tote), label: tote.name, cta: money(tote.price), href: `product.html?id=${tote.id}` } : null,
+    { img: "assets/products/hair/cornrow-bob-copper.jpg", label: "Braided Wigs", cta: "Shop hair", href: "shop.html?cat=Hair%20%26%20Wigs&type=Braided%20Wigs", alt: "Copper cornrow braided bob wig" }
+  ].filter(Boolean);
+  el.innerHTML = tiles.map((t, k) => `<a class="ha ha${k}" href="${t.href}">${t.media || `<img class="pimg" src="${t.img}" alt="${t.alt}">`}<span>${t.label}<b>${t.cta}</b></span></a>`).join("");
 }
 
 /* ---------- Hero slideshow ---------- */
