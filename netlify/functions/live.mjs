@@ -47,18 +47,28 @@ async function convFor(s, id, token) {
   return timingSafeEqual(Buffer.from(c.token), Buffer.from(String(token))) ? c : null;
 }
 
-/* Team login tokens: "<expiry>.<hmac>" signed with AGENT_PASSWORD */
+/* Team sign-in. Two ways in:
+   1. Netlify team login — while the site uses Netlify's team login protection, anyone signed in to your
+      Netlify team (context.user) can open the desk without a password.
+   2. AGENT_PASSWORD env var — needed once the site is public.
+   Desk tokens are "<expiry>.<hmac>", signed with a secret kept in Blobs (created automatically). */
+let deskSecret = null;
+async function getSecret(s) {
+  if (deskSecret) return deskSecret;
+  let v = await s.get("config/secret");
+  if (!v) { await s.set("config/secret", randomBytes(32).toString("hex"), { onlyIfNew: true }); v = await s.get("config/secret"); }
+  return (deskSecret = v);
+}
 const sign = (exp, secret) => createHmac("sha256", secret).update("zarell-desk:" + exp).digest("hex");
-function agentOk(req) {
-  const secret = Netlify.env.get("AGENT_PASSWORD");
+async function agentOk(req, s) {
   const tok = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   const [exp, mac] = tok.split(".");
-  if (!secret || !exp || !mac || Number(exp) < now()) return false;
-  const good = sign(exp, secret);
+  if (!exp || !mac || Number(exp) < now()) return false;
+  const good = sign(exp, await getSecret(s));
   return mac.length === good.length && timingSafeEqual(Buffer.from(mac), Buffer.from(good));
 }
 
-export default async (req) => {
+export default async (req, context) => {
   const url = new URL(req.url);
   let body = {};
   if (req.method === "POST") { try { body = await req.json(); } catch { return json({ error: "bad_request" }, 400); } }
@@ -98,15 +108,22 @@ export default async (req) => {
 
     /* ---------- team ---------- */
     if (action === "login") {
-      const secret = Netlify.env.get("AGENT_PASSWORD");
-      if (!secret) return json({ error: "desk_not_configured" }, 503);
-      const pw = String(body.password || "");
-      const ok = pw.length === secret.length && timingSafeEqual(Buffer.from(pw), Buffer.from(secret));
-      if (!ok) return json({ error: "wrong_password" }, 401);
+      const user = context && context.user;            // signed in to the Netlify team (team login protection)
+      let ok = !!(user && user.id);
+      let who = user ? (user.email || "Netlify team") : "";
+      if (!ok && body.password) {
+        const pwSecret = Netlify.env.get("AGENT_PASSWORD");
+        if (!pwSecret) return json({ error: "desk_not_configured" }, 503);
+        const pw = String(body.password);
+        ok = pw.length === pwSecret.length && timingSafeEqual(Buffer.from(pw), Buffer.from(pwSecret));
+        if (!ok) return json({ error: "wrong_password" }, 401);
+        who = "Customer Care";
+      }
+      if (!ok) return json({ error: Netlify.env.get("AGENT_PASSWORD") ? "password_required" : "desk_not_configured" }, 401);
       const exp = String(now() + 12 * 3600_000);
-      return json({ token: `${exp}.${sign(exp, secret)}` });
+      return json({ token: `${exp}.${sign(exp, await getSecret(s))}`, who });
     }
-    if (!agentOk(req)) return json({ error: "unauthorised" }, 401);
+    if (!(await agentOk(req, s))) return json({ error: "unauthorised" }, 401);
 
     if (action === "presence") {
       await s.setJSON("presence/agent", { t: now(), available: body.available !== false });

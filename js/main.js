@@ -402,14 +402,35 @@ function renderProducts(sel, list) {
 
 /* ---------- Hero collage ---------- */
 function renderHeroArt() {
-  const el = qs("#heroArt"); if (!el) return;
-  const tote = findProduct("z115");
-  const tiles = [
-    { img: "assets/products/women/draped-jumpsuit-mustard.jpg", label: "The Occasion Edit", cta: "Shop women", href: "shop.html?cat=Women", alt: "Mustard draped jumpsuit" },
-    tote ? { media: productMedia(tote), label: tote.name, cta: money(tote.price), href: `product.html?id=${tote.id}` } : null,
-    { img: "assets/products/hair/cornrow-bob-copper.jpg", label: "Braided Wigs", cta: "Shop hair", href: "shop.html?cat=Hair%20%26%20Wigs&type=Braided%20Wigs", alt: "Copper cornrow braided bob wig" }
-  ].filter(Boolean);
-  el.innerHTML = tiles.map((t, k) => `<a class="ha ha${k}" href="${t.href}">${t.media || `<img class="pimg" src="${t.img}" alt="${t.alt}">`}<span>${t.label}<b>${t.cta}</b></span></a>`).join("");
+  const root = qs("#heroShow"); if (!root) return;
+  const slides = [...root.querySelectorAll(".hs-slide")], tabs = [...root.querySelectorAll(".hs-nav button")];
+  const DUR = 6500, reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let i = 0, timer = null, paused = false;
+  root.style.setProperty("--hs-dur", DUR + "ms");
+  const go = (n, user) => {
+    slides[i].classList.remove("is-active"); tabs[i].classList.remove("is-active");
+    i = (n + slides.length) % slides.length;
+    slides[i].classList.add("is-active"); tabs[i].classList.add("is-active");
+    slides.forEach((s, k) => s.setAttribute("aria-hidden", k === i ? "false" : "true"));
+    root.classList.toggle("on-dark", slides[i].classList.contains("dark"));
+    restart();
+  };
+  const restart = () => {
+    clearTimeout(timer);
+    tabs.forEach((t) => { const bar = t.querySelector("i"); bar.style.animation = "none"; void bar.offsetWidth; bar.style.animation = ""; });
+    root.classList.toggle("paused", paused || reduce);
+    if (!paused && !reduce) timer = setTimeout(() => go(i + 1), DUR);
+  };
+  tabs.forEach((t, k) => t.addEventListener("click", () => go(k, true)));
+  root.querySelector(".hs-arrow.prev").onclick = () => go(i - 1, true);
+  root.querySelector(".hs-arrow.next").onclick = () => go(i + 1, true);
+  root.addEventListener("mouseenter", () => { paused = true; clearTimeout(timer); root.classList.add("paused"); });
+  root.addEventListener("mouseleave", () => { paused = false; restart(); });
+  let x0 = null;
+  root.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+  root.addEventListener("touchend", (e) => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 45) go(i + (dx < 0 ? 1 : -1), true); x0 = null; });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) clearTimeout(timer); else restart(); });
+  go(0);
 }
 
 /* ---------- Hero slideshow ---------- */

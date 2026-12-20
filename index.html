@@ -15,20 +15,75 @@
 <body data-page="index">
   <div id="site-header"></div>
 
-  <!-- Hero -->
-  <section class="hero2">
-    <div class="container hero2-in">
-      <div class="hero2-copy">
-        <span class="eyebrow">Global designers · New season</span>
-        <h1>Dressed by the world&rsquo;s <em>ateliers</em>.</h1>
-        <p>Dresses, occasionwear, bags, shoes, sunglasses, jewellery and hair from designers across Europe, the UK, the USA and Africa, curated by an Australian-based fashion house.</p>
-        <div class="hero-cta">
-          <a class="btn" href="shop.html?cat=New In">Shop New In</a>
-          <a class="btn btn--ghost" href="capsule.html">Get styled</a>
+  <!-- Hero slideshow -->
+  <section class="hs" id="heroShow" aria-roledescription="carousel" aria-label="Featured collections">
+    <div class="hs-track">
+      <article class="hs-slide hs-s1 is-active" aria-roledescription="slide" aria-label="1 of 4">
+        <div class="container hs-grid">
+          <div class="hs-copy">
+            <span class="hs-eye">The Occasion Edit · New season</span>
+            <h1>Own every <em>occasion</em>.</h1>
+            <p>Statement jumpsuits, gowns and sets for weddings, birthdays and nights out, from designers around the world.</p>
+            <div class="hs-cta"><a class="btn" href="shop.html?cat=Dresses">Shop dresses</a><a class="btn btn--ghost" href="shop.html?cat=Women">Shop women</a></div>
+          </div>
+          <div class="hs-media">
+            <div class="hs-img hs-main"><img src="assets/products/women/draped-jumpsuit-mustard.jpg" alt="Model in a mustard draped jumpsuit"></div>
+            <a class="hs-float hs-f1" href="shop.html?cat=Wedding&type=Asoebi%20Dresses"><span class="hs-tag">Trending</span><b>Asoebi &amp; wedding guest</b><small>Shop the edit →</small></a>
+          </div>
         </div>
-        <div class="hero2-origins"><span>Europe</span><span>United Kingdom</span><span>USA</span><span>Africa</span></div>
-      </div>
-      <div class="hero2-art" id="heroArt"></div>
+      </article>
+      <article class="hs-slide hs-s2" aria-roledescription="slide" aria-label="2 of 4">
+        <div class="container hs-grid">
+          <div class="hs-copy">
+            <span class="hs-eye">New in · Handbags</span>
+            <h1>Bags from <em>$55</em>.</h1>
+            <p>Structured satchels, tote sets and bucket bags in 20 colours. Small $55 · Medium $60 · Large $75.</p>
+            <div class="hs-cta"><a class="btn" href="shop.html?cat=Bags">Shop bags</a><a class="btn btn--ghost" href="shop.html?cat=Bags&type=Small%20Bags">Small bags $55</a></div>
+          </div>
+          <div class="hs-media">
+            <div class="hs-img hs-main"><img src="assets/products/bags/colourblock-mint.jpg" alt="Mint and navy colour-block satchel"></div>
+            <a class="hs-float hs-f2" href="product.html?id=z110"><img src="assets/products/bags/satchel-whip-lilac.jpg" alt=""><span><b>Whipstitch Satchel</b><small>4 colours · $55</small></span></a>
+            <a class="hs-float hs-f3" href="product.html?id=z112"><img src="assets/products/bags/scarf-set-burgundy.jpg" alt=""><span><b>Scarf-Tie Set</b><small>5 colours · $60</small></span></a>
+          </div>
+        </div>
+      </article>
+      <article class="hs-slide hs-s3 dark" aria-roledescription="slide" aria-label="3 of 4">
+        <div class="container hs-grid">
+          <div class="hs-copy">
+            <span class="hs-eye">Hair &amp; Wigs</span>
+            <h1>Braids, <em>beautifully</em> done.</h1>
+            <p>Ready-to-wear braided, weavon and lace wigs. Protective styles without the hours in the chair.</p>
+            <div class="hs-cta"><a class="btn" href="shop.html?cat=Hair%20%26%20Wigs&type=Braided%20Wigs">Shop braided wigs</a><a class="btn btn--light" href="shop.html?cat=Hair%20%26%20Wigs">All hair</a></div>
+          </div>
+          <div class="hs-media">
+            <div class="hs-img hs-main"><img src="assets/products/hair/cornrow-bob-copper.jpg" alt="Copper cornrow braided bob wig"></div>
+            <div class="hs-float hs-f4"><span class="hs-tag">Ready to wear</span><b>Knotless · Cornrow · Bob</b></div>
+          </div>
+        </div>
+      </article>
+      <article class="hs-slide hs-s4" aria-roledescription="slide" aria-label="4 of 4">
+        <div class="container hs-grid">
+          <div class="hs-copy">
+            <span class="hs-eye">Gift-ready · Free express shipping over $250</span>
+            <h1>Pick your <em>colour</em>.</h1>
+            <p>Every set comes with its matching wallet or pouch and a detachable strap, beautifully packed and delivered across Australia.</p>
+            <div class="hs-cta"><a class="btn" href="shop.html?cat=New%20In">Shop new in</a><a class="btn btn--ghost" href="capsule.html">Get styled</a></div>
+          </div>
+          <div class="hs-media hs-trio">
+            <div class="hs-img"><img src="assets/products/bags/scarf-set-navy.jpg" alt="Navy satchel and wallet set"></div>
+            <div class="hs-img"><img src="assets/products/bags/tote-clutch-camel.jpg" alt="Camel tote and clutch set"></div>
+            <div class="hs-img"><img src="assets/products/bags/satchel-whip-scarlet.jpg" alt="Scarlet whipstitch satchel"></div>
+          </div>
+        </div>
+      </article>
+    </div>
+    <button class="hs-arrow prev" type="button" aria-label="Previous slide">‹</button>
+    <button class="hs-arrow next" type="button" aria-label="Next slide">›</button>
+    <div class="container hs-nav" role="tablist">
+      <button class="is-active" role="tab" aria-label="Occasion Edit"><span>01</span>Occasion Edit<i></i></button>
+      <button role="tab" aria-label="Bags"><span>02</span>Bags from $55<i></i></button>
+      <button role="tab" aria-label="Braided wigs"><span>03</span>Braided Wigs<i></i></button>
+      <button role="tab" aria-label="New in"><span>04</span>Pick your colour<i></i></button>
     </div>
   </section>
 

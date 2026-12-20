@@ -105,7 +105,7 @@
     try {
       const r = await fetch("/api/live", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "login", password: $("#pw").value }) });
       const j = await r.json();
-      if (r.status === 503) return ($("#err").textContent = "The desk isn't set up yet: add an AGENT_PASSWORD environment variable in Netlify and redeploy.");
+      if (r.status === 503) return ($("#err").textContent = "Password sign-in isn't set up yet: add an AGENT_PASSWORD environment variable in Netlify and redeploy, or open this page while signed in to Netlify.");
       if (!r.ok) return ($("#err").textContent = "That password isn't right.");
       token = j.token; sessionStorage.setItem("zarell_desk", token); start();
     } catch (err) { $("#err").textContent = "Couldn't reach the server. Please try again."; }
@@ -165,7 +165,15 @@
     } catch (e) {}
     chatTimer = setTimeout(pollConv, 2500);
   }
-  if (token) start();
+  // Signed in to your Netlify team? Open the desk straight away, no password needed.
+  async function autoLogin() {
+    try {
+      const r = await fetch("/api/live", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "login" }) });
+      if (r.ok) { const j = await r.json(); token = j.token; sessionStorage.setItem("zarell_desk", token); start(); return; }
+    } catch (e) {}
+    $("#login").hidden = false;
+  }
+  if (token) start(); else { $("#login").hidden = true; autoLogin(); }
 })();
 </script>
 </body>

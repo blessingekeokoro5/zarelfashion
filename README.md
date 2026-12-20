@@ -30,7 +30,8 @@ To use a real photo, add `img: "assets/products/your-photo.jpg"` to that product
 
 ## Live chat (built in)
 - Shoppers tap **Live chat** in the chat window. If a team member is online they chat in real time; if not, they're offered a ticket.
-- Team desk: **/care-desk.html** (not linked anywhere, hidden from search engines). Sign in with the desk password.
+- Team desk: **/care-desk.html** (not linked anywhere, hidden from search engines). While the site uses Netlify team login,
+  it opens automatically for anyone signed in to your Netlify team. Once the site is public, set `AGENT_PASSWORD` and sign in with it.
   You show as *online* while the desk is open and set to **Available**; switch to **Away** or close it to go offline.
 - Set it up: Netlify → Environment variables → add `AGENT_PASSWORD` (choose a strong password, scope: Functions) → redeploy.
 - Server: `netlify/functions/live.mjs` (`/api/live`), chats stored in Netlify Blobs store `livechat`.
