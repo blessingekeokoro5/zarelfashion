@@ -169,6 +169,11 @@ function productArt(p, hex) {
 
 /* Media block used everywhere a product image appears */
 function productMedia(p, hex) {
+  const withImg = (p.colours || []).filter((c) => c.img);
+  if (withImg.length) {
+    const c = withImg.find((x) => x.hex === hex) || withImg[0];
+    return `<img class="pimg" src="${c.img}" alt="${p.name}${c.name ? " in " + c.name : ""}" loading="lazy">`;
+  }
   if (p.img) return `<img class="pimg" src="${p.img}" alt="${p.name}" loading="lazy">`;
   return productArt(p, hex);
 }

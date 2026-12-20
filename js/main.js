@@ -136,7 +136,7 @@ function buildHeader() {
   const catRow = GENDERS.map((g) => `<li class="cat-item"><a href="${catUrl(g)}">${g} <span class="cc">▾</span></a>${catDropdown(g)}</li>`).join("")
     + `<li class="cat-item"><a href="${catUrl("Dresses")}">Dresses <span class="cc">▾</span></a>${dressDropdown()}</li>`
     + `<li class="cat-item"><a href="${catUrl("Wedding")}">Wedding <span class="cc">▾</span></a>${subDropdown("Wedding", "Shop Wedding")}</li>`
-    + SHOP_CATS.map((c) => `<li class="cat-item"><a href="${catUrl(c)}">${c}</a></li>`).join("")
+    + SHOP_CATS.map((c) => SUBTYPES[c] ? `<li class="cat-item"><a href="${catUrl(c)}">${c} <span class="cc">▾</span></a>${subDropdown(c, "Shop " + c)}</li>` : `<li class="cat-item"><a href="${catUrl(c)}">${c}</a></li>`).join("")
     + `<li class="cat-item"><a href="${catUrl("Jewellery")}">Jewellery <span class="cc">▾</span></a>${subDropdown("Jewellery", "Shop Jewellery")}</li>`
     + `<li class="cat-item"><a href="${catUrl("Hair & Wigs")}">Hair &amp; Wigs <span class="cc">▾</span></a>${subDropdown("Hair & Wigs", "Shop Hair")}</li>`;
   const brands = (typeof BRANDS !== "undefined") ? BRANDS : [];
@@ -157,9 +157,9 @@ function buildHeader() {
           <li class="m-sub-h">By Style</li>${DRESS_STYLES.map((t) => `<li><a href="${dressUrl("style", t)}">${t}</a></li>`).join("")}
           <li class="m-sub-h">By Length</li>${DRESS_LENGTHS.map((l) => `<li><a href="${dressUrl("length", l)}">${l}</a></li>`).join("")}
         </ul></li>
-      ${["Wedding", "Jewellery", "Hair & Wigs"].map((c) => `<li class="m-acc"><div class="m-acc-head"><a href="${catUrl(c)}">${c}</a><button type="button" class="m-chev" onclick="zToggle(this)">▾</button></div>
+      ${["Wedding", "Bags", "Jewellery", "Hair & Wigs"].map((c) => `<li class="m-acc"><div class="m-acc-head"><a href="${catUrl(c)}">${c}</a><button type="button" class="m-chev" onclick="zToggle(this)">▾</button></div>
         <ul class="m-acc-body">${SUBTYPES[c].map((t) => `<li><a href="${typeUrl(c, t)}">${t}</a></li>`).join("")}</ul></li>`).join("")}
-      ${SHOP_CATS.map((c) => `<li><a href="${catUrl(c)}">${c}</a></li>`).join("")}
+      ${SHOP_CATS.filter((c) => !SUBTYPES[c]).map((c) => `<li><a href="${catUrl(c)}">${c}</a></li>`).join("")}
       <li><a class="sale" href="shop.html?cat=Sale">Sale</a></li>
       <li><a href="about.html">About</a></li>
       <li><a href="contact.html">Customer Care</a></li>
@@ -405,7 +405,7 @@ function renderProducts(sel, list) {
 /* ---------- Hero collage ---------- */
 function renderHeroArt() {
   const el = qs("#heroArt"); if (!el) return;
-  const pick = ["z27", "z06", "z31"].map(findProduct).filter(Boolean);
+  const pick = ["z27", "z116", "z31"].map(findProduct).filter(Boolean);
   el.innerHTML = pick.map((p, k) => `<a class="ha ha${k}" href="product.html?id=${p.id}">${productMedia(p)}<span>${p.name}<b>${money(p.price)}</b></span></a>`).join("");
 }
 
@@ -677,7 +677,7 @@ function renderProductPage() {
 function pdpSetColour(name, btn) {
   const p = findProduct(new URLSearchParams(location.search).get("id"));
   const c = p && (p.colours || []).find((x) => x.name === name);
-  const m = qs("#pdpMedia"); if (m && p && c && !p.img) m.innerHTML = productArt(p, c.hex);
+  const m = qs("#pdpMedia"); if (m && p && c && !p.img) m.innerHTML = productMedia(p, c.hex);
   pdpColour = name; const l = qs("#pdpColour"); if (l) l.textContent = name; document.querySelectorAll(".opt-sw").forEach((s) => s.classList.remove("active")); btn.classList.add("active"); }
 function pdpSetSize(s, btn) { pdpSize = s; document.querySelectorAll(".opt-row .opt").forEach((b) => b.classList.remove("active")); btn.classList.add("active"); }
 function pdpChangeQty(d) { pdpQty = Math.max(1, pdpQty + d); qs("#pdpQty").textContent = pdpQty; }

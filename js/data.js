@@ -23,6 +23,7 @@ const CATEGORIES = ["Women", "Men", "Dresses", "Wedding", "Bubu Gowns", "Bags", 
 /* Sub-categories shown as filter chips (shop.html?cat=…&type=…) */
 const SUBTYPES = {
   "Wedding": ["Wedding Dresses", "Asoebi Dresses", "Bridal Accessories"],
+  "Bags": ["Small Bags", "Medium Bags", "Large Bags"],
   "Jewellery": ["Earrings", "Necklaces", "Bracelets", "Rings"],
   "Hair & Wigs": ["Braided Wigs", "Weavon Wigs", "Lace Wigs", "Closure Wigs", "Bundles"]
 };
@@ -35,6 +36,35 @@ const DRESS_LENGTHS = ["Mini", "Midi", "Maxi", "Gown"];
 /* Placeholder catalogue — swap for real products & photography.
    ph = gradient placeholder (p1–p8). isNew → "New In". was → "On Sale". */
 const PRODUCTS = [
+
+  /* --- Bags (real stock · Small $55 · Medium $60 · Large $75) --- */
+  { id: "z110", name: "Whipstitch Top-Handle Satchel", cat: "Bags", type: "Small Bags", price: 55, isNew: true,
+    colours: [{ name: "Tan", hex: "#a6602e", img: "assets/products/bags/satchel-whip-tan.jpg" }, { name: "Mocha", hex: "#7a5330", img: "assets/products/bags/satchel-whip-mocha.jpg" }, { name: "Scarlet", hex: "#d4262b", img: "assets/products/bags/satchel-whip-scarlet.jpg" }, { name: "Lilac", hex: "#c9b3e6", img: "assets/products/bags/satchel-whip-lilac.jpg" }], sizes: ["Small"],
+    desc: "A structured top-handle satchel with contrast whipstitch edges and a fold-over flap detail. Comes with a detachable shoulder strap." },
+  { id: "z111", name: "Mini Lock Top-Handle Bag", cat: "Bags", type: "Small Bags", price: 55, isNew: true,
+    colours: [{ name: "Tan", hex: "#c98d5a", img: "assets/products/bags/mini-lock-tan.jpg" }], sizes: ["Small"],
+    desc: "A neat top-handle bag with a rounded flap and polished turn-lock, sized for the essentials." },
+  { id: "z112", name: "Scarf-Tie Satchel & Wallet Set", cat: "Bags", type: "Medium Bags", price: 60, isNew: true,
+    colours: [{ name: "Cream", hex: "#ddd3c2", img: "assets/products/bags/scarf-set-cream.jpg" }, { name: "Burgundy", hex: "#6e2632", img: "assets/products/bags/scarf-set-burgundy.jpg" }, { name: "Navy", hex: "#2e3d63", img: "assets/products/bags/scarf-set-navy.jpg" }, { name: "Black", hex: "#1d1d1f", img: "assets/products/bags/scarf-set-black.jpg" }, { name: "Camel", hex: "#a07a45", img: "assets/products/bags/scarf-set-camel.jpg" }], sizes: ["Medium"],
+    desc: "A polished satchel finished with a silk-look scarf, plus a matching zip wallet and detachable shoulder strap." },
+  { id: "z113", name: "Bucket Bag with Pouch", cat: "Bags", type: "Medium Bags", price: 60, isNew: true,
+    colours: [{ name: "Forest", hex: "#3c4a42", img: "assets/products/bags/bucket-forest.jpg" }, { name: "Chocolate", hex: "#5a4337", img: "assets/products/bags/bucket-chocolate.jpg" }], sizes: ["Medium"],
+    desc: "A soft-structured bucket bag with a front buckle detail, matching pouch and detachable shoulder strap." },
+  { id: "z114", name: "Two-Piece Frame Bag Set", cat: "Bags", type: "Medium Bags", price: 60, isNew: true,
+    colours: [{ name: "Beige & Tan", hex: "#d8c3a0", img: "assets/products/bags/frame-set-beige.jpg" }], sizes: ["Medium"],
+    desc: "A two-tone frame handbag paired with a matching flap shoulder bag, two looks in one set." },
+  { id: "z115", name: "Colour-Block Satchel", cat: "Bags", type: "Medium Bags", price: 60, isNew: true,
+    colours: [{ name: "Mint & Navy", hex: "#a9c6c2", img: "assets/products/bags/colourblock-mint.jpg" }], sizes: ["Medium"],
+    desc: "A sculpted satchel in mint with navy colour-block panels, with a matching mini pouch and detachable strap." },
+  { id: "z116", name: "Tote & Clutch Set with Scarf", cat: "Bags", type: "Large Bags", price: 75, isNew: true,
+    colours: [{ name: "Slate", hex: "#5d6875", img: "assets/products/bags/tote-clutch-slate.jpg" }, { name: "Camel", hex: "#c49a6c", img: "assets/products/bags/tote-clutch-camel.jpg" }, { name: "Mocha", hex: "#7b5b49", img: "assets/products/bags/tote-clutch-mocha.jpg" }], sizes: ["Large"],
+    desc: "A roomy structured tote with a printed scarf, matching slim clutch and detachable shoulder strap." },
+  { id: "z117", name: "Tote & Pouch Set", cat: "Bags", type: "Large Bags", price: 75, isNew: true,
+    colours: [{ name: "Tan", hex: "#c49460", img: "assets/products/bags/tote-pouch-tan.jpg" }, { name: "Mint & Navy", hex: "#9fbcbc", img: "assets/products/bags/tote-pouch-mint.jpg" }], sizes: ["Large"],
+    desc: "A generous two-tone tote with a matching zip pouch and detachable shoulder strap, made for busy days." },
+  { id: "z118", name: "Shopper Tote", cat: "Bags", type: "Large Bags", price: 75, isNew: true,
+    colours: [{ name: "Cream", hex: "#ece2c4", img: "assets/products/bags/shopper-cream.jpg" }], sizes: ["Large"],
+    desc: "A spacious textured tote with long shoulder handles, matching pouch and detachable strap." },
   { id: "z01", name: "Double-Breasted Wool Coat", cat: "Women", brand: "Aurélie", price: 1290, ph: "p1", isNew: true,
     colours: [{ name: "Camel", hex: "#b08968" }, { name: "Black", hex: "#17150f" }], sizes: ["6", "8", "10", "12", "14"],
     desc: "An impeccably tailored coat in Italian wool, the piece your wardrobe is built around." },
@@ -50,9 +80,6 @@ const PRODUCTS = [
   { id: "z05", name: "Pleated Wool Trousers", cat: "Women", brand: "Marlowe", price: 420, ph: "p5",
     colours: [{ name: "Ink", hex: "#17150f" }, { name: "Stone", hex: "#c9bfae" }], sizes: ["6", "8", "10", "12", "14"],
     desc: "A high-waisted, fluid trouser with a clean, confident line." },
-  { id: "z06", name: "Structured Leather Tote", cat: "Bags", brand: "Moreau", price: 1450, ph: "p6", isNew: true,
-    colours: [{ name: "Tan", hex: "#a9743f" }, { name: "Black", hex: "#17150f" }],
-    desc: "Full-grain calfskin, hand-finished. An heirloom carry that ages beautifully." },
   { id: "z07", name: "Wide-Leg Tailored Pant", cat: "Women", brand: "Vesper", price: 380, ph: "p7",
     colours: [{ name: "Charcoal", hex: "#2e2a24" }, { name: "Cream", hex: "#efe9df" }], sizes: ["6", "8", "10", "12", "14"],
     desc: "Impeccable drape with a striking wide leg, tailoring, reimagined." },
@@ -65,15 +92,9 @@ const PRODUCTS = [
   { id: "z10", name: "Belted Trench Coat", cat: "Women", brand: "Aurélie", price: 890, ph: "p3", isNew: true,
     colours: [{ name: "Sand", hex: "#d9cbb3" }, { name: "Ink", hex: "#17150f" }], sizes: ["6", "8", "10", "12", "14"],
     desc: "The trench, elevated, in water-resistant cotton gabardine." },
-  { id: "z12", name: "The Mini Top-Handle", cat: "Bags", brand: "Vesper", price: 980, ph: "p5",
-    colours: [{ name: "Bone", hex: "#efe9df" }, { name: "Black", hex: "#17150f" }],
-    desc: "A structured mini with a sculptural handle, day into night." },
   { id: "z14", name: "Heeled Leather Sandal", cat: "Shoes", brand: "Vesper", price: 490, ph: "p6",
     colours: [{ name: "Black", hex: "#17150f" }, { name: "Nude", hex: "#dcc4ad" }], sizes: ["37", "38", "39", "40", "41"],
     desc: "A sculptural block heel in nappa leather, all-evening comfort." },
-  { id: "z15", name: "Waxed Canvas Weekender", cat: "Bags", brand: "Moreau", price: 720, ph: "p4",
-    colours: [{ name: "Olive", hex: "#6b6b47" }, { name: "Tan", hex: "#a9743f" }],
-    desc: "Waxed canvas with bridle-leather trims, made for the long weekend." },
   { id: "z16", name: "Minimalist Leather Sneaker", cat: "Shoes", brand: "Hudson & Co", price: 350, was: 450, ph: "p8",
     colours: [{ name: "White", hex: "#f2ece0" }, { name: "Stone", hex: "#c9bfae" }], sizes: ["37", "38", "39", "40", "41", "42", "43"],
     desc: "A clean Italian leather sneaker, luxury for everyday." },
@@ -291,9 +312,9 @@ const BRAND_REGIONS = ["Europe", "UK", "USA", "Africa"];
 
 /* Curated outfits (for "Shop the Look") */
 const LOOKS = [
-  { id: "look1", title: "The Off-Duty Edit", ph: "p1", items: ["z01", "z07", "z06", "z09"] },
-  { id: "look2", title: "Evening, Refined", ph: "p2", items: ["z02", "z12", "z14"] },
-  { id: "look3", title: "Weekend Tailoring", ph: "p3", items: ["z03", "z08", "z15", "z49"] }
+  { id: "look1", title: "The Off-Duty Edit", ph: "p1", items: ["z01", "z07", "z116", "z09"] },
+  { id: "look2", title: "Evening, Refined", ph: "p2", items: ["z02", "z110", "z14"] },
+  { id: "look3", title: "Weekend Tailoring", ph: "p3", items: ["z03", "z08", "z117", "z49"] }
 ];
 
 /* Rotating announcement bar */
