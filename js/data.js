@@ -12,7 +12,7 @@ const ZAREL = {
   // shoppers are asked to raise a ticket instead. tidioKey = your Tidio public key (Tidio › Settings › Developer).
   location: "Australia",
   currency: "AUD",
-  freeShipOver: 250,
+  freeShipOver: 2500,
   socials: { instagram: "#", tiktok: "#", facebook: "#" },  // ← paste your profile links here
   formAccessKey: ""  // ← add your Web3Forms access key for contact/newsletter delivery
 };
@@ -320,7 +320,7 @@ const LOOKS = [
 /* Rotating announcement bar */
 const ANNOUNCEMENTS = [
   "Australian-based luxury fashion house",
-  "Complimentary express shipping over $250",
+  "Complimentary express shipping over $2,500",
   "Australia Post within Australia · DHL outside Australia",
   "New In has arrived — discover the latest",
   "30-day returns · signature gift packaging"

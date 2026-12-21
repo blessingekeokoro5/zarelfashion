@@ -62,7 +62,7 @@ To use a real photo, add `img: "assets/products/your-photo.jpg"` to that product
 | `AUTH_SECRET` | Optional: signing secret for customer logins (auto-created if not set) |
 
 ## Checkout (Stripe)
-- `checkout.html` → contact, Australian delivery address, express shipping ($12, free over $250) → Stripe's secure payment page.
+- `checkout.html` → contact, Australian delivery address, express shipping ($12, free over $2,500) → Stripe's secure payment page.
 - `netlify/functions/checkout.mjs` (`/api/checkout`) creates the Stripe Checkout Session with prices from `js/data.js`, saves the order,
   and on return (`order-success.html`) confirms payment with Stripe, marks it paid and emails the customer + Customer Care.
 

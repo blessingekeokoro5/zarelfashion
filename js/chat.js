@@ -44,7 +44,7 @@
   }
   function localReply(q) {
     const t = q.toLowerCase();
-    const freeOver = (typeof ZAREL !== "undefined" && ZAREL.freeShipOver) || 250;
+    const freeOver = (typeof ZAREL !== "undefined" && ZAREL.freeShipOver) || 2500;
     const R = (text, handoff) => ({ text, handoff: !!handoff });
     if (/\b(hi|hello|hey|good (morning|afternoon|evening))\b/.test(t) && t.length < 25)
       return R("Hello and welcome to Zarel! I can help you find a piece, or answer questions about shipping, returns and sizing. What are you shopping for today?");
@@ -57,7 +57,7 @@
     if (/where.*(you|store|based|located)|australia|local|authentic|genuine/.test(t))
       return R("Zarel is an Australian-based fashion house. We hand-pick pieces from designers around the world and look after every order ourselves. [Our promise](about.html#our-promise)");
     if (/ship|deliver|postage|how long|arrive/.test(t))
-      return R(`We ship with Australia Post within Australia: free express shipping on orders over $${freeOver}, otherwise $12. Outside Australia we ship with DHL, so please ask our team for a quote before ordering. You will be notified by email how your parcel will be delivered.`);
+      return R(`We ship with Australia Post within Australia: free express shipping on orders over $${freeOver.toLocaleString("en-AU")}, otherwise $12. Outside Australia we ship with DHL, so please ask our team for a quote before ordering. You will be notified by email how your parcel will be delivered.`);
     if (/return|exchange|change my mind/.test(t))
       return R("You can return unworn pieces within 30 days. Our team will arrange it for you.", true);
     if (/(wig|braid|hair|lace|frontal)/.test(t) && /(care|wash|clean|store|storage|install|tutorial|how (do|to)|dry|detangle|maintain|blog|tips)/.test(t))

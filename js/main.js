@@ -3,7 +3,7 @@
    ============================================================ */
 
 /* ---------- Helpers ---------- */
-const money = (n) => "$" + Number(n || 0).toFixed(Number(n) % 1 ? 2 : 0);
+const money = (n) => { const v = Number(n || 0), d = v % 1 ? 2 : 0; return "$" + v.toLocaleString("en-AU", { minimumFractionDigits: d, maximumFractionDigits: d }); };
 const findProduct = (id) => (typeof PRODUCTS !== "undefined") && PRODUCTS.find((p) => p.id === id);
 const qs = (s, el = document) => el.querySelector(s);
 
