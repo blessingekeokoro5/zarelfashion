@@ -5,6 +5,9 @@
 /* ---------- Helpers ---------- */
 const money = (n) => { const v = Number(n || 0), d = v % 1 ? 2 : 0; return "$" + v.toLocaleString("en-AU", { minimumFractionDigits: d, maximumFractionDigits: d }); };
 const findProduct = (id) => (typeof PRODUCTS !== "undefined") && PRODUCTS.find((p) => p.id === id);
+/* Some pieces cost more in a bigger size or lace cap: p.prices = { "Full lace": 590 } */
+const priceFor = (p, size) => (p.prices && p.prices[size]) || p.price;
+const priceVaries = (p) => !!p.prices && new Set(Object.values(p.prices)).size > 1;
 const qs = (s, el = document) => el.querySelector(s);
 
 /* ---------- Cart (localStorage) ---------- */
@@ -25,7 +28,7 @@ function addToCart(id, qty, colour, size) {
   const key = lineKey(id, colour, size);
   const line = cart.find((i) => lineKey(i.id, i.colour, i.size) === key);
   if (line) line.qty += qty;
-  else cart.push({ id: p.id, name: p.name, price: p.price, cat: p.cat, ph: p.ph, colour: colour || "", size: size || "", qty });
+  else cart.push({ id: p.id, name: p.name, price: priceFor(p, size), cat: p.cat, ph: p.ph, colour: colour || "", size: size || "", qty });
   saveCart(cart);
   openMiniBag(p, colour, size);
 }
@@ -39,7 +42,7 @@ function openMiniBag(p, colour, size) {
   const c = (p.colours || []).find((x) => x.name === colour);
   d.innerHTML = `<div class="mb-shade"></div><aside class="mb-panel" role="dialog" aria-label="Added to your bag">
     <div class="mb-head"><b>✓ Added to your bag</b><button class="mb-x" aria-label="Close">×</button></div>
-    <div class="mb-item"><div class="mb-thumb">${productMedia(p, c && c.hex)}</div><div><b>${p.name}</b><small>${[colour, size].filter(Boolean).join(" · ")}</small><span>${money(p.price)}</span></div></div>
+    <div class="mb-item"><div class="mb-thumb">${productMedia(p, c && c.hex)}</div><div><b>${p.name}</b><small>${[colour, size].filter(Boolean).join(" · ")}</small><span>${money(priceFor(p, size))}</span></div></div>
     ${shipProgress(cartTotal())}
     <div class="summary-row"><span>Bag subtotal (${cartCount()} ${cartCount() === 1 ? "item" : "items"})</span><b>${money(cartTotal())}</b></div>
     <a class="btn btn--block" href="checkout.html">Checkout</a>
@@ -419,7 +422,7 @@ function productCard(p) {
   const badge = p.isNew ? '<span class="badge">New In</span>' : (onSale ? '<span class="badge sale">Sale</span>' : "");
   const save = onSale ? `<span class="save">-${Math.round((1 - p.price / p.was) * 100)}%</span>` : "";
   const sw = (p.colours || []).slice(0, 5).map((c) => `<span class="swatch" title="${c.name}" style="background:${c.hex}"></span>`).join("");
-  const price = onSale ? `<span class="now">${money(p.price)}</span> <s>${money(p.was)}</s>` : money(p.price);
+  const price = onSale ? `<span class="now">${money(p.price)}</span> <s>${money(p.was)}</s>` : (priceVaries(p) ? "From " : "") + money(p.price);
   return `<a class="card reveal" href="product.html?id=${p.id}">
     <div class="card-media">${badge}${save}
       <button class="wish-btn ${isWished(p.id) ? "on" : ""}" data-wish="${p.id}" aria-label="Save to wishlist" onclick="toggleWish('${p.id}', this, event)">${ICONS.heart}</button>
@@ -673,7 +676,7 @@ function addLook(id) {
     const size = (p.sizes && p.sizes[0]) || "";
     const key = lineKey(p.id, colour, size);
     const line = cart.find((i) => lineKey(i.id, i.colour, i.size) === key);
-    if (line) line.qty += 1; else cart.push({ id: p.id, name: p.name, price: p.price, cat: p.cat, ph: p.ph, colour, size, qty: 1 });
+    if (line) line.qty += 1; else cart.push({ id: p.id, name: p.name, price: priceFor(p, size), cat: p.cat, ph: p.ph, colour, size, qty: 1 });
   });
   saveCart(cart); showToast("Full look added to your bag ✦");
 }
@@ -758,9 +761,9 @@ function renderProductPage() {
   pdpColour = p.colours && p.colours.length ? p.colours[0].name : null;
   pdpSize = p.sizes && p.sizes.length ? p.sizes[0] : null;
   const onSale = p.was && p.was > p.price;
-  const price = onSale ? `${money(p.price)} <s>${money(p.was)}</s>` : money(p.price);
+  const price = onSale ? `${money(p.price)} <s>${money(p.was)}</s>` : money(priceFor(p, pdpSize));
   const colours = (p.colours || []).map((c, i) => `<button class="opt-sw ${i === 0 ? "active" : ""}" style="background:${c.hex}" title="${c.name}" onclick="pdpSetColour('${c.name.replace(/'/g, "\\'")}', this)"></button>`).join("");
-  const sizes = (p.sizes || []).map((s, i) => `<button class="opt ${i === 0 ? "active" : ""}" onclick="pdpSetSize('${s}', this)">${s}</button>`).join("");
+  const sizes = (p.sizes || []).map((s, i) => `<button class="opt ${i === 0 ? "active" : ""}" onclick="pdpSetSize('${s.replace(/"/g, "&quot;")}', this)">${s}</button>`).join("");
   wrap.innerHTML = `
     <div class="pdp">
       <div class="pdp-media" id="pdpMedia">${productMedia(p)}</div>
@@ -770,7 +773,7 @@ function renderProductPage() {
         <div class="price">${price}</div>
         <p class="pdp-lead">${p.desc || ""}</p>
         ${colours ? `<div class="opt-label">Colour: <strong id="pdpColour">${pdpColour}</strong></div><div class="opt-row">${colours}</div>` : ""}
-        ${sizes ? `<div class="opt-label">Size <a class="sg-link" href="size-guide.html#${sizeGuideAnchor(p)}">Size guide</a></div><div class="opt-row">${sizes}</div>` : ""}
+        ${sizes ? `<div class="opt-label">${/ Wigs$/.test(p.type || "") && !/"/.test(p.sizes.join("")) ? "Cap or length" : "Size"} <a class="sg-link" href="size-guide.html#${sizeGuideAnchor(p)}">Size guide</a></div><div class="opt-row">${sizes}</div>` : ""}
         <div class="pdp-buy">
           <div class="qty"><button onclick="pdpChangeQty(-1)">−</button><span id="pdpQty">1</span><button onclick="pdpChangeQty(1)">+</button></div>
           <button class="btn" id="pdpAdd" onclick="addToCart('${p.id}', pdpQty, pdpColour, pdpSize)">Add to bag</button>
@@ -816,7 +819,10 @@ function pdpSetColour(name, btn) {
   const c = p && (p.colours || []).find((x) => x.name === name);
   const m = qs("#pdpMedia"); if (m && p && c && !p.img) m.innerHTML = productMedia(p, c.hex);
   pdpColour = name; const l = qs("#pdpColour"); if (l) l.textContent = name; document.querySelectorAll(".opt-sw").forEach((s) => s.classList.remove("active")); btn.classList.add("active"); }
-function pdpSetSize(s, btn) { pdpSize = s; document.querySelectorAll(".opt-row .opt").forEach((b) => b.classList.remove("active")); btn.classList.add("active"); }
+function pdpSetSize(s, btn) { pdpSize = s;
+  const p = findProduct(new URLSearchParams(location.search).get("id"));
+  if (p && p.prices) document.querySelectorAll("#pdpWrap .price, #pdpSticky span").forEach((x) => (x.textContent = money(priceFor(p, s))));
+  document.querySelectorAll(".opt-row .opt").forEach((b) => b.classList.remove("active")); btn.classList.add("active"); }
 function pdpChangeQty(d) { pdpQty = Math.max(1, pdpQty + d); qs("#pdpQty").textContent = pdpQty; }
 
 /* ---------- Page: Cart ---------- */
@@ -976,7 +982,7 @@ function capAddAll(ids) {
     const colour = (p.colours && p.colours[0] && p.colours[0].name) || "", size = (p.sizes && p.sizes[0]) || "";
     const key = lineKey(p.id, colour, size);
     const line = cart.find((i) => lineKey(i.id, i.colour, i.size) === key);
-    if (line) line.qty += 1; else cart.push({ id: p.id, name: p.name, price: p.price, cat: p.cat, ph: p.ph, colour, size, qty: 1 });
+    if (line) line.qty += 1; else cart.push({ id: p.id, name: p.name, price: priceFor(p, size), cat: p.cat, ph: p.ph, colour, size, qty: 1 });
   });
   saveCart(cart); showToast("Capsule added to your bag ✦");
 }

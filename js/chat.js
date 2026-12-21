@@ -28,7 +28,7 @@
 
   function catalogText() {
     if (typeof PRODUCTS === "undefined") return "";
-    return PRODUCTS.map((p) => `${p.id} | ${p.name} | ${p.cat}${p.type ? "/" + p.type : ""}${p.style ? " | style: " + p.style : ""}${p.length ? " " + p.length : ""}${p.occasion ? " | occasions: " + p.occasion.join(", ") : ""} | ${p.brand || ""} | $${p.price}${p.was ? " (was $" + p.was + ")" : ""}${p.isNew ? " | new" : ""} | colours: ${(p.colours || []).map((c) => c.name).join(", ")}${p.sizes ? " | sizes: " + p.sizes.join(", ") : ""}`).join("\n");
+    return PRODUCTS.map((p) => `${p.id} | ${p.name} | ${p.cat}${p.type ? "/" + p.type : ""}${p.style ? " | style: " + p.style : ""}${p.length ? " " + p.length : ""}${p.occasion ? " | occasions: " + p.occasion.join(", ") : ""} | ${p.brand || ""} | ${p.prices ? "from " : ""}$${p.price}${p.was ? " (was $" + p.was + ")" : ""}${p.isNew ? " | new" : ""} | colours: ${(p.colours || []).map((c) => c.name).join(", ")}${p.sizes ? " | sizes: " + p.sizes.join(", ") : ""}`).join("\n");
   }
 
   /* ---- Built-in instant answers (fallback) ---- */

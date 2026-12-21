@@ -59,7 +59,7 @@ export default async (req) => {
     const qty = Math.max(1, Math.min(20, parseInt(it.qty, 10) || 1));
     const col = (p.colours || []).find((x) => x.name === it.colour);
     const size = (p.sizes || []).includes(it.size) ? it.size : "";
-    lines.push({ id: p.id, name: p.name, price: p.price, qty, colour: col ? col.name : "", size, opts: [col && col.name, size].filter(Boolean).join(" · "), img: (col && col.img) || p.img || "" });
+    lines.push({ id: p.id, name: p.name, price: (p.prices && p.prices[size]) || p.price, qty, colour: col ? col.name : "", size, opts: [col && col.name, size].filter(Boolean).join(" · "), img: (col && col.img) || p.img || "" });
   }
   if (!lines.length) return json({ error: "empty_cart" }, 400);
 

@@ -19,7 +19,7 @@ export default async (req) => {
     .map((m) => ({ role: m.role, content: m.content.slice(0, 1000) }));
   while (messages.length && messages[0].role !== "user") messages.shift();
   if (!messages.length || messages[messages.length - 1].role !== "user") return Response.json({ error: "bad_request" }, { status: 400 });
-  const catalog = String(body.catalog || "").slice(0, 16000);
+  const catalog = String(body.catalog || "").slice(0, 60000);
 
   const system = `You are Zarel Customer Care, the AI assistant for Zarel, an Australian-based luxury fashion house. Zarel sells pieces from designers around the world (Europe, the UK, the USA and Africa). Never describe products as imported or shipped from overseas.
 Categories: Women, Men, Dresses (by occasion, style and length), Wedding (wedding dresses, Asoebi dresses, bridal accessories), Bubu Gowns, Bags, Slides, Shoes, Sunglasses, Jewellery (earrings, necklaces, bracelets, rings), Hair & Wigs (braided, weavon, lace and closure wigs, bundles).
