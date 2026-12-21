@@ -55,7 +55,7 @@
         ${acct ? `<label class="tog small"><input type="checkbox" name="saveAddr" ${addrs.length ? "" : "checked"}><span>Save this address to my account</span></label>` : ""}
       </div>
       <div class="co-step"><h3><span>3</span>Delivery</h3>
-        <label class="co-ship"><input type="radio" checked><span><b>Express shipping</b><small>Tracked delivery across Australia · estimate emailed when your order ships</small></span><b id="shipPrice"></b></label>
+        <label class="co-ship"><input type="radio" checked><span><b>Express shipping</b><small>With Australia Post, tracked across Australia. You will be notified by email how your parcel will be delivered.</small></span><b id="shipPrice"></b></label>
       </div>
       <div class="co-step"><h3><span>4</span>Payment</h3>
         <p class="co-pay-note">You'll pay on Stripe's secure payment page. Card details never touch our website.</p>

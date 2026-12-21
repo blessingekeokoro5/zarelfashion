@@ -57,7 +57,7 @@
     if (/where.*(you|store|based|located)|australia|local|authentic|genuine/.test(t))
       return R("Zarel is an Australian-based fashion house. We hand-pick pieces from designers around the world and look after every order ourselves. [Our promise](about.html#our-promise)");
     if (/ship|deliver|postage|how long|arrive/.test(t))
-      return R(`We offer free express shipping on orders over $${freeOver} (otherwise $12). Every order is tracked, and we email you a delivery estimate as soon as it ships.`);
+      return R(`We ship with Australia Post within Australia: free express shipping on orders over $${freeOver}, otherwise $12. Outside Australia we ship with DHL, so please ask our team for a quote before ordering. You will be notified by email how your parcel will be delivered.`);
     if (/return|exchange|change my mind/.test(t))
       return R("You can return unworn pieces within 30 days. Our team will arrange it for you.", true);
     if (/(wig|braid|hair|lace|frontal)/.test(t) && /(care|wash|clean|store|storage|install|tutorial|how (do|to)|dry|detangle|maintain|blog|tips)/.test(t))

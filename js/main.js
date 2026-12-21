@@ -268,7 +268,7 @@ function buildFooter() {
             <a href="contact.html">Customer Care</a>
             <a href="#" onclick="window.zarellTicket && zarellTicket(); return false;">Raise a Ticket</a>
             <a href="track.html">Track Order</a>
-            <a href="about.html#our-promise">Shipping Info</a>
+            <a href="policies.html#shipping">Shipping Info</a>
             <a href="contact.html#returns">Returns</a>
             <a href="contact.html">Contact Us</a>
           </div>
@@ -783,8 +783,8 @@ function renderProductPage() {
         </div>
         <div class="acc">
           <details open><summary>The details</summary><p>${p.desc || ""}</p>${p.brand ? `<p class="muted">From the house of ${p.brand}${(BRANDS.find((b) => b.name === p.brand) || {}).region ? ", " + BRANDS.find((b) => b.name === p.brand).region : ""}.</p>` : ""}</details>
-          <details><summary>Delivery</summary><p>We ship from our Australian-based store with tracked delivery. Your delivery estimate is emailed to you as soon as your order is on its way.</p></details>
-          <details><summary>Shipping &amp; returns</summary><p>Free express shipping on orders over ${money(ZAREL.freeShipOver)}. Changed your mind? Return unworn pieces within 30 days.</p></details>
+          <details><summary>Delivery</summary><p>We ship with Australia Post within Australia and DHL outside Australia. You will be notified by email how your parcel will be delivered.</p></details>
+          <details><summary>Shipping &amp; returns</summary><p>Free express shipping within Australia on orders over ${money(ZAREL.freeShipOver)}. Changed your mind? Return unworn pieces within 30 days.</p></details>
           <details><summary>Need help with sizing?</summary><p>See our <a class="link-line" href="size-guide.html#${sizeGuideAnchor(p)}">size guide</a>, or chat with our team and we'll help you choose.</p></details>
         </div>
       </div>

@@ -618,7 +618,7 @@
         <div class="acts"><button type="button" class="btn line sm" data-mail>✉ Email customer an update</button><button type="button" class="btn line sm" data-cust>👤 Customer history</button></div></div>
         <form class="oc-f"><h4>Update order</h4>
           <label class="field"><span>Status</span><select name="status">${["paid", "processing", "shipped", "delivered", "cancelled"].map((k) => `<option value="${k}" ${o.status === k ? "selected" : ""}>${k === "paid" ? "Confirmed — to send" : SL[k]}</option>`).join("")}</select></label>
-          <label class="field"><span>Carrier</span><select name="carrier">${["Australia Post", "StarTrack", "Aramex", "CouriersPlease", "Other"].map((c) => `<option ${o.tracking && o.tracking.carrier === c ? "selected" : ""}>${c}</option>`).join("")}</select></label>
+          <label class="field"><span>Carrier</span><select name="carrier">${["Australia Post", "DHL", "StarTrack", "Aramex", "CouriersPlease", "Other"].map((c) => `<option ${o.tracking && o.tracking.carrier === c ? "selected" : ""}>${c}</option>`).join("")}</select></label>
           <label class="field"><span>Tracking number</span><input name="number" value="${esc((o.tracking && o.tracking.number) || "")}" placeholder="e.g. 33ABC1234567"></label>
           <label class="field"><span>Tracking link (only for "Other")</span><input name="url" value="${esc((o.tracking && o.tracking.url) || "")}" placeholder="https://…"></label>
           <button class="btn" type="submit">Save &amp; notify customer</button><p class="note" style="margin-top:8px">Marking an order Shipped or Delivered emails the customer automatically.</p></form></div></div>`;

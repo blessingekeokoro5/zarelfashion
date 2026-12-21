@@ -321,6 +321,7 @@ const LOOKS = [
 const ANNOUNCEMENTS = [
   "Australian-based luxury fashion house",
   "Complimentary express shipping over $250",
+  "Australia Post within Australia · DHL outside Australia",
   "New In has arrived — discover the latest",
   "30-day returns · signature gift packaging"
 ];
