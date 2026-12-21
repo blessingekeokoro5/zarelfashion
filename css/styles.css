@@ -1155,3 +1155,12 @@ h1 em, h2 em { font-style: italic; color: var(--accent-deep); }
 .zc-steps li.wait i { background: none; border: 2px solid var(--line); border-top-color: var(--accent); animation: zcSpin .9s linear infinite; } .zc-steps li.wait i::before { content: none; }
 @keyframes zcSpin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .zc-steps li.wait i { animation: none; } .zc-steps li { transition: none; } }
+
+/* ---------- Shop by designer: green highlight ---------- */
+.houses { background: #14523a; }
+.houses .section-head h2 { color: #fff; }
+.houses .section-head .eyebrow { color: #e6c877; }
+.houses .section-head .muted { color: #d3e2d9; }
+.houses .brand-tile { border-color: transparent; }
+.houses .brand-tile:hover { border-color: #e6c877; }
+.houses .brand-tile span:not(.br-region) { color: #5f5a56; }
