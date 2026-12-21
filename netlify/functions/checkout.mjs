@@ -56,8 +56,8 @@ export default async (req) => {
   for (const it of (Array.isArray(body.items) ? body.items : []).slice(0, 50)) {
     const p = PRODUCTS.find((x) => x.id === it.id);
     if (!p) return json({ error: "unknown_item" }, 400);
-    const qty = Math.max(1, Math.min(20, parseInt(it.qty, 10) || 1));
     const col = (p.colours || []).find((x) => x.name === it.colour);
+    const qty = Math.max(1, Math.min((col && col.stock) || 20, parseInt(it.qty, 10) || 1));
     const size = (p.sizes || []).includes(it.size) ? it.size : "";
     lines.push({ id: p.id, name: p.name, price: (p.prices && p.prices[size]) || p.price, qty, colour: col ? col.name : "", size, opts: [col && col.name, size].filter(Boolean).join(" · "), img: (col && col.img) || p.img || "" });
   }

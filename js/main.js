@@ -21,14 +21,17 @@ function updateCartCount() {
   const n = cartCount(); el.textContent = n; el.style.display = n > 0 ? "inline-grid" : "none";
 }
 function lineKey(id, colour, size) { return [id, colour || "", size || ""].join("|"); }
+/* Most we can sell of a colour (Infinity when no stock figure is set) */
+function stockFor(p, colour) { const c = ((p && p.colours) || []).find((x) => x.name === colour); return c && c.stock ? c.stock : Infinity; }
 function addToCart(id, qty, colour, size) {
   const p = findProduct(id); if (!p) return;
   qty = qty || 1;
   const cart = getCart();
   const key = lineKey(id, colour, size);
   const line = cart.find((i) => lineKey(i.id, i.colour, i.size) === key);
-  if (line) line.qty += qty;
-  else cart.push({ id: p.id, name: p.name, price: priceFor(p, size), cat: p.cat, ph: p.ph, colour: colour || "", size: size || "", qty });
+  const max = stockFor(p, colour);
+  if (line) line.qty = Math.min(max, line.qty + qty);
+  else cart.push({ id: p.id, name: p.name, price: priceFor(p, size), cat: p.cat, ph: p.ph, colour: colour || "", size: size || "", qty: Math.min(max, qty) });
   saveCart(cart);
   openMiniBag(p, colour, size);
 }
@@ -59,7 +62,7 @@ function setQty(key, q) {
   const cart = getCart();
   const line = cart.find((i) => lineKey(i.id, i.colour, i.size) === key);
   if (!line) return;
-  line.qty = Math.max(1, q); saveCart(cart);
+  line.qty = Math.min(stockFor(findProduct(line.id), line.colour), Math.max(1, q)); saveCart(cart);
   if (document.body.dataset.page === "cart") renderCartPage();
 }
 
@@ -765,7 +768,7 @@ function renderProductPage() {
   const sizes = (p.sizes || []).map((s, i) => `<button class="opt ${i === 0 ? "active" : ""}" onclick="pdpSetSize('${s.replace(/"/g, "&quot;")}', this)">${s}</button>`).join("");
   wrap.innerHTML = `
     <div class="pdp">
-      <div class="pdp-media" id="pdpMedia">${productMedia(p)}</div>
+      <div><div class="pdp-media" id="pdpMedia">${productMedia(p)}</div><div class="pdp-thumbs" id="pdpThumbs">${pdpThumbs(p, p.colours && p.colours[0])}</div></div>
       <div>
         <div class="cat">${p.brand ? p.brand + " · " : ""}${p.cat}</div>
         <h1>${p.name}</h1>
@@ -817,12 +820,22 @@ function pdpSetColour(name, btn) {
   const p = findProduct(new URLSearchParams(location.search).get("id"));
   const c = p && (p.colours || []).find((x) => x.name === name);
   const m = qs("#pdpMedia"); if (m && p && c && !p.img) m.innerHTML = productMedia(p, c.hex);
-  pdpColour = name; const l = qs("#pdpColour"); if (l) l.textContent = name; document.querySelectorAll(".opt-sw").forEach((s) => s.classList.remove("active")); btn.classList.add("active"); }
+  const t = qs("#pdpThumbs"); if (t && p) t.innerHTML = pdpThumbs(p, c);
+  pdpColour = name; pdpChangeQty(0); const l = qs("#pdpColour"); if (l) l.textContent = name; document.querySelectorAll(".opt-sw").forEach((s) => s.classList.remove("active")); btn.classList.add("active"); }
 function pdpSetSize(s, btn) { pdpSize = s;
   const p = findProduct(new URLSearchParams(location.search).get("id"));
   if (p && p.prices) document.querySelectorAll("#pdpWrap .price, #pdpSticky span").forEach((x) => (x.textContent = money(priceFor(p, s))));
   document.querySelectorAll(".opt-row .opt").forEach((b) => b.classList.remove("active")); btn.classList.add("active"); }
-function pdpChangeQty(d) { pdpQty = Math.max(1, pdpQty + d); qs("#pdpQty").textContent = pdpQty; }
+/* Extra photos for the chosen colour */
+function pdpThumbs(p, c) {
+  if (!c || !c.imgs || c.imgs.length < 2) return "";
+  return c.imgs.map((s, i) => `<button class="${i === 0 ? "on" : ""}" onclick="pdpShow('${s}', this)" aria-label="Photo ${i + 1} of ${c.imgs.length}"><img src="${s}" alt="" loading="lazy"></button>`).join("");
+}
+function pdpShow(src, btn) {
+  const im = qs("#pdpMedia img"); if (im) im.src = src;
+  document.querySelectorAll("#pdpThumbs button").forEach((b) => b.classList.toggle("on", b === btn));
+}
+function pdpChangeQty(d) { pdpQty = Math.min(stockFor(findProduct(new URLSearchParams(location.search).get("id")), pdpColour), Math.max(1, pdpQty + d)); qs("#pdpQty").textContent = pdpQty; }
 
 /* ---------- Page: Cart ---------- */
 function renderCartPage() {
