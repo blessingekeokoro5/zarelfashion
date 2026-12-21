@@ -446,7 +446,8 @@ const ANNOUNCEMENTS = [
   "Complimentary express shipping over $2,500",
   "Australia Post within Australia · DHL outside Australia",
   "New In has arrived — discover the latest",
-  "30-day returns · signature gift packaging"
+  "30-day returns · signature gift packaging",
+  "Season’s Greetings from Zarel — wishing you joy, style & a beautiful New Year"
 ];
 
 /* Customer reviews — add REAL reviews from Zarel orders only, e.g.
