@@ -1172,3 +1172,8 @@ h1 em, h2 em { font-style: italic; color: var(--accent-deep); }
 @media (max-width: 700px) { .page-nav { left: 14px; bottom: 14px; grid-auto-flow: column; } .page-nav .pn-back { order: -1; } .page-nav button { width: 44px; height: 44px; } body[data-page="product"] .page-nav { bottom: 84px; } }
 @media (max-width: 520px) { body:has(#zchat.is-open) .page-nav { display: none; } }
 @media print { .page-nav { display: none; } }
+/* Journal feature: show the whole photo, uncropped */
+.hj-feature { grid-template-columns: minmax(0, 480px) minmax(0, 1fr); }
+.hj-feature .hj-art { aspect-ratio: auto; background: none; }
+.hj-feature .hj-art img { height: auto; object-fit: contain; }
+@media (max-width: 900px) { .hj-feature { grid-template-columns: minmax(0, 1fr); } .hj-feature .hj-art { max-width: 480px; } }
