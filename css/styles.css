@@ -761,7 +761,7 @@ h1 em, h2 em { font-style: italic; color: var(--accent-deep); }
 .zc-note { font-size: .8rem; color: var(--muted); margin: 4px 0 0; }
 .zc-end { margin-left: auto; background: var(--accent); border: none; color: #fff; font-family: var(--font-body); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; padding: 7px 10px; border-radius: 999px; cursor: pointer; }
 .zc-end + .zc-x { margin-left: 8px; }
-#zchat.is-live .zc-av { background: #2e8b57; }
+#zchat[data-live="online"] .zc-av { background: #2e8b57; }
 #zchat.is-live #zcLive { opacity: .5; pointer-events: none; }
 .zc-badge { position: absolute; top: -4px; right: -4px; min-width: 22px; height: 22px; border-radius: 999px; background: #2e8b57; color: #fff; font-size: .72rem; display: grid; place-items: center; border: 2px solid #fff; }
 
@@ -1140,3 +1140,18 @@ h1 em, h2 em { font-style: italic; color: var(--accent-deep); }
 .hj-body .hj-cta { margin-top: 32px; }
 @media (max-width: 900px) { .hj-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hj-feature { grid-template-columns: 1fr; gap: 24px; margin-bottom: 56px; } }
 @media (max-width: 580px) { .hj-grid { grid-template-columns: 1fr; } }
+
+/* ---------- Live chat status ---------- */
+#zchat[data-live] #zcSub { display: inline-flex; align-items: center; gap: 6px; color: #d9d0c2; white-space: nowrap; }
+#zchat[data-live] #zcSub::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
+#zchat[data-live="online"] #zcSub { color: #7fd6a3; } #zchat[data-live="online"] #zcSub::before { background: #3fbf7a; }
+#zchat[data-live="away"] #zcSub::before { background: #8f8a85; }
+.zc-steps ol { list-style: none; display: grid; gap: 10px; }
+.zc-steps li { display: flex; gap: 10px; align-items: flex-start; visibility: hidden; opacity: 0; transition: opacity .3s ease; }
+.zc-steps li.on { visibility: visible; opacity: 1; }
+.zc-steps li i { flex: none; width: 18px; height: 18px; margin-top: 2px; border-radius: 50%; background: #2e8b57; color: #fff; font-style: normal; font-size: .68rem; display: grid; place-items: center; }
+.zc-steps li i::before { content: "✓"; }
+.zc-steps li:last-child i { background: var(--accent); } .zc-steps li:last-child i::before { content: "?"; }
+.zc-steps li.wait i { background: none; border: 2px solid var(--line); border-top-color: var(--accent); animation: zcSpin .9s linear infinite; } .zc-steps li.wait i::before { content: none; }
+@keyframes zcSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .zc-steps li.wait i { animation: none; } .zc-steps li { transition: none; } }

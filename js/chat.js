@@ -17,7 +17,7 @@
   let livePoll = null;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const fmt = (s) => esc(s)
-    .replace(/\[([^\]]+)\]\((product\.html\?id=[a-z0-9]+|shop\.html[^)\s]*|contact\.html|look\.html|capsule\.html|track\.html|about\.html#our-promise|account\.html)\)/g, '<a href="$2">$1</a>')
+    .replace(/\[([^\]]+)\]\((product\.html\?id=[a-z0-9]+|shop\.html[^)\s]*|contact\.html|look\.html|capsule\.html|track\.html|about\.html#our-promise|account\.html|hair-journal\.html|hair-wig-care\.html)\)/g, '<a href="$2">$1</a>')
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     .replace(/\n/g, "<br>");
   let history = [];
@@ -125,7 +125,6 @@
   /* Live chat: connect to a team member if one is online, otherwise raise a ticket. */
   async function liveChat(lastQ) {
     if (live) { setLiveUI(true); return; }
-    if (lastQ === undefined) { const u = [...history].reverse().find((m) => m.role === "user"); lastQ = u ? u.content : ""; }
     const checking = bubble("bot typing", "<span></span><span></span><span></span>");
     const on = await teamOnline();
     checking.remove();
@@ -137,23 +136,21 @@
       <form class="zc-tf">
         <input name="name" placeholder="Your name" required autocomplete="name">
         <input name="email" type="email" placeholder="Email (in case we get disconnected)" required autocomplete="email">
-        <textarea name="message" rows="2" placeholder="Your message" required></textarea>
         <button class="btn btn--sm btn--block" type="submit">Start live chat</button>
       </form>`);
     const f = d.querySelector("form");
-    if (lastQ) f.message.value = lastQ;
     f.onsubmit = async (e) => {
       e.preventDefault();
       const btn = f.querySelector("button"); btn.disabled = true; btn.textContent = "Connecting…";
       try {
         const r = await fetch("/api/live", { method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "start", name: f.name.value, email: f.email.value, message: f.message.value, transcript: transcript(), page: location.pathname }) });
+          body: JSON.stringify({ action: "start", name: f.name.value, email: f.email.value, message: lastQ || "", transcript: transcript(), page: location.pathname }) });
         const j = await r.json();
         if (!r.ok || !j.id) throw new Error(j.error || "start_failed");
-        live = { id: j.id, token: j.token, name: f.name.value.split(" ")[0], since: "" }; saveLive();
+        live = { id: j.id, token: j.token, name: f.name.value.trim().split(" ")[0], since: "", asked: !!lastQ, mine: j.key ? { [j.key]: 1 } : {} }; saveLive();
         d.remove();
         setLiveUI(true);
-        bubble("sys", "You're connected. A member of our team will reply here shortly.");
+        showSteps();
         pollLive();
       } catch (err) {
         btn.disabled = false; btn.textContent = "Start live chat";
@@ -161,11 +158,39 @@
       }
     };
   }
+  /* Waiting status: three steps shown one after the other until a team member opens the chat */
+  let stepsEl = null;
+  function showSteps(instant) {
+    stepsEl = bubble("bot zc-steps", `<ol>
+      <li><i></i><span>Thanks for getting in touch${live.name ? ", " + esc(live.name) : ""}.</span></li>
+      <li class="wait"><i></i><span>We're getting you connected shortly.</span></li>
+      <li><i></i><span>${live.asked ? "In the meantime, is there anything you'd like to add?" : "In the meantime, what's your request?"}</span></li></ol>`);
+    stepsEl.setAttribute("role", "status");
+    const el = stepsEl;
+    el.querySelectorAll("li").forEach((li, n) => {
+      if (instant) return li.classList.add("on");
+      setTimeout(() => { li.classList.add("on"); const log = document.getElementById("zcLog"); if (log) log.scrollTop = log.scrollHeight; }, 200 + n * 1400);
+    });
+  }
+  function connected() {
+    live.joined = true; saveLive();
+    if (stepsEl) { const li = stepsEl.querySelector(".wait"); if (li) { li.classList.remove("wait"); li.querySelector("span").textContent = "You're connected."; } }
+    bubble("sys", "You're now chatting with our Customer Care team.");
+  }
+  /* Header status during a live chat: connecting → online, or away if the team steps out */
+  function liveStatus(online) {
+    const w = document.getElementById("zchat"), sub = document.getElementById("zcSub"); if (!w || !sub || !live) return;
+    const st = online === false ? "away" : live.joined && online ? "online" : "connecting";
+    w.dataset.live = st;
+    const label = { online: "Online", away: "Away · we'll email you", connecting: "Connecting you…" }[st];
+    if (sub.textContent !== label) sub.textContent = label;
+  }
   function setLiveUI(on) {
     const w = document.getElementById("zchat"); if (!w) return;
     w.classList.toggle("is-live", on);
     const sub = document.getElementById("zcSub");
-    if (sub) sub.textContent = on ? "Live chat with our team" : (aiOn ? "AI assistant · replies instantly" : "Instant answers · our team is here too");
+    if (on) liveStatus(live.online); else delete w.dataset.live;
+    if (sub && !on) sub.textContent = (aiOn ? "AI assistant · replies instantly" : "Instant answers · our team is here too");
     const inp = document.getElementById("zcIn"); if (inp) inp.placeholder = on ? "Message our team…" : "Ask about a piece, sizing, delivery…";
     const end = document.getElementById("zcEnd"); if (end) end.hidden = !on;
     clearTimeout(livePoll);
@@ -181,9 +206,12 @@
         const r = await fetch(`/api/live?action=poll&id=${encodeURIComponent(live.id)}&token=${encodeURIComponent(live.token)}&since=${encodeURIComponent(live.since || "")}`, { cache: "no-store" });
         if (r.status === 404) { endLive(true); return; }
         const j = await r.json();
+        if (j.joined && !live.joined) connected();
+        live.online = !!j.online; liveStatus(live.online);
         const panelOpen = document.getElementById("zcPanel") && document.getElementById("zcPanel").classList.contains("open");
         (j.messages || []).forEach((m) => {
           live.since = m.key;
+          if (m.wait) return;
           if (m.from === "customer" && live.mine && live.mine[m.key]) return;
           if (m.from === "customer" && live.shown && live.shown[m.key]) return;
           live.shown = live.shown || {}; live.shown[m.key] = 1;
@@ -369,7 +397,7 @@
     document.getElementById("zcAttach").addEventListener("click", () => photoIn.click());
     photoIn.addEventListener("change", () => { const f = photoIn.files && photoIn.files[0]; photoIn.value = ""; if (f) sendPhoto(f); });
     document.getElementById("zcIn").addEventListener("input", () => { if (live) sendTypingPing(); });
-    if (live) { live.shown = {}; live.mine = {}; live.since = ""; setLiveUI(true); }
+    if (live) { live.shown = {}; live.mine = {}; live.since = ""; setLiveUI(true); if (!live.joined) showSteps(true); }
     window.zarellChat = open;
     window.zarellTicket = (msg) => { open(); const c = document.getElementById("zcChips"); if (c) c.remove(); ticketForm(typeof msg === "string" ? msg : ""); };
     window.zarellLiveChat = () => { open(); const c = document.getElementById("zcChips"); if (c) c.remove(); liveChat(); };

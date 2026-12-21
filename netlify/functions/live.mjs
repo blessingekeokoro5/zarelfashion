@@ -79,9 +79,9 @@ async function online(s) {
   const p = await s.get("presence/agent", { type: "json" });
   return !!(p && p.available !== false && now() - p.t < ONLINE_MS);
 }
-async function addMsg(s, id, from, text) {
+async function addMsg(s, id, from, text, extra) {
   const key = `msg/${id}/${ts()}-${randomBytes(3).toString("hex")}`;
-  await s.setJSON(key, { from, text: clean(text, MAX_TEXT), t: now() });
+  await s.setJSON(key, { from, text: clean(text, MAX_TEXT), t: now(), ...extra });
   return key;
 }
 async function readMsgs(s, id, since) {
@@ -114,20 +114,21 @@ export default async (req, context) => {
 
     if (action === "start") {
       const name = clean(body.name, 80).trim(), email = clean(body.email, 120).trim(), message = clean(body.message, MAX_TEXT).trim();
-      if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !message) return json({ error: "missing_details" }, 400);
+      if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: "missing_details" }, 400);
       const id = `${ts()}-${randomBytes(4).toString("hex")}`;
       const token = randomBytes(18).toString("hex");
       await s.setJSON(`conv/${id}`, { id, token, name, email, created: now(), page: clean(body.page, 200), transcript: clean(body.transcript, 4000) }, { onlyIfNew: true });
-      await addMsg(s, id, "customer", message);
+      // No message yet: a "waiting" note alerts the desk while the shopper is asked for their request
+      const key = message ? await addMsg(s, id, "customer", message) : await addMsg(s, id, "system", `${name} is waiting to chat.`, { wait: true });
       await awayNotice(s, id, { name, email });
       if (mailReady()) {
         const desk = `${url.origin}/care-desk.html#${id}`;
         sendMail({ to: CARE_EMAIL(), replyTo: email, subject: `New live chat — ${name}`,
           html: layout("A customer is waiting in live chat", `<p style="font-size:14px"><b>${esc(name)}</b> (${esc(email)}) started a chat:</p>
-            <p style="font-size:14px;border-left:3px solid #f07228;padding-left:12px">${esc(message)}</p>
+            <p style="font-size:14px;border-left:3px solid #f07228;padding-left:12px">${esc(message || "They're connected and typing their request.")}</p>
             <p><a href="${desk}" style="display:inline-block;background:#f07228;color:#fff;padding:12px 22px;text-decoration:none;letter-spacing:2px;font-size:12px">OPEN THE DESK TO REPLY</a></p>`) }).catch(() => {});
       }
-      return json({ id, token, online: await online(s) });
+      return json({ id, token, key, online: await online(s) });
     }
     if (["send", "poll", "end", "typing", "send-image", "rate", "img"].includes(action)) {
       const id = body.id || url.searchParams.get("id"), token = body.token || url.searchParams.get("token");
@@ -166,7 +167,7 @@ export default async (req, context) => {
       const since = url.searchParams.get("since") || "";
       const lp = Number(await s.get(`cpoll/${id}`)) || 0;
       if (now() - lp > 20_000) await s.set(`cpoll/${id}`, String(now()));
-      return json({ messages: await readMsgs(s, id, since), online: await online(s), closed: !!(await s.get(`closed/${id}`)), agentTyping: await typingOf(s, id, "agent") });
+      return json({ messages: await readMsgs(s, id, since), online: await online(s), joined: !!(await s.get(`joined/${id}`)), closed: !!(await s.get(`closed/${id}`)), agentTyping: await typingOf(s, id, "agent") });
     }
 
     /* ---------- team ---------- */
@@ -218,10 +219,11 @@ export default async (req, context) => {
         const last = lastKey ? await s.get(lastKey, { type: "json" }) : null;
         const seen = (await s.get(`seen/${id}`)) || "";
         const waitKey = mk.map((b) => b.key).filter((k) => k > seen).sort()[0];
-        const waitMsg = waitKey && last && last.from === "customer" ? await s.get(waitKey, { type: "json" }) : null;
+        const needsReply = !!last && (last.from === "customer" || !!last.wait);
+        const waitMsg = waitKey && needsReply ? await s.get(waitKey, { type: "json" }) : null;
         list.push({ id, name: c.name, email: c.email, created: c.created, closed: !!(await s.get(`closed/${id}`)),
-          last, count: mk.length, rating: await s.get(`rating/${id}`, { type: "json" }), unread: !!(lastKey && lastKey > seen && last && last.from === "customer"),
-          waitingSince: waitMsg && waitMsg.from === "customer" ? waitMsg.t : (last && last.from === "customer" ? last.t : null) });
+          last, count: mk.length, rating: await s.get(`rating/${id}`, { type: "json" }), unread: !!(lastKey && lastKey > seen && needsReply),
+          waitingSince: waitMsg && (waitMsg.from === "customer" || waitMsg.wait) ? waitMsg.t : (needsReply ? last.t : null) });
       }
       return json({ convs: list, available: prev ? prev.available !== false : true });
     }
@@ -231,12 +233,14 @@ export default async (req, context) => {
     if (action === "conv") {
       const msgs = await readMsgs(s, id, url.searchParams.get("since") || "");
       if (msgs.length) await s.set(`seen/${id}`, msgs[msgs.length - 1].key);
+      if (!url.searchParams.get("since")) await s.set(`joined/${id}`, String(now()), { onlyIfNew: true }); // a team member has opened the chat
       const { token, ...meta } = c;
       return json({ conv: meta, messages: msgs, closed: !!(await s.get(`closed/${id}`)), customerTyping: await typingOf(s, id, "customer"), rating: await s.get(`rating/${id}`, { type: "json" }) });
     }
     if (action === "reply") {
       const text = clean(body.text, MAX_TEXT).trim(); if (!text) return json({ error: "empty" }, 400);
       const key = await addMsg(s, id, "agent", text);
+      await s.set(`joined/${id}`, String(now()), { onlyIfNew: true });
       await s.set(`seen/${id}`, key);
       const emailed = body.email === true || (body.email !== false && await shopperGone(s, id)) ? await emailReply(s, id, c, text) : false;
       return json({ key, emailed });
