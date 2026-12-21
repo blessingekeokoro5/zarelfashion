@@ -310,15 +310,31 @@ function buildFooter() {
           <nav><a href="policies.html#promo">Promo T&amp;Cs</a><a href="policies.html#privacy">Privacy Policy</a><a href="policies.html#terms">Terms of Service</a><a href="policies.html#returns">Return Policy</a><a href="policies.html#shipping">Shipping Policy</a></nav>
         </div>
       </div>
-      <button class="ft2-top-btn" type="button" aria-label="Back to top" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg></button>
     </footer>`;
 }
 
 function zSetAcctLabel(name) { const l = qs("#acctLbl"); if (l) l.textContent = name || "Sign in"; try { name ? localStorage.setItem("zarell_acct", name) : localStorage.removeItem("zarell_acct"); } catch (e) {} }
+/* Floating arrows, bottom left (chat sits bottom right): back to top + previous page */
+function injectPageNav() {
+  if (qs("#pageNav")) return;
+  const cameFromSite = () => { try { return !!document.referrer && new URL(document.referrer).origin === location.origin && window.history.length > 1; } catch (e) { return false; } };
+  const isHome = /^\/(index(\.html)?)?$/.test(location.pathname);
+  const el = document.createElement("div"); el.id = "pageNav"; el.className = "page-nav";
+  const ic = (d) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  el.innerHTML = `<button type="button" class="pn-up" aria-label="Back to top" title="Back to top">${ic("M12 19V5M6 11l6-6 6 6")}</button>`
+    + (isHome && !cameFromSite() ? "" : `<button type="button" class="pn-back" aria-label="Previous page" title="Previous page">${ic("M19 12H5M11 6l-6 6 6 6")}</button>`);
+  document.body.appendChild(el);
+  const up = el.querySelector(".pn-up"), back = el.querySelector(".pn-back");
+  up.onclick = () => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  // Arrived from outside the site? Go to the home page rather than leaving Zarel.
+  if (back) back.onclick = () => { if (cameFromSite()) window.history.back(); else location.href = "index.html"; };
+  const show = () => up.classList.toggle("on", window.scrollY > 400);
+  window.addEventListener("scroll", show, { passive: true }); show();
+}
 function injectChrome() {
   const h = qs("#site-header"); if (h) h.innerHTML = buildHeader();
   const f = qs("#site-footer"); if (f) f.innerHTML = buildFooter();
+  injectPageNav();
   updateCartCount(); updateWishCount();
   try { const n = localStorage.getItem("zarell_acct"); if (n) zSetAcctLabel(n); } catch (e) {}
   initAcctMenu();
