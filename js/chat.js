@@ -60,6 +60,8 @@
       return R(`We offer free express shipping on orders over $${freeOver} (otherwise $12). Every order is tracked, and we email you a delivery estimate as soon as it ships.`);
     if (/return|exchange|change my mind/.test(t))
       return R("You can return unworn pieces within 30 days. Our team will arrange it for you.", true);
+    if (/(wig|braid|hair|lace|frontal)/.test(t) && /(care|wash|clean|store|storage|install|tutorial|how (do|to)|dry|detangle|maintain|blog|tips)/.test(t))
+      return R("Our [Wig Care Guide](hair-wig-care.html) covers washing, drying and storage, and the [Hair & Wigs Journal](hair-journal.html) has step-by-step tutorials.");
     if (/size|sizing|fit|measure/.test(t))
       return R("Sizes are shown on each product page. Not sure between two? Tell our team your usual size and a stylist will help you choose.", true);
     if (/discount|code|promo|coupon|sale|offer/.test(t))

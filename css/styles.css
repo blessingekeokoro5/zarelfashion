@@ -1120,3 +1120,23 @@ h1 em, h2 em { font-style: italic; color: var(--accent-deep); }
 .zc-form .zc-attach:hover { background: none; color: var(--accent); }
 .zc-head strong { white-space: nowrap; }
 .zc-end { padding: 6px 10px; font-size: .62rem; white-space: nowrap; }
+
+/* ---------- Hair & Wigs Journal ---------- */
+.hj-title { font-size: clamp(2.2rem, 4.6vw, 3.6rem); max-width: 860px; }
+.hj-art { position: relative; aspect-ratio: 4/3; overflow: hidden; background: var(--bg-2); border-radius: var(--radius); }
+.hj-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
+.hj-meta { display: block; font-size: .82rem; color: var(--accent-deep); }
+.hj-feature { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: center; margin-bottom: 72px; }
+.hj-feature h2 { margin: 8px 0 14px; } .hj-feature p { margin-bottom: 24px; max-width: 460px; }
+.hj-h { font-size: 2rem; margin-bottom: 28px; }
+.hj-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px 28px; }
+.hj-card { display: block; border-top: 1px solid var(--ink); padding-top: 18px; } .hj-card h3 { font-size: 1.5rem; margin: 4px 0 8px; transition: color var(--tr); }
+.hj-card p { font-size: .96rem; } .hj-card:hover h3, .hj-feature:hover h2 { color: var(--accent-deep); }
+.hj-body { max-width: 700px; margin: 0 auto 80px; font-size: 1.06rem; line-height: 1.75; font-weight: 400; }
+.hj-body h2 { font-size: 1.8rem; margin: 36px 0 12px; } .hj-body p { margin-bottom: 14px; }
+.hj-body ul, .hj-body ol { padding-left: 22px; margin-bottom: 16px; } .hj-body li { margin-bottom: 8px; }
+.hj-body b { font-weight: 500; color: var(--ink); } .hj-body a:not(.btn) { color: var(--accent-deep); text-decoration: underline; }
+.hj-body .hj-tip { background: var(--bg-2); padding: 20px 24px; margin-top: 32px; } .hj-tip b { display: block; }
+.hj-body .hj-cta { margin-top: 32px; }
+@media (max-width: 900px) { .hj-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hj-feature { grid-template-columns: 1fr; gap: 24px; margin-bottom: 56px; } }
+@media (max-width: 580px) { .hj-grid { grid-template-columns: 1fr; } }

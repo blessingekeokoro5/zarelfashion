@@ -113,7 +113,7 @@ const TYPE_MAP = { Women: WOMEN_TYPES, Men: MEN_TYPES };
 const SHOP_CATS = ["Bubu Gowns", "Bags", "Slides", "Shoes", "Sunglasses"];
 const WOMEN_CATS = ["Women", "Dresses", "Wedding", "Bubu Gowns"];
 const typeUrl = (c, t) => `shop.html?cat=${encodeURIComponent(c)}&type=${encodeURIComponent(t)}`;
-function subDropdown(c, title) { return `<div class="cat-drop cat-drop--sm"><div><h5>${title}</h5><a href="${catUrl(c)}">All ${c}</a>${SUBTYPES[c].map((t) => `<a href="${typeUrl(c, t)}">${t}</a>`).join("")}</div></div>`; }   /* "Women" shows all of these */
+function subDropdown(c, title) { return `<div class="cat-drop cat-drop--sm"><div><h5>${title}</h5><a href="${catUrl(c)}">All ${c}</a>${SUBTYPES[c].map((t) => `<a href="${typeUrl(c, t)}">${t}</a>`).join("")}</div>${c === "Hair & Wigs" ? `<div><h5>Tips &amp; Tutorials</h5><a href="hair-journal.html">Hair &amp; Wigs Journal</a><a href="hair-wig-care.html">Wig Care Guide</a></div>` : ""}</div>`; }   /* "Women" shows all of these */
 const dressUrl = (k, v) => `shop.html?cat=Dresses&${k}=${encodeURIComponent(v)}`;
 function dressDropdown() {
   return `<div class="cat-drop">
@@ -180,7 +180,7 @@ function buildHeader() {
           <li class="m-sub-h">By Length</li>${DRESS_LENGTHS.map((l) => `<li><a href="${dressUrl("length", l)}">${l}</a></li>`).join("")}
         </ul></li>
       ${["Wedding", "Bags", "Jewellery", "Hair & Wigs"].map((c) => `<li class="m-acc"><div class="m-acc-head"><a href="${catUrl(c)}">${c}</a><button type="button" class="m-chev" onclick="zToggle(this)">▾</button></div>
-        <ul class="m-acc-body">${SUBTYPES[c].map((t) => `<li><a href="${typeUrl(c, t)}">${t}</a></li>`).join("")}</ul></li>`).join("")}
+        <ul class="m-acc-body">${SUBTYPES[c].map((t) => `<li><a href="${typeUrl(c, t)}">${t}</a></li>`).join("")}${c === "Hair & Wigs" ? `<li><a href="hair-journal.html">Hair &amp; Wigs Journal</a></li><li><a href="hair-wig-care.html">Wig Care Guide</a></li>` : ""}</ul></li>`).join("")}
       ${SHOP_CATS.filter((c) => !SUBTYPES[c]).map((c) => `<li><a href="${catUrl(c)}">${c}</a></li>`).join("")}
       <li><a class="sale" href="shop.html?cat=Sale">Sale</a></li>
       <li><a href="about.html">About</a></li>
@@ -282,6 +282,8 @@ function buildFooter() {
           <div class="ft2-col"><h4>Quick Links</h4>
             <a href="shop.html?cat=New In">New In</a>
             <a href="size-guide.html">Size Guide</a>
+            <a href="hair-journal.html">Hair &amp; Wigs Journal</a>
+            <a href="hair-wig-care.html">Wig Care Guide</a>
             <a href="look.html">Shop the Look</a>
             <a href="capsule.html">Zarel Capsule</a>
             <a href="contact.html">Gift Cards</a>
