@@ -81,6 +81,16 @@ export default async (req) => {
   f.set("client_reference_id", orderNo);
   f.set("allow_promotion_codes", "true");
   f.set("metadata[order_no]", orderNo);
+  // Zarel shares a Stripe account with another business, so brand this payment page as Zarel Fashion
+  // and add "ZAREL" to the customer's card statement.
+  f.set("branding_settings[display_name]", "Zarel Fashion");
+  f.set("branding_settings[logo][type]", "url");
+  f.set("branding_settings[logo][url]", `${origin}/assets/brand/zarel-logo.png`);
+  f.set("branding_settings[button_color]", "#f07228");
+  f.set("branding_settings[background_color]", "#ffffff");
+  f.set("payment_intent_data[statement_descriptor_suffix]", "ZAREL");
+  f.set("metadata[store]", "zarel-fashion");
+  f.set("payment_intent_data[metadata][store]", "zarel-fashion");
   f.set("payment_intent_data[description]", `Zarel order ${orderNo}`);
   f.set("payment_intent_data[metadata][order_no]", orderNo);
   f.set("payment_intent_data[shipping][name]", customer.name);
@@ -105,9 +115,16 @@ export default async (req) => {
   });
 
   try {
-    const r = await fetch("https://api.stripe.com/v1/checkout/sessions", {
-      method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/x-www-form-urlencoded" }, body: f.toString() });
-    const sess = await r.json();
+    const create = (form) => fetch("https://api.stripe.com/v1/checkout/sessions", {
+      method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/x-www-form-urlencoded", "Stripe-Version": "2025-09-30.clover" }, body: form.toString() });
+    let r = await create(f);
+    let sess = await r.json();
+    if (!r.ok && /branding|statement_descriptor/i.test(JSON.stringify(sess && sess.error || ""))) {
+      // Never block a sale over branding: retry without the Zarel branding extras.
+      console.error("Stripe branding rejected, retrying plain", sess.error && sess.error.message);
+      for (const k of [...f.keys()]) if (k.startsWith("branding_settings") || k.includes("statement_descriptor")) f.delete(k);
+      r = await create(f); sess = await r.json();
+    }
     if (!r.ok || !sess.url) { console.error("Stripe error", sess && sess.error && sess.error.message); return json({ error: "stripe_error" }, 502); }
     await saveOrder({ key: `${Date.now().toString(36)}-${sess.id.slice(-10)}`, sessionId: sess.id, orderNo, status: "pending", created: Date.now(),
       email: customer.email, name: customer.name, phone: customer.phone, address, items: lines, subtotal, shipping, total: subtotal + shipping,
