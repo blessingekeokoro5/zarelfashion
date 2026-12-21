@@ -222,6 +222,19 @@ h3 { font-size: 1.3rem; }
 .pdp-meta { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 18px; font-size: .86rem; color: var(--muted); display: grid; gap: 6px; }
 @media (max-width: 860px){ .pdp { grid-template-columns: 1fr; gap: 28px; } }
 
+/* Multi-angle supplier product gallery */
+.pdp-media { aspect-ratio: auto; overflow: visible; border-radius: 0; }
+.pdp-gallery-main { position: relative; aspect-ratio: 3/4; overflow: hidden; border-radius: var(--radius); background: var(--bg-2); }
+.pdp-gallery-main > img { display: block; width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; }
+.pdp-gallery-arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; border: 0; border-radius: 50%; background: rgba(255,255,255,.92); color: #171717; font-size: 1.8rem; line-height: 1; cursor: pointer; box-shadow: 0 2px 12px rgba(0,0,0,.12); }
+.pdp-gallery-arrow.prev { left: 14px; } .pdp-gallery-arrow.next { right: 14px; }
+.pdp-gallery-count { position: absolute; right: 14px; bottom: 14px; padding: 5px 9px; border-radius: 20px; background: rgba(20,20,20,.68); color: #fff; font-size: .72rem; letter-spacing: .06em; }
+.pdp-gallery-thumbs { display: flex; gap: 10px; overflow-x: auto; padding: 12px 2px 5px; scrollbar-width: thin; }
+.pdp-gallery-thumb { flex: 0 0 76px; width: 76px; height: 100px; padding: 0; border: 1px solid var(--line); border-radius: 5px; overflow: hidden; background: var(--bg-2); cursor: pointer; opacity: .72; }
+.pdp-gallery-thumb.active { border: 2px solid var(--ink); opacity: 1; }
+.pdp-gallery-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 860px) { .pdp-gallery-thumb { flex-basis: 66px; width: 66px; height: 88px; } .pdp-gallery-arrow { width: 38px; height: 38px; } }
+
 /* Cart */
 .cart-line { display: grid; grid-template-columns: 90px 1fr auto; gap: 18px; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--line); }
 .cart-line .thumb { aspect-ratio: 3/4; width: 90px; border-radius: var(--radius); overflow: hidden; }

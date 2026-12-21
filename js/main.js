@@ -749,6 +749,46 @@ function renderExtraFilters(base) {
   const cl = qs("#xfClear"); if (cl) cl.onclick = () => { shopColour = ""; shopPrice = ""; filterShop(shopCat); };
 }
 
+/* ---------- Supplier image gallery ---------- */
+let pdpGalleryImages = [], pdpGalleryIndex = 0;
+function renderPdpGallery(p, images) {
+  const media = qs("#pdpMedia"); if (!media || !images || !images.length) return;
+  pdpGalleryImages = [...new Set(images.filter((u) => /^https:\/\/cdn\.shopify\.com\//i.test(u)))];
+  if (!pdpGalleryImages.length) return;
+  pdpGalleryIndex = Math.min(pdpGalleryIndex, pdpGalleryImages.length - 1);
+  const image = (url, i) => `<img src="${url}" alt="${p.name} — view ${i + 1}" loading="${i === pdpGalleryIndex ? "eager" : "lazy"}">`;
+  media.innerHTML = `
+    <div class="pdp-gallery-main">
+      ${image(pdpGalleryImages[pdpGalleryIndex], pdpGalleryIndex)}
+      ${pdpGalleryImages.length > 1 ? `<button class="pdp-gallery-arrow prev" type="button" aria-label="Previous photo" onclick="pdpGalleryMove(-1)">‹</button><button class="pdp-gallery-arrow next" type="button" aria-label="Next photo" onclick="pdpGalleryMove(1)">›</button><span class="pdp-gallery-count">${pdpGalleryIndex + 1} / ${pdpGalleryImages.length}</span>` : ""}
+    </div>
+    ${pdpGalleryImages.length > 1 ? `<div class="pdp-gallery-thumbs" aria-label="Product photos">${pdpGalleryImages.map((url, i) => `<button type="button" class="pdp-gallery-thumb ${i === pdpGalleryIndex ? "active" : ""}" aria-label="Show photo ${i + 1}" aria-pressed="${i === pdpGalleryIndex}" onclick="pdpGalleryShow(${i})"><img src="${url}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
+  `;
+}
+function pdpGalleryShow(index) {
+  pdpGalleryIndex = (index + pdpGalleryImages.length) % pdpGalleryImages.length;
+  const p = findProduct(new URLSearchParams(location.search).get("id"));
+  if (p) renderPdpGallery(p, pdpGalleryImages);
+}
+function pdpGalleryMove(direction) { pdpGalleryShow(pdpGalleryIndex + direction); }
+async function loadPdpGallery(p) {
+  if (!p || !p.sourceUrl) return;
+  try {
+    const source = new URL(p.sourceUrl);
+    const match = source.pathname.match(/\/products\/([a-z0-9-]+)/i);
+    if (!match || !/(^|\.)fashionnova\.com$/i.test(source.hostname)) return;
+    const params = new URLSearchParams({ handle: match[1] });
+    const colour = source.searchParams.get("color"); if (colour) params.set("color", colour);
+    const response = await fetch(`/api/fashionnova-gallery?${params.toString()}`, { headers: { Accept: "application/json" } });
+    if (!response.ok) return;
+    const result = await response.json();
+    if (result.images && result.images.length > 1 && new URLSearchParams(location.search).get("id") === p.id) {
+      pdpGalleryIndex = 0;
+      renderPdpGallery(p, result.images);
+    }
+  } catch (error) { console.warn("Product gallery could not be loaded", error); }
+}
+
 /* ---------- Page: Product detail ---------- */
 let pdpQty = 1, pdpColour = null, pdpSize = null;
 function renderProductPage() {
