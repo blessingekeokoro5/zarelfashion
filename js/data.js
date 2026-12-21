@@ -389,7 +389,7 @@ const PRODUCTS = [
     desc: "A classic polished signet, ready to be stacked or worn alone." },
   { id: "z102", name: "Solitaire Cocktail Ring", cat: "Jewellery", type: "Rings", brand: "Vesper", price: 170, ph: "p2", isNew: true,
     colours: [{ name: "Silver", hex: "#c7cacf" }, { name: "Gold", hex: "#c9a24e" }], sizes: ["5", "6", "7", "8", "9"],
-    desc: "A single sparkling stone on a fine band, made for celebrations." }
+    desc: "A single sparkling stone on a fine band, made for celebrations." },
 
   /* --- Fashion Nova dress edit · supplier AUD prices + Zarel margin --- */
   { id: "z315", name: "Handling Business Blazer Mini Dress", cat: "Dresses", style: "Straight", length: "Mini", occasion: ["Office", "Cocktail"], price: 270, img: "https://cdn.shopify.com/s/files/1/0293/9277/files/DR5228_Red_JR_V1.jpg?crop=center&height=691&v=1789162540&width=461", sourceUrl: "https://www.fashionnova.com/en-au/products/handling-business-blazer-mini-dress?color=red", isNew: true, colours: [{ name: "Red", hex: "#9d1b2b" }], sizes: ["XS", "S", "M", "L", "XL"], desc: "A tailored red blazer mini with a defined collar, double-breasted front and long sleeves. A polished statement for office-to-evening dressing." },
