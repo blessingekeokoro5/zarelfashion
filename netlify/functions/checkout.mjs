@@ -81,14 +81,12 @@ export default async (req) => {
   f.set("client_reference_id", orderNo);
   f.set("allow_promotion_codes", "true");
   f.set("metadata[order_no]", orderNo);
-  // Zarel shares a Stripe account with another business, so brand this payment page as Zarel Fashion
-  // and add "ZAREL" to the customer's card statement.
+  // Zarel Fashion has its own Stripe account; these keep the payment page on-brand even before Stripe's branding settings are filled in.
   f.set("branding_settings[display_name]", "Zarel Fashion");
   f.set("branding_settings[logo][type]", "url");
   f.set("branding_settings[logo][url]", `${origin}/assets/brand/zarel-logo.png`);
   f.set("branding_settings[button_color]", "#f07228");
   f.set("branding_settings[background_color]", "#ffffff");
-  f.set("payment_intent_data[statement_descriptor_suffix]", "ZAREL");
   f.set("metadata[store]", "zarel-fashion");
   f.set("payment_intent_data[metadata][store]", "zarel-fashion");
   f.set("payment_intent_data[description]", `Zarel order ${orderNo}`);
