@@ -288,12 +288,12 @@ function buildFooter() {
           </div>
           <div class="ft2-sign">
             <h4>Sign up for discounts + updates</h4>
-            <form class="ft2-form" data-form="Newsletter" data-success="Thank you, you're on the list! Use code ZAREL10 for 10% off your first order.">
+            <form class="ft2-form" data-form="Newsletter" data-success="Thank you, you're on the list! Members get 10% off their first order — join free at checkout or in Account.">
               <input type="text" placeholder="Phone number or email" required aria-label="Phone number or email">
               <button type="submit" aria-label="Sign up">›</button>
               <div class="form-success" style="display:none"></div>
             </form>
-            <p class="ft2-fine">Save 10% on your first order with code ZAREL10 and hear about new arrivals and private sales first. By signing up you agree to receive marketing messages from Zarel by email or SMS. You can unsubscribe at any time; reply STOP to opt out of texts. See our <a href="policies.html#terms">Terms</a> and <a href="policies.html#privacy">Privacy Policy</a>.</p>
+            <p class="ft2-fine">Members save 10% on their first order. Sign up to hear about new arrivals and private sales first. By signing up you agree to receive marketing messages from Zarel by email or SMS. You can unsubscribe at any time; reply STOP to opt out of texts. See our <a href="policies.html#terms">Terms</a> and <a href="policies.html#privacy">Privacy Policy</a>.</p>
             <div class="ft2-social">${socials}</div>
           </div>
         </div>
@@ -369,17 +369,16 @@ function showPromoPopup() {
   const wrap = document.createElement("div");
   wrap.className = "promo-pop";
   wrap.innerHTML = `
-    <div class="promo-card" role="dialog" aria-label="10% off your first order">
+    <div class="promo-card" role="dialog" aria-label="Members get 10% off their first order">
       <button class="promo-close" type="button" aria-label="Close">×</button>
       <div class="promo-top">
         <span class="pp-eye">A gift for you</span>
         <h3>10% off</h3>
-        <p>your first order at Zarel</p>
+        <p>your first order as a Zarel member</p>
       </div>
       <div class="promo-body">
-        <p class="muted" style="margin:0 0 4px">Use code at checkout</p>
-        <span class="pp-code">ZAREL10</span>
-        <a class="btn" href="shop.html">Shop the collection</a>
+        <p class="muted" style="margin:0 0 14px">Join free in seconds. Your 10% comes off automatically at checkout.</p>
+        <a class="btn" href="account.html">Become a member</a>
         <button class="pp-no" type="button">No thanks, maybe later</button>
       </div>
     </div>`;

@@ -5,8 +5,8 @@
 //   GET  /api/checkout?session_id=…  → confirms payment with Stripe, marks the order "paid", returns the order.
 // Prices always come from js/data.js on the server. Set STRIPE_SECRET_KEY in Netlify (scope: Functions).
 import catalog from "../../js/data.js";
-import { store, validEmail, sessionFrom } from "../lib/session.mjs";
-import { saveOrder, refreshOrder, newOrderNo } from "../lib/orders.mjs";
+import { store, validEmail, sessionFrom, emailKey } from "../lib/session.mjs";
+import { hasPaidOrder, MEMBER_FIRST_ORDER_RATE, saveOrder, refreshOrder, newOrderNo } from "../lib/orders.mjs";
 import { sendMail, layout, esc, CARE_EMAIL, mailReady } from "../lib/mail.mjs";
 
 const { PRODUCTS, ZAREL } = catalog;
@@ -32,6 +32,7 @@ export default async (req) => {
       const addr = [o.address.line1, o.address.line2, `${o.address.city} ${o.address.state} ${o.address.postcode}`].filter(Boolean).map(esc).join("<br>");
       const body = `<p style="font-size:14px">Order <b>${o.orderNo}</b> · ${new Date(o.created).toLocaleDateString("en-AU")}</p>
         <table style="width:100%;font-size:14px;border-collapse:collapse">${lines}
+        ${o.memberOffer ? `<tr><td style="padding-top:10px;color:#2e8b57">Member welcome offer (10% off, included above)</td><td style="text-align:right;padding-top:10px;color:#2e8b57">−$${Number(o.discount || 0).toFixed(2)}</td></tr>` : ""}
         <tr><td style="padding-top:10px;color:#8f8a85">Shipping</td><td style="text-align:right;padding-top:10px">${o.shipping ? "$" + o.shipping.toFixed(2) : "Free"}</td></tr>
         <tr><td style="font-weight:bold;padding-top:6px">Total</td><td style="text-align:right;font-weight:bold;padding-top:6px">$${o.total.toFixed(2)} AUD</td></tr></table>
         <p style="font-size:13px;margin-top:16px"><b>Delivering to</b><br>${esc(o.name)}<br>${addr}</p>`;
@@ -62,6 +63,11 @@ export default async (req) => {
   }
   if (!lines.length) return json({ error: "empty_cart" }, 400);
 
+  // Members-only welcome offer: 10% off a signed-in member's first order (applied here, never by a public code).
+  const ek = await sessionFrom(req, s);
+  const memberOffer = !!ek && !(await hasPaidOrder([ek, emailKey(customer.email)], s));
+  if (memberOffer) for (const l of lines) { l.fullPrice = l.price; l.price = Math.round(l.price * (1 - MEMBER_FIRST_ORDER_RATE) * 100) / 100; }
+  const fullSubtotal = lines.reduce((n, l) => n + (l.fullPrice || l.price) * l.qty, 0);
   const subtotal = lines.reduce((n, l) => n + l.price * l.qty, 0);
   const shipping = subtotal >= ((ZAREL && ZAREL.freeShipOver) || 250) ? 0 : SHIP_FEE;
   const orderNo = await newOrderNo(s);
@@ -93,7 +99,7 @@ export default async (req) => {
     f.set(`line_items[${i}][quantity]`, String(l.qty));
     f.set(`line_items[${i}][price_data][currency]`, "aud");
     f.set(`line_items[${i}][price_data][unit_amount]`, String(Math.round(l.price * 100)));
-    f.set(`line_items[${i}][price_data][product_data][name]`, l.name);
+    f.set(`line_items[${i}][price_data][product_data][name]`, l.name + (memberOffer ? " — member 10% off" : ""));
     if (l.opts) f.set(`line_items[${i}][price_data][product_data][description]`, l.opts);
     if (l.img) f.set(`line_items[${i}][price_data][product_data][images][0]`, `${origin}/${l.img}`);
   });
@@ -105,7 +111,7 @@ export default async (req) => {
     if (!r.ok || !sess.url) { console.error("Stripe error", sess && sess.error && sess.error.message); return json({ error: "stripe_error" }, 502); }
     await saveOrder({ key: `${Date.now().toString(36)}-${sess.id.slice(-10)}`, sessionId: sess.id, orderNo, status: "pending", created: Date.now(),
       email: customer.email, name: customer.name, phone: customer.phone, address, items: lines, subtotal, shipping, total: subtotal + shipping,
-      signedIn: !!(await sessionFrom(req, s)) }, s);
+      signedIn: !!ek, memberOffer, discount: Math.round((fullSubtotal - subtotal) * 100) / 100 }, s);
     return json({ url: sess.url, orderNo });
   } catch (e) {
     console.error("checkout failed", e && e.message);

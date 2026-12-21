@@ -23,7 +23,7 @@ export const DEFAULT_TEMPLATES = [
   ["Shipping", "We offer free express shipping on orders over $250, otherwise $12. Every parcel is tracked across Australia."],
   ["Returns", "You can return unworn pieces with tags attached within 30 days. Send me your order number and I'll start the return for you."],
   ["Track an order", "You can track your order at zarelfashion.com/track.html with your order number (it starts with ZFH-11020) and your email."],
-  ["Welcome offer", "New customers get 10% off their first order with code ZAREL10."],
+  ["Welcome offer", "Zarel members get 10% off their first order. Join free at zarelfashion.com/account.html, then sign in before checkout and the 10% comes off automatically."],
   ["Order delayed", "I'm sorry your order is taking longer than expected. I've checked with our dispatch team and will email you the tracking details as soon as it moves."],
   ["Closing", "Thank you for chatting with us! Is there anything else I can help with?"],
 ];

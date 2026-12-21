@@ -9,7 +9,7 @@
 import { randomInt, randomBytes } from "node:crypto";
 import { store, emailKey, validEmail, makeSession, sessionCookie, sessionFrom, hashCode, same } from "../lib/session.mjs";
 import { sendMail, layout, mailReady } from "../lib/mail.mjs";
-import { refreshOrder } from "../lib/orders.mjs";
+import { hasPaidOrder, refreshOrder } from "../lib/orders.mjs";
 
 const json = (data, status = 200, headers = {}) => Response.json(data, { status, headers: { "cache-control": "no-store", ...headers } });
 const clean = (s, n) => String(s ?? "").trim().slice(0, n);
@@ -57,7 +57,7 @@ export default async (req) => {
     if (action === "me") {
       if (!ek) return json({ account: null });
       const a = await s.get(`acct/${ek}`, { type: "json" });
-      return json({ account: a ? publicAcct(a) : null });
+      return json({ account: a ? { ...publicAcct(a), memberOffer: !(await hasPaidOrder([ek], s)) } : null });
     }
     if (!ek) return json({ error: "signed_out" }, 401);
     const a = await s.get(`acct/${ek}`, { type: "json" });

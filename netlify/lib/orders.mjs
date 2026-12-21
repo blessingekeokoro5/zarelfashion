@@ -63,6 +63,17 @@ export async function saveOrder(o, s = store()) {
   if (o.orderNo) await s.set(`orderno/${o.orderNo}`, o.sessionId);
   await s.setJSON(`uorders/${emailKey(o.email)}/${o.key}`, o);
 }
+/** Members' welcome offer: 10% off their first order. */
+export const MEMBER_FIRST_ORDER_RATE = 0.10;
+const COUNTS = ["paid", "processing", "shipped", "delivered"];
+/** True if any of these account keys already has a paid order (pending/cancelled orders don't count). */
+export async function hasPaidOrder(keys, s = store()) {
+  for (const k of [...new Set(keys.filter(Boolean))]) {
+    const { blobs } = await s.list({ prefix: `uorders/${k}/` });
+    for (const b of blobs) { const o = await s.get(b.key, { type: "json" }); if (o && COUNTS.includes(o.status)) return true; }
+  }
+  return false;
+}
 /** Re-check a pending order with Stripe and mark it paid if payment went through. */
 export async function refreshOrder(o, s = store()) {
   if (!o || o.status !== "pending") return o;
