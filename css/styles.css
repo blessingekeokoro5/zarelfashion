@@ -1177,3 +1177,9 @@ h1 em, h2 em { font-style: italic; color: var(--accent-deep); }
 .hj-feature .hj-art { aspect-ratio: auto; background: none; }
 .hj-feature .hj-art img { height: auto; object-fit: contain; }
 @media (max-width: 900px) { .hj-feature { grid-template-columns: minmax(0, 1fr); } .hj-feature .hj-art { max-width: 480px; } }
+/* Chat button: gentle float; rests while hovered, focused or open */
+@keyframes zcFloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -9px; } }
+.zc-fab { animation: zcFloat 3s ease-in-out infinite; box-shadow: 0 16px 30px -8px rgba(0,0,0,.45); }
+.zc-fab:hover, .zc-fab:focus-visible { animation-play-state: paused; }
+#zchat.is-open .zc-fab { animation: none; }
+@media (prefers-reduced-motion: reduce) { .zc-fab { animation: none; } }
