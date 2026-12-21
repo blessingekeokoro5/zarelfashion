@@ -25,7 +25,7 @@ const SUBTYPES = {
   "Wedding": ["Wedding Dresses", "Asoebi Dresses", "Bridal Accessories"],
   "Bags": ["Small Bags", "Medium Bags", "Large Bags"],
   "Jewellery": ["Earrings", "Necklaces", "Bracelets", "Rings"],
-  "Hair & Wigs": ["Braided Wigs", "Cornrow Wigs", "Twist Wigs", "Locs Wigs", "Curly & Wavy Wigs", "Bob Wigs", "Weavon Wigs", "Lace Wigs", "Closure Wigs", "Bundles"]
+  "Hair & Wigs": ["Braided Wigs", "Cornrow Wigs", "Twist Wigs", "Locs Wigs", "Curly & Wavy Wigs", "Bob Wigs"]
 };
 
 /* Dress filters (shop.html?cat=Dresses&occasion=…&style=…&length=…) */
@@ -260,15 +260,6 @@ const PRODUCTS = [
   {id: "z313", name: "Elena Gold-Accent Cornrow Wig", cat: "Hair & Wigs", type: "Cornrow Wigs", price: 455, img: "assets/products/hair/eva.jpg", colours: [{name: "Black", hex: "#17140f", img: "assets/products/hair/eva.jpg"}], sizes: ["13x6 lace frontal"], desc: "Side-swept rows with gold thread and long box braids. Hand-braided on a breathable lace cap."},
   {id: "z314", name: "Cleo Regal Beaded Wig", cat: "Hair & Wigs", type: "Cornrow Wigs", price: 465, img: "assets/products/hair/beyonce.jpg", prices: {"13x6 lace frontal": 465, "Full lace": 540}, colours: [{name: "Brown", hex: "#4a2c1d", img: "assets/products/hair/beyonce.jpg"}, {name: "Brown & Blonde", hex: "#8c6b46", img: "assets/products/hair/beyonce.jpg"}, {name: "Platinum", hex: "#e6dfcd", img: "assets/products/hair/beyonce.jpg"}], sizes: ["13x6 lace frontal", "Full lace"], desc: "An ornate beaded fringe with carved-look beads and gold accents. Hand-braided on a breathable lace cap. Shown in brown."},
 
-  { id: "z43", name: "Raw Human Hair Bundle Deal", cat: "Hair & Wigs", type: "Bundles", brand: "Lagos Atelier", price: 320, ph: "p1", isNew: true,
-    colours: [{ name: "Natural Black", hex: "#1c1712" }, { name: "Warm Brown", hex: "#5a3a22" }], sizes: ["3 × 18\"", "3 × 22\"", "3 × 26\""],
-    desc: "Three bundles of ethically sourced raw human hair — full, soft and long-lasting." },
-  { id: "z44", name: "HD Lace Front Wig", cat: "Hair & Wigs", type: "Lace Wigs", brand: "Lagos Atelier", price: 480, ph: "p2", isNew: true,
-    colours: [{ name: "Natural Black", hex: "#1c1712" }, { name: "Honey Blonde", hex: "#b98a4b" }], sizes: ["16\"", "20\"", "24\""],
-    desc: "A pre-plucked HD lace front in premium human hair, a flawless, natural hairline." },
-  { id: "z45", name: "5×5 Closure Wig", cat: "Hair & Wigs", type: "Closure Wigs", brand: "Lagos Atelier", price: 390, ph: "p5",
-    colours: [{ name: "Natural Black", hex: "#1c1712" }, { name: "Chestnut", hex: "#6a4326" }], sizes: ["16\"", "18\"", "22\""],
-    desc: "A glueless closure wig in soft human hair — protective, comfortable and ready to wear." },
 
   /* --- Slides --- */
   { id: "z46", name: "Padded Leather Slides", cat: "Slides", brand: "Vesper", price: 260, ph: "p2", isNew: true,
@@ -359,19 +350,6 @@ const PRODUCTS = [
     colours: [{ name: "Gold", hex: "#c9a24e" }, { name: "Wine", hex: "#6b1f2e" }],
     desc: "Hand-woven aso oke headwrap and shoulder sash, ready to tie for the traditional ceremony." },
 
-  /* --- Braided & weavon wigs (placeholders) --- */
-  { id: "z80", name: "Knotless Box Braid Wig", cat: "Hair & Wigs", type: "Braided Wigs", brand: "Lagos Atelier", price: 360, ph: "p4", isNew: true,
-    colours: [{ name: "Natural Black", hex: "#1c1712" }, { name: "Burgundy", hex: "#5a1d26" }], sizes: ["26\"", "30\"", "36\""],
-    desc: "Lightweight, full-lace knotless braids, protective style without the hours in the chair." },
-  { id: "z81", name: "Cornrow Braided Wig", cat: "Hair & Wigs", type: "Braided Wigs", brand: "Lagos Atelier", price: 320, ph: "p1",
-    colours: [{ name: "Natural Black", hex: "#1c1712" }, { name: "Honey Blonde", hex: "#b98a4b" }], sizes: ["22\"", "28\""],
-    desc: "Neat hand-braided cornrows on a breathable lace cap, ready to wear." },
-  { id: "z82", name: "Bone Straight Weavon Wig", cat: "Hair & Wigs", type: "Weavon Wigs", brand: "Lagos Atelier", price: 420, ph: "p5", isNew: true,
-    colours: [{ name: "Natural Black", hex: "#1c1712" }, { name: "Dark Brown", hex: "#3b2417" }], sizes: ["18\"", "22\"", "26\""],
-    desc: "Silky bone-straight human-hair weavon on a comfortable unit, sleek and swingy." },
-  { id: "z83", name: "Body Wave Weavon Wig", cat: "Hair & Wigs", type: "Weavon Wigs", brand: "Lagos Atelier", price: 440, ph: "p3",
-    colours: [{ name: "Natural Black", hex: "#1c1712" }, { name: "Chestnut", hex: "#6a4326" }], sizes: ["18\"", "22\"", "26\""],
-    desc: "Soft, bouncy body-wave human hair with natural movement." },
 
   /* --- Sunglasses (placeholders) --- */
   { id: "z90", name: "Oversized Square Sunglasses", cat: "Sunglasses", brand: "Vesper", price: 280, ph: "p4", isNew: true,

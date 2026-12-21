@@ -12,7 +12,7 @@ const qs = (s, el = document) => el.querySelector(s);
 
 /* ---------- Cart (localStorage) ---------- */
 const CART_KEY = "zarell_cart";
-function getCart() { try { return JSON.parse(localStorage.getItem(CART_KEY) || "[]"); } catch (e) { return []; } }
+function getCart() { try { const c = JSON.parse(localStorage.getItem(CART_KEY) || "[]"); return typeof PRODUCTS === "undefined" ? c : c.filter((i) => findProduct(i.id)); /* drops pieces no longer sold */ } catch (e) { return []; } }
 function saveCart(c) { try { localStorage.setItem(CART_KEY, JSON.stringify(c)); } catch (e) {} updateCartCount(); }
 function cartCount() { return getCart().reduce((n, i) => n + i.qty, 0); }
 function cartTotal() { return getCart().reduce((n, i) => n + i.price * i.qty, 0); }
