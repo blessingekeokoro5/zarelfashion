@@ -558,7 +558,7 @@
         <div class="box"><h4>Email reply to ${esc(t.email)}</h4><div class="qr" id="tQR" style="padding:0 0 10px;border:none"></div>
           <textarea class="inp" id="tTxt" rows="7" placeholder="Write your reply…" style="resize:vertical;line-height:1.5">${esc(t.draft || "")}</textarea>
           <div class="acts"><button class="btn" id="tSend">Send &amp; mark replied</button><button class="btn dark" id="tSendClose">Send &amp; close</button><button class="btn line" id="tSuggest">✨ Suggest a reply</button></div>
-          <p class="note" style="margin-top:8px">The customer gets your reply by email from Zarel Customer Care. Their answer comes back to ${esc("zarellfashion@hotmail.com")}.</p></div>
+          <p class="note" style="margin-top:8px">The customer gets your reply by email from Zarel Customer Care. Their answer comes back to ${esc("zarelfashion@hotmail.com")}.</p></div>
       </div><div>
         <div class="box"><h4>Details</h4><dl class="kv"><dt>Name</dt><dd>${esc(t.name)}</dd><dt>Email</dt><dd>${esc(t.email)}</dd>${t.order ? `<dt>Order</dt><dd>${esc(t.order)}</dd>` : ""}<dt>Topic</dt><dd>${esc(t.topic || "General")}</dd><dt>From</dt><dd>${esc(t.source || "website")}${t.page ? " · " + esc(t.page) : ""}</dd></dl>
           <div class="acts">${orderNo ? `<button class="btn line sm" id="tOrder">📦 Look up ${esc(orderNo)}</button>` : ""}<button class="btn line sm" id="tCust">👤 Customer history</button></div></div>

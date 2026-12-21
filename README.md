@@ -57,7 +57,7 @@ To use a real photo, add `img: "assets/products/your-photo.jpg"` to that product
 | `STRIPE_SECRET_KEY` | Checkout / payments (use `sk_test_…` first, then the live key) |
 | `RESEND_API_KEY` | Emails: sign-in codes, order confirmations, tickets to the Customer Care inbox |
 | `MAIL_FROM` | Sender, e.g. `Zarel <care@yourdomain.com>` (domain verified in Resend) |
-| `CARE_EMAIL` | Optional: where tickets & new-order emails go (default zarellfashion@hotmail.com) |
+| `CARE_EMAIL` | Optional: where tickets & new-order emails go (default zarelfashion@hotmail.com) |
 | `AGENT_PASSWORD` | Password for the live chat desk (/care-desk.html) |
 | `AUTH_SECRET` | Optional: signing secret for customer logins (auto-created if not set) |
 
@@ -114,7 +114,7 @@ Set the site's **own** environment variables (its own Web3Forms key, Stripe keys
 
 ## Customer Care dashboard — /desk (care-desk.html)
 Private team dashboard, not linked anywhere on the shop. Open **zarelfashion.com/desk**.
-- **Sign in:** email `zarellfashion@hotmail.com` (change with `DESK_EMAIL`) + the `AGENT_PASSWORD` you set in Netlify. Turn on **two-step sign-in** from Menu → Security (Google/Microsoft Authenticator). Ten wrong attempts lock sign-in for 15 minutes. While Netlify team login is on, the desk opens without a password.
+- **Sign in:** email `zarelfashion@hotmail.com` (change with `DESK_EMAIL`) + the `AGENT_PASSWORD` you set in Netlify. Turn on **two-step sign-in** from Menu → Security (Google/Microsoft Authenticator). Ten wrong attempts lock sign-in for 15 minutes. While Netlify team login is on, the desk opens without a password.
 - **Today:** tickets waiting, unread chats, longest wait, orders to send, follow-ups due, sales this week, chat rating, plus a setup checklist.
 - **Live chats:** waiting timers, AI "Suggest a reply", quick replies, photos, create ticket from chat, customer history, order lookup when a ZFH- number is mentioned, "also email this reply". Replies are emailed automatically when the shopper has left the chat, and shoppers see an "away" note when no one is available.
 - **Tickets:** website tickets plus ones you create. Email replies, Send & close, mark replied/closed/reopen, follow-up dates, private notes, AI suggestions.

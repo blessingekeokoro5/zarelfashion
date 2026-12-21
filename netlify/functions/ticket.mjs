@@ -1,5 +1,5 @@
 // Customer Care tickets — POST /api/ticket { name, email, order, topic, message, transcript, page }
-// Emails the ticket to the Customer Care inbox (CARE_EMAIL, default zarellfashion@hotmail.com),
+// Emails the ticket to the Customer Care inbox (CARE_EMAIL, default zarelfashion@hotmail.com),
 // sends the customer a confirmation, and keeps a copy in Netlify Blobs store "tickets".
 import { getStore } from "@netlify/blobs";
 import { randomInt } from "node:crypto";

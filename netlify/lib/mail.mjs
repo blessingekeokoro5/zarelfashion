@@ -1,6 +1,6 @@
 // Email sending via Resend (https://resend.com), Zarel-only account. Sends from care@mail.zarelfashion.com (override with MAIL_FROM); replies go to CARE_EMAIL.
 // Without a verified domain, Resend's test sender (onboarding@resend.dev) can only email the Resend account's own address.
-export const CARE_EMAIL = () => Netlify.env.get("CARE_EMAIL") || "zarellfashion@hotmail.com";
+export const CARE_EMAIL = () => Netlify.env.get("CARE_EMAIL") || "zarelfashion@hotmail.com";
 export const mailReady = () => !!Netlify.env.get("RESEND_API_KEY");
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 export { esc };

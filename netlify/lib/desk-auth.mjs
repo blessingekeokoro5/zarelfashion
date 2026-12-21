@@ -1,5 +1,5 @@
 // Customer Care desk sign-in, shared by /api/live and /api/desk.
-//   Sign in with DESK_EMAIL (default: CARE_EMAIL / zarellfashion@hotmail.com) + AGENT_PASSWORD (Netlify env vars),
+//   Sign in with DESK_EMAIL (default: CARE_EMAIL / zarelfashion@hotmail.com) + AGENT_PASSWORD (Netlify env vars),
 //   plus a 6-digit code from an authenticator app once two-step sign-in is turned on.
 //   While the site uses Netlify team login, anyone signed in to the Netlify team can open the desk without a password.
 // Desk tokens are "<expiry>.<hmac>", signed with a secret kept in the "livechat" Blobs store.
@@ -7,7 +7,7 @@ import { getStore } from "@netlify/blobs";
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
 export const deskStore = () => getStore({ name: "livechat", consistency: "strong" });
-export const deskEmail = () => (Netlify.env.get("DESK_EMAIL") || Netlify.env.get("CARE_EMAIL") || "zarellfashion@hotmail.com").trim().toLowerCase();
+export const deskEmail = () => (Netlify.env.get("DESK_EMAIL") || Netlify.env.get("CARE_EMAIL") || "zarelfashion@hotmail.com").trim().toLowerCase();
 
 let cached = null;
 export async function deskSecret(s = deskStore()) {
