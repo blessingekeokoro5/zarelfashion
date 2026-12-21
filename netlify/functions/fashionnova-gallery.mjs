@@ -46,7 +46,7 @@ export default async (req) => {
         u.searchParams.set("height", "1800");
         u.searchParams.set("crop", "center");
         images.push(u.toString());
-        if (images.length >= 12) break;
+        if (images.length >= 8) break;
       } catch {}
     }
     if (images.length < 2) return json({ images: [] });
