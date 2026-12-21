@@ -9,7 +9,7 @@ A static, self-contained storefront (HTML/CSS/JS, no build step) — **completel
 - `look.html` — Shop the Look (list, or a single look via `?id=`)
 - `cart.html` — bag (localStorage)
 - `wishlist.html` — saved pieces (localStorage)
-- `about.html`, `contact.html`
+- `about.html`, `customer-care.html`
 
 ## Edit the brand & catalogue
 Everything lives in **`js/data.js`**:

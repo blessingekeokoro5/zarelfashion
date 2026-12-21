@@ -17,7 +17,7 @@
   let livePoll = null;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const fmt = (s) => esc(s)
-    .replace(/\[([^\]]+)\]\((product\.html\?id=[a-z0-9]+|shop\.html[^)\s]*|contact\.html|look\.html|capsule\.html|track\.html|about\.html#our-promise|account\.html|hair-journal\.html|hair-wig-care\.html)\)/g, '<a href="$2">$1</a>')
+    .replace(/\[([^\]]+)\]\((product\.html\?id=[a-z0-9]+|shop\.html[^)\s]*|contact\.html|customer-care\.html|look\.html|capsule\.html|track\.html|about\.html#our-promise|account\.html|hair-journal\.html|hair-wig-care\.html)\)/g, '<a href="$2">$1</a>')
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     .replace(/\n/g, "<br>");
   let history = [];
@@ -109,7 +109,7 @@
         const r2 = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(Object.assign({ "form-name": "care-ticket", ticket }, payload)).toString() });
         if (r2.ok) return { ok: true, ticket, mail: "" };
       } catch (e) {}
-      const mail = EMAIL ? `mailto:${EMAIL}?subject=${encodeURIComponent("Customer Care ticket " + ticket)}&body=${encodeURIComponent(`Name: ${data.name || ""}\nEmail: ${data.email || ""}${data.order ? "\nOrder: " + data.order : ""}\n\n${data.message || ""}`)}` : "contact.html";
+      const mail = EMAIL ? `mailto:${EMAIL}?subject=${encodeURIComponent("Customer Care ticket " + ticket)}&body=${encodeURIComponent(`Name: ${data.name || ""}\nEmail: ${data.email || ""}${data.order ? "\nOrder: " + data.order : ""}\n\n${data.message || ""}`)}` : "customer-care.html";
       return { ok: false, ticket, mail };
     }
   };

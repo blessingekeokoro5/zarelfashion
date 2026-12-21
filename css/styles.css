@@ -1189,3 +1189,5 @@ h1 em, h2 em { font-style: italic; color: var(--accent-deep); }
 #zchat.is-open .zc-help { display: none; }
 @media (max-width: 520px) { .zc-help { font-size: .86rem; padding: 10px 13px; right: calc(100% + 10px); } }
 @media (max-width: 370px) { .zc-help { right: 0; top: auto; bottom: calc(100% + 10px); transform: none; } .zc-help::after { right: 24px; top: auto; bottom: -4px; } }
+
+.hc-hero .hc-lead { margin: -8px 0 18px; font-size: 1.15rem; color: #fff; }

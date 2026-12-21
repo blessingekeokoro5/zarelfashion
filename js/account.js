@@ -52,7 +52,7 @@
           <div class="ord-items">${o.items.map((i) => `<div class="ord-it">${i.img ? `<img src="${esc(i.img)}" alt="">` : ""}<div><b>${esc(i.name)}</b><span>${esc(i.opts || "")} · Qty ${i.qty}</span></div><span>$${(i.price * i.qty).toFixed(2)}</span></div>`).join("")}</div>
         </div>`).join("") : `<div class="acct-empty">${ACCT_ICONS.orders}<p>You haven't placed any orders yet.</p><a class="btn" href="shop.html?cat=New In">Start shopping</a></div>`);
     } else if (known === "gift-cards") {
-      main.innerHTML = card("Gift Cards", `<div class="acct-empty">${ACCT_ICONS.gift}<p>You don't have any gift cards yet.</p><p class="muted">Gift cards you receive or buy will appear here.</p><a class="btn btn--ghost" href="contact.html">Ask about gift cards</a></div>`);
+      main.innerHTML = card("Gift Cards", `<div class="acct-empty">${ACCT_ICONS.gift}<p>You don't have any gift cards yet.</p><p class="muted">Gift cards you receive or buy will appear here.</p><a class="btn btn--ghost" href="customer-care.html">Ask about gift cards</a></div>`);
     } else if (known === "store-credit") {
       main.innerHTML = card("Store Credit", `<div class="credit-bal"><span>Available balance</span><b>$0.00</b></div><p class="muted">Store credit from returns or goodwill is added here and can be used at checkout.</p>`);
     } else if (known === "notify") {

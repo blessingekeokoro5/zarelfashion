@@ -187,7 +187,7 @@ function buildHeader() {
       ${SHOP_CATS.filter((c) => !SUBTYPES[c]).map((c) => `<li><a href="${catUrl(c)}">${c}</a></li>`).join("")}
       <li><a class="sale" href="shop.html?cat=Sale">Sale</a></li>
       <li><a href="about.html">About</a></li>
-      <li><a href="contact.html">Customer Care</a></li>
+      <li><a href="customer-care.html">Customer Care</a></li>
       <li><a href="wishlist.html">Wishlist</a></li>
       <li><a href="account.html">Sign in / Create account</a></li>
     </ul>`;
@@ -204,7 +204,7 @@ function buildHeader() {
           <li><a href="about.html#our-promise">Our Promise</a></li>
           <li><a class="sale" href="shop.html?cat=Sale">Sale</a></li>
           <li><a href="about.html">About</a></li>
-          <li><a href="contact.html">Customer Care</a></li>
+          <li><a href="customer-care.html">Customer Care</a></li>
         </ul>
         <div class="nav-icons">
           <div class="acct-menu" id="acctMenu">
@@ -260,27 +260,26 @@ function buildFooter() {
         <div class="ft2-top">
           <div class="ft2-brand">
             <h4>Shop faster with us</h4>
-            <a class="ft2-chat" href="contact.html" onclick="if (window.zarellLiveChat) { zarellLiveChat(); return false; }">
+            <a class="ft2-chat" href="customer-care.html" onclick="if (window.zarellLiveChat) { zarellLiveChat(); return false; }">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 19.5c.8-3.3 3.4-5.2 6.5-5.2s5.7 1.9 6.5 5.2"/></svg>
               <span><small>Talk to our team</small>Live Chat</span></a>
             <a class="ft2-chat" href="#" onclick="window.zarellChat && zarellChat(); return false;">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5h16v11H9l-5 4z"/></svg>
               <span><small>Customer Care</small>AI Assistant</span></a>
           </div>
-          <div class="ft2-col"><h4>Help</h4>
-            <a href="contact.html">Customer Care</a>
+          <div class="ft2-col"><h4>Customer Care</h4>
+            <a href="customer-care.html">Customer Care Support</a>
             <a href="#" onclick="window.zarellTicket && zarellTicket(); return false;">Raise a Ticket</a>
             <a href="track.html">Track Order</a>
             <a href="policies.html#shipping">Shipping Info</a>
-            <a href="contact.html#returns">Returns</a>
-            <a href="contact.html">Contact Us</a>
+            <a href="customer-care.html#returns">Returns</a>
           </div>
           <div class="ft2-col"><h4>Company</h4>
             <a href="about.html">About Zarel</a>
             <a href="about.html#our-promise">Our Promise</a>
             <a href="reviews.html">Client Reviews</a>
-            <a href="contact.html">Careers</a>
-            <a href="contact.html">Stockists &amp; Wholesale</a>
+            <a href="customer-care.html">Careers</a>
+            <a href="customer-care.html">Stockists &amp; Wholesale</a>
           </div>
           <div class="ft2-col"><h4>Quick Links</h4>
             <a href="shop.html?cat=New In">New In</a>
@@ -289,7 +288,7 @@ function buildFooter() {
             <a href="hair-wig-care.html">Wig Care Guide</a>
             <a href="look.html">Shop the Look</a>
             <a href="capsule.html">Zarel Capsule</a>
-            <a href="contact.html">Gift Cards</a>
+            <a href="customer-care.html">Gift Cards</a>
           </div>
           <div class="ft2-sign">
             <h4>Sign up for discounts + updates</h4>
@@ -611,7 +610,7 @@ function renderReviews(sel, limit) {
   if (!REVIEWS.length) {
     el.innerHTML = `<div class="rv-empty reveal"><span class="eyebrow">Verified reviews</span><h3>Our first client reviews are on their way</h3>
       <p class="muted">We only publish reviews from real Zarel orders. Bought from us? We'd love to hear from you.</p>
-      <a class="btn btn--ghost" href="contact.html">Share your review</a></div>`;
+      <a class="btn btn--ghost" href="customer-care.html">Share your review</a></div>`;
     el.classList.add("is-empty"); initReveal(); return;
   }
   const list = limit ? REVIEWS.slice(0, limit) : REVIEWS;

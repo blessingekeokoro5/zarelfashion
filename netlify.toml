@@ -40,3 +40,13 @@
   to = "https://zarelfashion.com/:splat"
   status = 301
   force = true
+
+[[redirects]]
+  from = "/contact.html"
+  to = "/customer-care.html"
+  status = 301
+
+[[redirects]]
+  from = "/contact"
+  to = "/customer-care.html"
+  status = 301
