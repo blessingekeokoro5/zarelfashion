@@ -3,8 +3,7 @@
 const json = (data, status = 200) => Response.json(data, {
   status,
   headers: {
-    "cache-control": "public, max-age=21600, s-maxage=86400, stale-while-revalidate=86400",
-    "access-control-allow-origin": "*"
+    "cache-control": "public, max-age=21600, s-maxage=86400, stale-while-revalidate=86400"
   }
 });
 
@@ -16,7 +15,7 @@ export default async (req) => {
     return json({ error: "invalid_product" }, 400);
   }
 
-  const source = new URL(`https://www.fashionnova.com/en-au/products/${handle}`);
+  const source = new URL("https://www.fashionnova.com/en-au/products/" + handle);
   if (colour) source.searchParams.set("color", colour);
   try {
     const response = await fetch(source, {
@@ -28,13 +27,13 @@ export default async (req) => {
     });
     if (!response.ok) return json({ error: "supplier_unavailable" }, 502);
     let html = await response.text();
-    html = html.replace(/\\\\\//g, "/").replace(/\\u0026/gi, "&").replace(/&amp;/g, "&");
-    const pattern = /https?:\\/\\/cdn\\.shopify\\.com\\/s\\/files\\/1\\/0293\\/9277\\/(?:files|products)\\/[^"'\\s<>]+?\\.(?:jpe?g|png|webp)(?:\\?[^"'\\s<>]*)?/gi;
+    html = html.replace(/\\\//g, "/").replace(/\\u0026/gi, "&").replace(/&amp;/g, "&");
+    const pattern = /(?:https?:)?\/\/cdn\.shopify\.com\/s\/files\/1\/0293\/9277\/(?:files|products)\/[^"'\\s<>]+?\.(?:jpe?g|png|webp)(?:\?[^"'\\s<>]*)?/gi;
     const matches = html.match(pattern) || [];
     const images = [];
     const seen = new Set();
     for (const raw of matches) {
-      let clean = raw.replace(/[),;]+$/, "");
+      const clean = raw.startsWith("//") ? "https:" + raw : raw;
       try {
         const u = new URL(clean);
         if (u.hostname !== "cdn.shopify.com") continue;
