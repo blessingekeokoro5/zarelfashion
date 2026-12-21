@@ -28,7 +28,7 @@ export default async (req) => {
     if (!response.ok) return json({ error: "supplier_unavailable" }, 502);
     let html = await response.text();
     html = html.replace(/\\\//g, "/").replace(/\\u0026/gi, "&").replace(/&amp;/g, "&");
-    const pattern = /(?:https?:)?\/\/cdn\.shopify\.com\/s\/files\/1\/0293\/9277\/(?:files|products)\/[^"'\\s<>]+?\.(?:jpe?g|png|webp)(?:\?[^"'\\s<>]*)?/gi;
+    const pattern = /(?:https?:)?\/\/cdn\.shopify\.com\/s\/files\/1\/0293\/9277\/(?:files|products)\/[^"'\s<>]+?\.(?:jpe?g|png|webp)(?:\?[^"'\s<>]*)?/gi;
     const matches = html.match(pattern) || [];
     const images = [];
     const seen = new Set();
