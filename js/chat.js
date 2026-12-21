@@ -355,7 +355,7 @@
     if (document.getElementById("zchat")) return;
     const w = document.createElement("div"); w.id = "zchat";
     w.innerHTML = `
-      <button class="zc-fab" id="zcFab" aria-label="Open chat">${ICON_CHAT}</button>
+      <button class="zc-fab" id="zcFab" aria-label="We are here to help. Open chat">${ICON_CHAT}<span class="zc-help">We are here to help</span></button>
       <div class="zc-panel" id="zcPanel" role="dialog" aria-label="Zarel Customer Care">
         <div class="zc-head">
           <div class="zc-av">Z</div>

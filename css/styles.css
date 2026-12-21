@@ -1183,3 +1183,9 @@ h1 em, h2 em { font-style: italic; color: var(--accent-deep); }
 .zc-fab:hover, .zc-fab:focus-visible { animation-play-state: paused; }
 #zchat.is-open .zc-fab { animation: none; }
 @media (prefers-reduced-motion: reduce) { .zc-fab { animation: none; } }
+/* Label that floats beside the chat button */
+.zc-help { position: absolute; right: calc(100% + 12px); top: 50%; transform: translateY(-50%); background: #fff; color: var(--ink); font-family: var(--font-body); font-size: .95rem; font-weight: 400; line-height: 1; white-space: nowrap; padding: 12px 16px; border-radius: 999px; box-shadow: 0 10px 26px -10px rgba(0,0,0,.45); }
+.zc-help::after { content: ""; position: absolute; right: -4px; top: 50%; width: 10px; height: 10px; margin-top: -5px; background: #fff; transform: rotate(45deg); }
+#zchat.is-open .zc-help { display: none; }
+@media (max-width: 520px) { .zc-help { font-size: .86rem; padding: 10px 13px; right: calc(100% + 10px); } }
+@media (max-width: 370px) { .zc-help { right: 0; top: auto; bottom: calc(100% + 10px); transform: none; } .zc-help::after { right: 24px; top: auto; bottom: -4px; } }
