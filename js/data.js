@@ -25,7 +25,7 @@ const SUBTYPES = {
   "Wedding": ["Wedding Dresses", "Asoebi Dresses", "Bridal Accessories"],
   "Bags": ["Small Bags", "Medium Bags", "Large Bags"],
   "Jewellery": ["Earrings", "Necklaces", "Bracelets", "Rings"],
-  "Hair & Wigs": ["Braided Wigs", "Cornrow Wigs", "Twist Wigs", "Locs Wigs", "Curly & Wavy Wigs", "Bob Wigs"]
+  "Hair & Wigs": ["Non-Braided Human Hair Wigs", "Braided Wigs", "Cornrow Wigs", "Twist Wigs", "Locs Wigs", "Curly & Wavy Wigs", "Bob Wigs"]
 };
 
 /* Dress filters (shop.html?cat=Dresses&occasion=…&style=…&length=…) */

@@ -59,7 +59,7 @@
     if (/get gifted|newsletter|subscribe/.test(t))
       return R("Subscribe to join [Engage. Get Noticed. Get Gifted.](community.html), our free newsletter program.");
     if (/human hair|non.?braided|not braided|unbraided/.test(t))
-      return R("We recommend braided wigs and non-braided wigs such as human hair. Non-braided human hair wigs aren't listed on the site yet, so please raise a ticket and our team will help you.", true);
+      return R("We recommend braided wigs and non-braided wigs such as human hair. [Non-braided human hair wigs](shop.html?cat=Hair+%26+Wigs&type=Non-Braided+Human+Hair+Wigs) are coming soon, so please raise a ticket and our team will help you.", true);
     if (/(recommend|which|what|best).*wig/.test(t))
       return R("We recommend braided wigs and non-braided wigs such as human hair. Browse our [braided styles](shop.html?cat=Hair+%26+Wigs), or raise a ticket to ask about human hair.");
     if (/track|where.*order|order status/.test(t) && !/cancel|refund|damaged|wrong/.test(t))

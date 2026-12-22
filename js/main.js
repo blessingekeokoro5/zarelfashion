@@ -587,6 +587,7 @@ function renderDressFilters(cat) {
   if (typeof SUBTYPES !== "undefined" && SUBTYPES[cat]) {
     const cur = new URLSearchParams(location.search).get("type") || "";
     el.innerHTML = `<div class="df-row"><span class="df-label">Shop</span><div class="df-chips"><a class="df-chip ${!cur ? "on" : ""}" href="${catUrl(cat)}">All ${cat}</a>${SUBTYPES[cat].map((t) => `<a class="df-chip ${cur === t ? "on" : ""}" href="${cur === t ? catUrl(cat) : typeUrl(cat, t)}">${t}</a>`).join("")}</div></div>`;
+    if (cat === "Hair & Wigs" && (!cur || cur === "Non-Braided Human Hair Wigs")) el.innerHTML += `<div class="req-notice" role="note" style="margin:18px 0 0"><strong>Non-braided human hair wigs: coming soon.</strong> Want one now? <a href="customer-care.html#ticket" onclick="if (window.zarellTicket) { zarellTicket('Non-braided human hair wig enquiry. Length: , colour: , texture: '); return false; }"><u>Raise a ticket</u></a> and our team will get back to you shortly.</div>`;
     const t = qs(".page-banner h1"); if (t) t.textContent = cur || cat;
     return;
   }
