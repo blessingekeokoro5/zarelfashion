@@ -31,7 +31,7 @@ ${catalog}
     return Response.json({ note: clean(out.note, 400), picks, usedPhoto: !!image });
   } catch (e) {
     console.error("capsule AI error", e && e.message);
-    return Response.json({ error: "ai_error" }, { status: 502 });
+    return Response.json({ error: "ai_error", detail: clean(e && (e.status ? e.status + " " : "") + e.message, 200) }, { status: 502 });
   }
 };
 
