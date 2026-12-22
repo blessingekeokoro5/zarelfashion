@@ -1192,7 +1192,7 @@ const BRANDS = [
   { name: "Halden", tag: "Knitwear & essentials", region: "UK", ph: "cat-d" },
   { name: "Moreau", tag: "Leather goods & shoes", region: "USA", ph: "cat-b" },
   { name: "Hudson & Co", tag: "Denim & casual", region: "USA", ph: "cat-e" },
-  { name: "Lagos Atelier", tag: "Asoebi & occasion", region: "Africa", ph: "cat-a" },
+  { name: "African Prints", tag: "Asoebi & occasion", region: "Africa", ph: "cat-a" },
   { name: "Sahel", tag: "Prints & tailoring", region: "Africa", ph: "cat-c" }
 ];
 const BRAND_REGIONS = ["Europe", "UK", "USA", "Africa"];
