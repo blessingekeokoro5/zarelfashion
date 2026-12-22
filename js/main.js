@@ -209,7 +209,6 @@ function buildHeader() {
           <li><a href="capsule.html">Capsule</a></li>
           <li><a href="services.html">Services</a></li>
           <li><a href="community.html">Get Gifted</a></li>
-          <li><a href="about.html#our-promise">Our Promise</a></li>
           <li><a class="sale" href="shop.html?cat=Sale">Sale</a></li>
           <li><a href="about.html">About</a></li>
           <li><a href="customer-care.html">Customer Care</a></li>
@@ -287,7 +286,6 @@ function buildFooter() {
             <a href="services.html">Services</a>
             <a href="community.html">Engage &amp; Get Gifted</a>
             <a href="community.html#podcasts-events">Podcasts &amp; Events</a>
-            <a href="about.html#our-promise">Our Promise</a>
             <a href="reviews.html">Client Reviews</a>
             <a href="customer-care.html">Careers</a>
             <a href="customer-care.html">Stockists &amp; Wholesale</a>

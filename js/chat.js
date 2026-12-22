@@ -17,7 +17,7 @@
   let livePoll = null;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const fmt = (s) => esc(s)
-    .replace(/\[([^\]]+)\]\((product\.html\?id=[a-z0-9]+|shop\.html[^)\s]*|contact\.html|customer-care\.html|look\.html|capsule\.html|track\.html|about\.html#our-promise|account\.html|hair-journal\.html|hair-wig-care\.html)\)/g, '<a href="$2">$1</a>')
+    .replace(/\[([^\]]+)\]\((product\.html\?id=[a-z0-9]+|shop\.html[^)\s]*|contact\.html|customer-care\.html|look\.html|capsule\.html|track\.html|about\.html|account\.html|hair-journal\.html|hair-wig-care\.html)\)/g, '<a href="$2">$1</a>')
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     .replace(/\n/g, "<br>");
   let history = [];
@@ -55,7 +55,7 @@
     if (/human|person|agent|someone|real|call|talk to|live chat|ticket/.test(t))
       return R("Of course, let me connect you with our team.", true);
     if (/where.*(you|store|based|located)|australia|local|authentic|genuine/.test(t))
-      return R("Zarel is an Australian-based fashion house. We hand-pick pieces from designers around the world and look after every order ourselves. [Our promise](about.html#our-promise)");
+      return R("Zarel is an Australian-based fashion house. We hand-pick pieces from designers around the world and look after every order ourselves. [About Zarel](about.html)");
     if (/ship|deliver|postage|how long|arrive/.test(t))
       return R(`We ship with Australia Post within Australia: free express shipping on orders over $${freeOver.toLocaleString("en-AU")}, otherwise $12. Outside Australia we ship with DHL, so please ask our team for a quote before ordering. You will be notified by email how your parcel will be delivered.`);
     if (/return|exchange|change my mind/.test(t))
