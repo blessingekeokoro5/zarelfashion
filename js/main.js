@@ -663,7 +663,7 @@ function renderLookPage() {
   if (id && typeof LOOKS !== "undefined") {
     const l = LOOKS.find((x) => x.id === id);
     if (!l) { wrap.innerHTML = "<p class='muted'>Look not found. <a class='link-line' href='look.html'>See all looks</a></p>"; return; }
-    document.title = l.title + " — " + ZAREL.name;
+    document.title = l.title + " | " + ZAREL.name;
     if (titleEl) titleEl.textContent = l.title;
     const items = l.items.map(findProduct).filter(Boolean);
     wrap.innerHTML = `
@@ -774,7 +774,7 @@ function renderProductPage() {
   const p = findProduct(id);
   const wrap = qs("#pdpWrap");
   if (!p) { wrap.innerHTML = `<div class="empty"><h2>Product not found</h2><a class="link-line" href="shop.html">Back to shop</a></div>`; return; }
-  document.title = p.name + " — " + ZAREL.name;
+  document.title = p.name + " | " + ZAREL.name;
   pdpColour = p.colours && p.colours.length ? p.colours[0].name : null;
   pdpSize = p.sizes && p.sizes.length ? p.sizes[0] : null;
   const onSale = p.was && p.was > p.price;
