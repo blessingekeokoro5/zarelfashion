@@ -1201,3 +1201,4 @@ h1 em, h2 em { font-style: italic; color: var(--accent-deep); }
 .pdp-thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .news-form{flex-wrap:wrap}
 .promo-banner{background:#211d1a}.promo-banner a{display:block;max-width:1280px;margin:0 auto}.promo-banner img{display:block;width:100%;height:auto}
+.media.svc-photo{background:none;aspect-ratio:auto;height:auto;min-height:0;border:0}.svc-photo img{display:block;width:100%;max-width:460px;height:auto;margin:0 auto}
