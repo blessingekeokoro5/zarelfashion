@@ -23,8 +23,9 @@ ${catalog}
   const ask = `Styling for: ${clean(b.forWho, 10)}. Occasion: ${clean(b.occasion, 30)}. Looking for: ${clean(b.looking, 30)}. Colour mood: ${clean(b.colour, 60) || "no preference"}.`;
   const content = image ? [{ type: "image", source: { type: "base64", media_type: "image/jpeg", data: image } }, { type: "text", text: ask }] : ask;
   try {
-    const res = await new Anthropic().messages.create({ model: MODEL, max_tokens: 700, system, messages: [{ role: "user", content }] });
+    const res = await new Anthropic().messages.create({ model: MODEL, max_tokens: 4000, system, messages: [{ role: "user", content }] });
     const text = (res.content || []).filter((c) => c.type === "text").map((c) => c.text).join("");
+    if (!text.includes("{")) throw new Error("no json, stop " + res.stop_reason + ", " + (res.content || []).map((c) => c.type).join("+"));
     const out = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1));
     const picks = (Array.isArray(out.picks) ? out.picks : []).slice(0, 6).map((p) => ({ id: clean(p && p.id, 40), why: clean(p && p.why, 120) })).filter((p) => p.id);
     if (!picks.length) throw new Error("no picks");
