@@ -277,14 +277,14 @@ function buildFooter() {
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 7h16v3a2 2 0 000 4v3H4v-3a2 2 0 000-4z"/></svg>
               <span><small>Urgent enquiries</small>Raise a Ticket</span></a>
           </div>
-          <div class="ft2-col"><h4>Customer Care</h4>
+          <div class="ft2-col"><h4><button type="button" class="ft2-toggle" aria-expanded="false">Customer Care</button></h4>
             <a href="customer-care.html">Customer Care</a>
             <a href="#" onclick="window.zarellTicket && zarellTicket(); return false;">Raise a Ticket</a>
             <a href="track.html">Track Order</a>
             <a href="policies.html#shipping">Shipping Info</a>
             <a href="customer-care.html#returns">Returns</a>
           </div>
-          <div class="ft2-col"><h4>Company</h4>
+          <div class="ft2-col"><h4><button type="button" class="ft2-toggle" aria-expanded="false">Company</button></h4>
             <a href="about.html">About Zarel</a>
             <a href="services.html">Services</a>
             <a href="community.html">Our Newsletter</a>
@@ -294,14 +294,13 @@ function buildFooter() {
             <a href="bulk-orders.html">Bulk Orders</a>
             <a href="gift-cards.html">Gift Cards</a>
           </div>
-          <div class="ft2-col"><h4>Quick Links</h4>
+          <div class="ft2-col"><h4><button type="button" class="ft2-toggle" aria-expanded="false">Quick Links</button></h4>
             <a href="shop.html?cat=New In">New In</a>
             <a href="size-guide.html">Size Guide</a>
             <a href="hair-journal.html">Hair &amp; Wigs Journal</a>
             <a href="hair-wig-care.html">Wig Care Guide</a>
             <a href="look.html">Shop the Look</a>
             <a href="capsule.html">Zarel Capsule</a>
-            <a href="customer-care.html">Gift Cards</a>
           </div>
           <div class="ft2-sign">
             <h4>Our newsletter: Engage. Get Noticed. Get Gifted.</h4>
@@ -1274,3 +1273,11 @@ function openZoom(html, name) {
   z.querySelector(".zoom-x").onclick = close; z.addEventListener("click", (e) => { if (e.target === z) close(); });
   document.addEventListener("keydown", function k(e) { if (e.key === "Escape") { close(); document.removeEventListener("keydown", k); } });
 }
+
+// Footer link groups open and close on phones
+document.addEventListener("click", (e) => {
+  const t = e.target.closest(".ft2-toggle");
+  if (!t) return;
+  const open = t.closest(".ft2-col").classList.toggle("open");
+  t.setAttribute("aria-expanded", open);
+});
