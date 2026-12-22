@@ -264,6 +264,7 @@
       <button data-v="tickets"><span class="ic">✉</span><span class="lbl">Tickets</span><span class="badge" id="bTickets" hidden></span></button>
       <button data-v="orders"><span class="ic">📦</span><span class="lbl">Orders</span><span class="badge" id="bOrders" hidden></span></button>
       <button data-v="customers"><span class="ic">👤</span><span class="lbl">Customers</span></button>
+      <button data-v="rewards"><span class="ic">🎁</span><span class="lbl">Rewards</span><span class="badge" id="bRewards" hidden></span></button>
       <button data-v="replies"><span class="ic">⚡</span><span class="lbl">Quick replies</span></button>
       <div class="who" id="whoAmI"></div>
     </nav>
@@ -289,6 +290,12 @@
       <section class="view" id="v-customers" hidden><div class="wrap"><div class="bar"><h1>Customers</h1></div>
         <form id="custForm" style="display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap"><input class="inp" id="custEmail" type="email" placeholder="Customer's email address" style="flex:1;min-width:200px" required><button class="btn">Show history</button></form>
         <div id="custBody"><p class="note">Look up a customer to see their orders, tickets and live chats in one place. You can also open a customer from any chat, ticket or order.</p></div></div></section>
+
+      <section class="view" id="v-rewards" hidden><div class="wrap"><div class="bar"><h1>Rewards</h1><input class="inp" id="rwSearch" placeholder="Search email, phone or handle"><button class="btn line sm" id="rwRefresh">↻ Refresh</button></div>
+        <p class="note" style="margin-bottom:14px">Engage. Get Noticed. Get Gifted. Social activity isn't picked up automatically, so record it here when you see it. Gifts are chosen by your team, not drawn at random.</p>
+        <div class="stats" id="rwStats"></div>
+        <div class="pills" id="rwFilter"></div>
+        <div class="card" id="rwList"><p class="empty">Loading…</p></div></div></section>
 
       <section class="view" id="v-replies" hidden><div class="wrap"><div class="bar"><h1>Quick replies</h1><button class="btn line sm" id="tplAdd">＋ Add reply</button><button class="btn sm" id="tplSave">Save changes</button></div>
         <p class="note" style="margin-bottom:14px">These show above the reply box in live chats and tickets, on every device you use. The AI reply suggestions also use them as facts.</p>
@@ -410,11 +417,12 @@
   function go(v) {
     view = v; location.hash = v === "today" ? "" : v;
     $$("#side button").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
-    ["today", "chats", "tickets", "orders", "customers", "replies"].forEach((k) => ($("#v-" + k).hidden = k !== v));
+    ["today", "chats", "tickets", "orders", "customers", "rewards", "replies"].forEach((k) => ($("#v-" + k).hidden = k !== v));
     if (v === "today") loadToday();
     if (v === "chats") { loadChats(); if (selChat) pollChat(); }
     if (v === "tickets") loadTickets();
     if (v === "orders") loadOrders();
+    if (v === "rewards") loadRewards();
     if (v === "replies") drawTemplates();
   }
   $$("#side button").forEach((b) => (b.onclick = () => go(b.dataset.v)));
@@ -713,7 +721,7 @@
     const m = modal("Email " + (ctx.name || ctx.to), `<form id="emF"><label class="field"><span>Template</span><select name="tpl">${UPDATE_TPL.map((t, i) => `<option value="${i}">${esc(t[0])}</option>`).join("")}</select></label>
       <label class="field"><span>To</span><input name="to" type="email" required value="${esc(ctx.to)}"></label>
       <label class="field"><span>Subject</span><input name="subject" required value="${esc(ctx.subject || "A message from Zarel Customer Care")}"></label>
-      <label class="field"><span>Message</span><textarea name="message" required rows="8">${esc(fill(0))}</textarea></label>
+      <label class="field"><span>Message</span><textarea name="message" required rows="8">${esc(ctx.message || fill(0))}</textarea></label>
       <p class="note" style="margin-bottom:12px">Signed “Warm regards, Zarel Customer Care” in the Zarel email design.</p>
       <button class="btn">Send email</button><div class="err" id="emErr"></div></form>`);
     const f = $("#emF", m); f.tpl.onchange = () => (f.message.value = fill(f.tpl.value));
@@ -742,10 +750,72 @@
     $("#custTicket").onclick = () => newTicketModal({ name, email });
   }
 
+  /* ---------- REWARDS (Engage. Get Noticed. Get Gifted.) ---------- */
+  let subscribers = [], rwFilter = "all";
+  const RW = { joined: "Joined", engaging: "Engaging", noticed: "Noticed", chosen: "Gift to send", gifted: "Gifted", unsubscribed: "Unsubscribed" };
+  const RW_ST = { joined: "pending", engaging: "open", noticed: "open", chosen: "open", gifted: "delivered", unsubscribed: "closed" };
+  const ACT = { like: "Liked", comment: "Commented", share: "Shared", tagged: "Tagged Zarel", featured: "Featured by us" };
+  async function loadRewards() {
+    try { subscribers = (await desk("rewards")).subscribers || []; }
+    catch (e) { $("#rwList").innerHTML = `<p class="empty">Couldn't load the program. Tap Refresh to try again.</p>`; return; }
+    drawRewards();
+  }
+  function drawRewards() {
+    const count = (k) => subscribers.filter((r) => r.stage === k).length;
+    const active = subscribers.filter((r) => !r.unsubscribed);
+    const engaged = active.filter((r) => r.log.length).length;
+    const sent = subscribers.reduce((n, r) => n + r.gifts.filter((g) => g.sent).length, 0);
+    const toSend = subscribers.reduce((n, r) => n + r.gifts.filter((g) => !g.sent).length, 0);
+    const stat = (n, l, hot) => `<div class="stat ${hot ? "hot" : ""}"><b>${n}</b><span>${l}</span></div>`;
+    $("#rwStats").innerHTML = stat(active.length, "Subscribers") + stat(active.length ? Math.round((engaged / active.length) * 100) + "%" : "—", "Have engaged") + stat(toSend, "Gifts to send", toSend) + stat(sent, "Gifts sent");
+    const b = $("#bRewards"); b.hidden = !toSend; b.textContent = toSend;
+    $("#rwFilter").innerHTML = [["all", "All"], ...Object.entries(RW)].map(([k, l]) => `<button data-f="${k}" class="${rwFilter === k ? "on" : ""}">${l} ${k === "all" ? subscribers.length : count(k)}</button>`).join("");
+    $$("#rwFilter button").forEach((x) => (x.onclick = () => { rwFilter = x.dataset.f; drawRewards(); }));
+    const q = $("#rwSearch").value.trim().toLowerCase();
+    const list = subscribers.filter((r) => (rwFilter === "all" || r.stage === rwFilter) && (!q || (r.contact + " " + (r.handle || "")).toLowerCase().includes(q)));
+    $("#rwList").innerHTML = list.length ? list.map((r) => `<button class="row" data-c="${esc(r.contact)}"><div class="m1"><b>${esc(r.contact)}</b><p>${r.handle ? esc(r.handle) + " · " : ""}Joined ${new Date(r.joined).toLocaleDateString("en-AU")} · ${r.log.length} ${r.log.length === 1 ? "activity" : "activities"}</p></div><span class="st ${RW_ST[r.stage]}">${RW[r.stage]}</span></button>`).join("")
+      : `<p class="empty">${subscribers.length ? "No one matches." : "No subscribers yet. People who join the newsletter on the website appear here."}</p>`;
+    $$("#rwList [data-c]").forEach((x) => (x.onclick = () => rewardModal(x.dataset.c)));
+  }
+  $("#rwSearch").oninput = drawRewards;
+  $("#rwRefresh").onclick = loadRewards;
+  async function rewardSave(action, body, msg) {
+    try {
+      const { subscriber } = await desk(action, body);
+      subscribers = subscribers.map((r) => (r.contact === subscriber.contact ? subscriber : r));
+      drawRewards(); rewardModal(subscriber.contact); if (msg) toast(msg);
+    } catch (e) { toast({ no_permission: "Tick the permission box and save before featuring them.", unsubscribed: "They've unsubscribed.", missing_details: "Type what the gift is." }[e.code] || "That didn't save. Please try again."); }
+  }
+  function rewardModal(contact) {
+    const r = subscribers.find((x) => x.contact === contact); if (!r) return;
+    const m = modal(r.contact, `<p style="margin-bottom:14px"><span class="st ${RW_ST[r.stage]}">${RW[r.stage]}</span> <span class="note">Joined ${new Date(r.joined).toLocaleDateString("en-AU")}</span></p>
+      <label class="field"><span>Social handle</span><input id="rwHandle" value="${esc(r.handle || "")}" placeholder="@name on Instagram, TikTok or Facebook"></label>
+      <label class="field"><span>Notes</span><textarea id="rwNotes" style="min-height:64px">${esc(r.notes || "")}</textarea></label>
+      <p style="margin-bottom:6px"><label><input type="checkbox" id="rwConsent" ${r.consent ? "checked" : ""}> They gave permission to share their name, photos or posts</label></p>
+      <p style="margin-bottom:10px"><label><input type="checkbox" id="rwUnsub" ${r.unsubscribed ? "checked" : ""}> Unsubscribed</label></p>
+      <button class="btn sm" id="rwSaveBtn">Save details</button>
+      <h4 style="font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:20px 0 8px">Record activity</h4>
+      <input class="inp" id="rwActNote" placeholder="Which post? (optional)" style="margin-bottom:8px">
+      <div class="acts">${Object.entries(ACT).map(([k, l]) => `<button class="btn line sm" data-act="${k}">＋ ${l}</button>`).join("")}</div>
+      ${r.log.slice().reverse().map((a) => `<div class="hist"><small>${date(a.t)}</small>${ACT[a.kind] || esc(a.kind)}${a.note ? " — " + esc(a.note) : ""} <a href="#" data-rm="${a.t}" class="note">remove</a></div>`).join("")}
+      <h4 style="font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:20px 0 8px">Gifts</h4>
+      ${r.gifts.map((g) => `<div class="hist"><small>Chosen ${date(g.t)}${g.occasion ? " · " + esc(g.occasion) : ""}</small>${esc(g.item)} — ${g.sent ? "sent " + date(g.sent) : "<b>to send</b>"}
+        <div class="acts"><button class="btn line sm" data-sent="${g.id}" data-to="${g.sent ? "" : "1"}">${g.sent ? "Mark not sent" : "Mark sent"}</button><button class="btn line sm" data-del="${g.id}">Remove</button></div></div>`).join("")}
+      ${r.unsubscribed ? "" : `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><input class="inp" id="rwGift" placeholder="Gift, e.g. $50 gift card" style="flex:1;min-width:160px"><select class="inp" id="rwOcc" style="width:auto"><option>Christmas</option><option>Easter</option><option value="">Other</option></select><button class="btn sm" id="rwChoose">Choose for gift</button></div>`}
+      ${r.type === "email" && !r.unsubscribed ? `<div class="acts" style="margin-top:16px"><button class="btn line sm" id="rwMail">✉ Email them</button></div>` : ""}`);
+    $("#rwSaveBtn", m).onclick = () => rewardSave("reward-update", { contact, handle: $("#rwHandle", m).value, notes: $("#rwNotes", m).value, consent: $("#rwConsent", m).checked, unsubscribed: $("#rwUnsub", m).checked }, "Saved");
+    $$("[data-act]", m).forEach((b) => (b.onclick = () => rewardSave("reward-log", { contact, kind: b.dataset.act, note: $("#rwActNote", m).value }, "Recorded")));
+    $$("[data-rm]", m).forEach((b) => (b.onclick = (e) => { e.preventDefault(); rewardSave("reward-log", { contact, remove: b.dataset.rm }); }));
+    $$("[data-sent]", m).forEach((b) => (b.onclick = () => rewardSave("reward-gift-update", { contact, id: b.dataset.sent, sent: !!b.dataset.to })));
+    $$("[data-del]", m).forEach((b) => (b.onclick = () => { if (confirm("Remove this gift?")) rewardSave("reward-gift-update", { contact, id: b.dataset.del, remove: true }); }));
+    const ch = $("#rwChoose", m); if (ch) ch.onclick = () => rewardSave("reward-gift", { contact, item: $("#rwGift", m).value, occasion: $("#rwOcc", m).value }, "Added to gifts to send");
+    const ml = $("#rwMail", m); if (ml) ml.onclick = () => emailModal({ to: contact, name: "", subject: "Zarel | Engage. Get Noticed. Get Gifted.", message: "Hi,\n\nThank you for being part of Engage. Get Noticed. Get Gifted." });
+  }
+
   /* ---------- EXPORT ---------- */
   function exportModal() {
     const m = modal("Export records", `<p class="note" style="margin-bottom:14px">Download a spreadsheet (CSV) that opens in Excel, Numbers or Google Sheets.</p>
-      <div class="acts">${[["tickets", "Tickets"], ["orders", "Orders"], ["chats", "Live chats"], ["customers", "Customers"]].map(([k, l]) => `<button class="btn line" data-k="${k}">⬇ ${l}</button>`).join("")}</div>`);
+      <div class="acts">${[["tickets", "Tickets"], ["orders", "Orders"], ["chats", "Live chats"], ["customers", "Customers"], ["rewards", "Rewards"]].map(([k, l]) => `<button class="btn line" data-k="${k}">⬇ ${l}</button>`).join("")}</div>`);
     $$("[data-k]", m).forEach((b) => (b.onclick = async () => {
       b.disabled = true;
       try { const { rows } = await desk("export", { kind: b.dataset.k });
@@ -809,9 +879,10 @@
     await Promise.all([loadTemplates(), loadChats()]);
     const h = location.hash.slice(1);
     if (/^[a-z0-9]{9}-[a-f0-9]{8}$/.test(h)) { go("chats"); openChat(h); }
-    else if (["chats", "tickets", "orders", "customers", "replies"].includes(h)) go(h);
+    else if (["chats", "tickets", "orders", "customers", "rewards", "replies"].includes(h)) go(h);
     else go("today");
     desk("overview").then(badges).catch(() => {});
+    if (h !== "rewards") loadRewards();
     setInterval(() => { if (view === "today") loadToday(); else desk("overview").then(badges).catch(() => {}); }, 60000);
   }
   if (token) start(); else autoLogin();

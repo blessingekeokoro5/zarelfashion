@@ -2,6 +2,7 @@
 //   POST /api/desk { action:"login", email, password, code? }  → { token }
 //   Everything else needs "Authorization: Bearer <token>":
 //   overview · tickets · ticket · ticket-update · ticket-reply · ticket-create · customer · templates · templates-save
+//   rewards · reward-update · reward-log · reward-gift · reward-gift-update (Engage. Get Noticed. Get Gifted.)
 //   email · suggest · export · 2fa-status · 2fa-setup · 2fa-confirm · 2fa-off
 import { getStore } from "@netlify/blobs";
 import Anthropic from "@anthropic-ai/sdk";
@@ -53,6 +54,25 @@ async function chatText(ls, id) {
   const lines = [];
   for (const k of blobs.map((b) => b.key).sort().slice(-40)) { const m = await ls.get(k, { type: "json" }); if (m) lines.push(`${m.from === "agent" ? "Zarel team" : m.from === "system" ? "(system)" : "Customer"}: ${m.image ? "[photo] " : ""}${m.text || ""}`); }
   return lines.join("\n");
+}
+/* ---------- Engage. Get Noticed. Get Gifted. (newsletter subscribers) ---------- */
+const subs = () => getStore({ name: "subscribers", consistency: "strong" });
+const ACTIVITY = ["like", "comment", "share", "tagged", "featured"];
+/** Progress is worked out from what has been recorded, so it can't drift out of date. */
+function progress(r) {
+  const gifts = r.gifts || [], log = r.log || [];
+  if (r.unsubscribed) return "unsubscribed";
+  if (gifts.some((g) => !g.sent)) return "chosen";
+  if (gifts.length) return "gifted";
+  if (log.some((a) => a.kind === "tagged" || a.kind === "featured")) return "noticed";
+  return log.length ? "engaging" : "joined";
+}
+const shown = (r) => ({ ...r, log: r.log || [], gifts: r.gifts || [], stage: progress(r) });
+async function allSubs() {
+  const s = subs(), { blobs } = await s.list({ prefix: "sub/" });
+  const out = [];
+  for (let i = 0; i < blobs.length; i += 25) out.push(...(await Promise.all(blobs.slice(i, i + 25).map((b) => s.get(b.key, { type: "json" })))));
+  return out.filter(Boolean).map(shown).sort((a, b) => (b.updated || b.joined) - (a.updated || a.joined));
 }
 const newTicketNo = () => { const d = new Date(), p = (n) => String(n).padStart(2, "0"); return `ZR-${String(d.getFullYear()).slice(2)}${p(d.getMonth() + 1)}${p(d.getDate())}-${randomInt(1000, 10000)}`; };
 const para = (t) => esc(t).replace(/\n/g, "<br>");
@@ -186,10 +206,39 @@ export default async (req, context) => {
           messages: [{ role: "user", content: `${b.chatId ? "Live chat so far" : "Customer request"}:\n\n${ctx}\n\nDraft the team's next reply.` }] });
         return json({ reply: (res.content || []).filter((c) => c.type === "text").map((c) => c.text).join("").trim() });
       }
+      case "rewards": return json({ subscribers: await allSubs() });
+      case "reward-update": case "reward-log": case "reward-gift": case "reward-gift-update": {
+        const s = subs(), k = `sub/${clean(b.contact, 120)}`; const r = await s.get(k, { type: "json" });
+        if (!r) return json({ error: "not_found" }, 404);
+        r.log = r.log || []; r.gifts = r.gifts || [];
+        if (b.action === "reward-update") {
+          if (b.handle !== undefined) r.handle = clean(b.handle, 80);
+          if (b.notes !== undefined) r.notes = clean(b.notes, 2000);
+          if (b.consent !== undefined) r.consent = b.consent === true;
+          if (b.unsubscribed !== undefined) r.unsubscribed = b.unsubscribed === true;
+        } else if (b.action === "reward-log") {
+          if (b.remove) r.log = r.log.filter((a) => a.t !== Number(b.remove));
+          else {
+            if (!ACTIVITY.includes(b.kind)) return json({ error: "bad_request" }, 400);
+            if (b.kind === "featured" && !r.consent) return json({ error: "no_permission" }, 400);
+            r.log = [...r.log, { t: Date.now(), kind: b.kind, note: clean(b.note, 200) }].slice(-200);
+          }
+        } else if (b.action === "reward-gift") {
+          if (r.unsubscribed) return json({ error: "unsubscribed" }, 400);
+          const item = clean(b.item, 120); if (!item) return json({ error: "missing_details" }, 400);
+          r.gifts = [...r.gifts, { id: Date.now(), t: Date.now(), item, occasion: clean(b.occasion, 30), sent: null }];
+        } else {
+          const g = r.gifts.find((x) => x.id === Number(b.id)); if (!g) return json({ error: "not_found" }, 404);
+          if (b.remove) r.gifts = r.gifts.filter((x) => x !== g); else g.sent = b.sent ? Date.now() : null;
+        }
+        r.updated = Date.now();
+        await s.setJSON(k, r); return json({ subscriber: shown(r) });
+      }
       case "export": {
         const kind = b.kind;
         if (kind === "tickets") return json({ rows: (await allTickets()).map((t) => ({ ticket: t.ticket, created: new Date(t.created).toISOString(), status: t.status, name: t.name, email: t.email, order: t.order, topic: t.topic, message: t.message, replies: (t.replies || []).length, notes: t.notes || "" })) });
         if (kind === "orders") return json({ rows: (await allOrders()).map((o) => ({ order: o.orderNo, created: new Date(o.created).toISOString(), status: STATUS_LABEL[o.status] || o.status, name: o.name, email: o.email, phone: o.phone || "", items: (o.items || []).map((i) => `${i.qty} x ${i.name}${i.opts ? " (" + i.opts + ")" : ""}`).join("; "), subtotal: o.subtotal, shipping: o.shipping, total: o.total, city: o.address ? `${o.address.city} ${o.address.state} ${o.address.postcode}` : "", tracking: o.tracking ? `${o.tracking.carrier} ${o.tracking.number}` : "" })) });
+        if (kind === "rewards") return json({ rows: (await allSubs()).map((r) => ({ contact: r.contact, joined: new Date(r.joined).toISOString(), progress: r.stage, handle: r.handle || "", activities: r.log.length, may_feature: r.consent ? "yes" : "no", gifts: r.gifts.map((g) => `${g.item}${g.occasion ? " (" + g.occasion + ")" : ""} - ${g.sent ? "sent " + new Date(g.sent).toISOString().slice(0, 10) : "to send"}`).join("; "), notes: r.notes || "" })) });
         if (kind === "chats") return json({ rows: (await allChats(ls, 500)).map((c) => ({ chat: c.id, started: new Date(c.created).toISOString(), name: c.name, email: c.email, closed: c.closed ? "yes" : "no", rating: c.rating ? c.rating.stars : "", comment: c.rating ? c.rating.comment : "" })) });
         if (kind === "customers") {
           const map = new Map();
