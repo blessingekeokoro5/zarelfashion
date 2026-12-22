@@ -31,11 +31,15 @@
 
   <section class="section">
     <div class="container">
-      <div class="req-notice" role="note"><strong>Please order at least 4 weeks in advance.</strong> Custom-made pieces need a minimum of 4 weeks. Order earlier for weddings, groups, the holiday season or delivery outside Australia. Not sure of your measurements yet? Send your request and we will talk it through.</div>
+      <div class="req-notice" role="note"><strong>Please order at least 4 weeks in advance.</strong> Custom-made pieces need a minimum of 4 weeks. Order earlier for weddings, groups, the holiday season or delivery outside Australia. For measurements, send us your own in inches, or book a professional tailor to come to you for $80.</div>
       <div class="ticket-wrap">
         <div class="req-guide">
           <h3>How it works</h3>
           <ol><li>Send your request with as much detail as you can.</li><li>We reply by email to talk through the design, fabric, price and delivery.</li><li>You approve the details and price. Nothing is made before that.</li><li>Your piece is made and sent to you.</li></ol>
+          <h3>Your measurements</h3>
+          <p>A good fit starts with good measurements. Choose one:</p>
+          <ul><li><b>See your own tailor</b> and send us the figures.</li><li><b>Book our professional tailor ($80 AUD).</b> The tailor can come to you. We’ll confirm your area, time and payment with you before the visit.</li></ul>
+          <figure class="req-tape"><img src="assets/banners/inch-tape.svg" alt="Tailor's measuring tape showing the inches side" width="640" height="100"><figcaption>Use the <b>inches</b> side of the tape, as Nigerian tailors do.</figcaption></figure>
           <h3>How to measure</h3>
           <ul><li><b>Bust:</b> around the fullest part, tape level.</li><li><b>Under bust:</b> around the ribcage, just below the bust.</li><li><b>Waist:</b> around the narrowest part.</li><li><b>Hips:</b> around the fullest part, feet together.</li><li><b>Shoulder to floor:</b> from the top of the shoulder, in the shoes you plan to wear.</li><li><b>Inside leg (jumpsuits and trousers):</b> from the top of the inner thigh to where you want the hem.</li></ul>
           <h3>Good to know</h3>
@@ -54,7 +58,9 @@
             <div class="field"><label>Colour</label><input name="Colour" type="text" required ></div>
             <div class="field"><label>Preferred fabric <span class="muted">(optional)</span></label><input name="Preferred fabric" type="text" ></div>
             <div class="field"><label>Number of pieces <span class="muted">(optional)</span></label><input name="Number of pieces" type="number" min="1" value="1"></div>
-            <div class="field"><label>Measurement unit</label><select name="Measurement unit" required><option value="">Please choose</option><option>Centimetres</option><option>Inches</option></select></div>
+            <div class="field"><label>Measurements</label><select name="Measurements" id="measureChoice" required><option value="">Please choose</option><option value="I will send my own">I’ll send my own (from me or my tailor)</option><option value="Tailor visit ($80 AUD)">Book a professional tailor to come to me ($80 AUD)</option></select></div>
+            <fieldset class="req-set" data-for="I will send my own" hidden disabled>
+            <div class="field"><label>Measurement unit</label><select name="Measurement unit" required><option>Inches</option><option>Centimetres</option></select></div>
             <div class="field"><label>Bust <span class="muted">(optional)</span></label><input name="Bust" type="text" inputmode="decimal"></div>
             <div class="field"><label>Under bust <span class="muted">(optional)</span></label><input name="Under bust" type="text" inputmode="decimal"></div>
             <div class="field"><label>Waist <span class="muted">(optional)</span></label><input name="Waist" type="text" inputmode="decimal"></div>
@@ -63,6 +69,12 @@
             <div class="field"><label>Inside leg <span class="muted">(optional)</span></label><input name="Inside leg" type="text" inputmode="decimal"></div>
             <div class="field"><label>Height <span class="muted">(optional)</span></label><input name="Height" type="text" inputmode="decimal"></div>
             <div class="field"><label>Usual size <span class="muted">(optional)</span></label><input name="Usual size" type="text" ></div>
+            </fieldset>
+            <fieldset class="req-set" data-for="Tailor visit ($80 AUD)" hidden disabled>
+            <div class="field"><label>Address for the tailor visit</label><input name="Tailor visit address" type="text" required autocomplete="street-address"></div>
+            <div class="field"><label>Best days and times</label><input name="Best days and times" type="text" required></div>
+            <p class="muted" style="font-size:.82rem">The $80 AUD tailor fee is not charged on this form.</p>
+            </fieldset>
             <div class="field"><label>Budget in AUD <span class="muted">(optional)</span></label><input name="Budget in AUD" type="text" ></div>
             <div class="field"><label>Delivery city and country</label><input name="Delivery city and country" type="text" required ></div>
             <div class="field"><label>Inspiration photos <span class="muted">(optional, up to 3)</span></label><input type="file" accept="image/*" multiple></div>

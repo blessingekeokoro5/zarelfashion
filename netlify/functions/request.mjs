@@ -38,7 +38,7 @@ export default async (req) => {
   const team = await sendMail({ to: CARE_EMAIL(), replyTo: email, subject: `${type.topic} ${ticket} | ${name}`, html: layout(`${type.topic} ${ticket}`, details), attachments });
   if (!team.ok) return bad("mail_failed", 502);
   await sendMail({ to: email, replyTo: CARE_EMAIL(), subject: `We've received your request (${ticket})`,
-    html: layout("Thank you for your request", `<p style="font-size:14px;line-height:1.6">Hi ${esc(name.split(" ")[0])}, your reference is <b>${ticket}</b>. We'll reply by email. Nothing is confirmed until you hear from us.</p>`) }).catch(() => {});
+    html: layout("Thank you for your request", `<p style="font-size:14px;line-height:1.6">Hi ${esc(name.split(" ")[0])}, your reference is <b>${ticket}</b>. We'll reply by email. Nothing is confirmed until you hear from us.</p>${f["Tailor visit address"] ? `<p style="font-size:14px;line-height:1.6">You asked for a tailor visit ($80 AUD). We'll confirm your area, time and payment before the visit.</p>` : ""}`) }).catch(() => {});
   return Response.json({ ok: true, ticket });
 };
 

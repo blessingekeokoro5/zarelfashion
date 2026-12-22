@@ -3,6 +3,11 @@
   var form = document.getElementById("requestForm"); if (!form) return;
   var day = function (n) { return new Intl.DateTimeFormat("en-CA", { timeZone: "Australia/Adelaide" }).format(new Date(Date.now() + n * 864e5)); };
   form.querySelectorAll("input[type=date]").forEach(function (i) { i.min = day(+i.dataset.lead || 0); });
+  var choice = document.getElementById("measureChoice");
+  function sets() {
+    form.querySelectorAll(".req-set").forEach(function (f) { f.hidden = f.disabled = !choice || f.dataset.for !== choice.value; });
+  }
+  if (choice) { choice.addEventListener("change", sets); form.addEventListener("reset", function () { setTimeout(sets); }); sets(); }
   function shrink(file) {
     return new Promise(function (done, fail) {
       var img = new Image(), url = URL.createObjectURL(file);
