@@ -59,7 +59,7 @@
     if (/ship|deliver|postage|how long|arrive/.test(t))
       return R(`We ship with Australia Post within Australia: free express shipping on orders over $${freeOver.toLocaleString("en-AU")}, otherwise $12. Outside Australia we ship with DHL, so please ask our team for a quote before ordering. You will be notified by email how your parcel will be delivered.`);
     if (/return|exchange|change my mind/.test(t))
-      return R("You can return unworn pieces within 30 days. Our team will arrange it for you.", true);
+      return R("You can return unworn pieces in original, untampered packaging within 30 days. Return shipping is at the customer's expense. Our team will arrange it for you.", true);
     if (/(wig|braid|hair|lace|frontal)/.test(t) && /(care|wash|clean|store|storage|install|tutorial|how (do|to)|dry|detangle|maintain|blog|tips)/.test(t))
       return R("Our [Wig Care Guide](hair-wig-care.html) covers washing, drying and storage, and the [Hair & Wigs Journal](hair-journal.html) has step-by-step tutorials.");
     if (/size|sizing|fit|measure/.test(t))
