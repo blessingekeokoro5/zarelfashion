@@ -1090,7 +1090,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll(".cat2[data-art]").forEach((t) => { const p = findProduct(t.dataset.art); const a = t.querySelector(".cat2-art"); if (p && a) a.innerHTML = productMedia(p); });
     renderLooks("#looksGrid");
     renderBrands("#brandsGrid");
-    renderProducts("#saleGrid", PRODUCTS.filter((p) => p.was).slice(0, 4));
+    renderProducts("#bagGrid", PRODUCTS.filter((p) => p.cat === "Bags"));
     renderReviews("#reviewsGrid", 3);
   } else if (page === "reviews") {
     renderReviews("#reviewsGrid");

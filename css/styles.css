@@ -1264,3 +1264,5 @@ h1 em, h2 em { font-style: italic; color: var(--accent-deep); }
   .ft2 .ft2-bottom nav { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .ft2 .ft2-bottom span { order: 2; }
 }
+
+@media (min-width: 821px) { .grid.grid--bags { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 960px; margin-inline: auto; } }
