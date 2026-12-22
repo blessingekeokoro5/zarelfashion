@@ -58,8 +58,8 @@
       return R("We offer [gift packaging](gift-packaging.html) on any piece from any collection. Send a request and we'll reply with the options and any cost.");
     if (/get gifted|newsletter|subscribe/.test(t))
       return R("Subscribe to join [Engage. Get Noticed. Get Gifted.](community.html), our free newsletter program.");
-    if (/work (with|for) (you|us)|partner|vacanc|career|job|hiring|i('| a)?m a (tailor|hair ?stylist|braider)/.test(t))
-      return R("Hair stylists and tailors can apply on our [Work with us](work-with-us.html) page with a CV or service catalogue and their rates.");
+    if (/work (with|for) (you|us)|partner|vendor|supplier|vacanc|career|job|hiring|i('| a)?m a (tailor|hair ?stylist|braider)/.test(t))
+      return R("Hair stylists, tailors and vendors can apply on our [Work with us](work-with-us.html) page with a CV or catalogue and their prices.");
     if (/human hair|non.?braided|not braided|unbraided/.test(t))
       return R("We recommend braided wigs and non-braided wigs such as human hair. [Non-braided human hair wigs](shop.html?cat=Hair+%26+Wigs&type=Non-Braided+Human+Hair+Wigs) are coming soon, so please raise a ticket and our team will help you.", true);
     if (/(recommend|which|what|best).*wig/.test(t))
