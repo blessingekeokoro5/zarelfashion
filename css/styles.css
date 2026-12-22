@@ -520,7 +520,7 @@ h1 em, h2 em { font-style: italic; color: var(--accent-deep); }
 
 /* About monogram panel */
 .about-mono { background: var(--ink); border-bottom: 4px solid var(--accent); display: grid; place-items: center; align-content: center; gap: 6px; }
-.about-mono span { font-family: var(--font-head); font-size: 9rem; color: var(--gold); line-height: 1; }
+.about-mono span { font-family: var(--font-head); font-size: 9rem; color: var(--accent); line-height: 1; }
 .about-mono em { font-style: normal; font-size: .72rem; letter-spacing: .3em; text-transform: uppercase; color: #d9d0c2; }
 
 /* Footer trust */
