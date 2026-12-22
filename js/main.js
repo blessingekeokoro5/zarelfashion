@@ -190,7 +190,7 @@ function buildHeader() {
       ${SHOP_CATS.filter((c) => !SUBTYPES[c]).map((c) => `<li><a href="${catUrl(c)}">${c}</a></li>`).join("")}
       <li><a class="sale" href="shop.html?cat=Sale">Sale</a></li>
       <li><a href="services.html">Services</a></li>
-      <li><a href="community.html">Get Gifted</a></li>
+      <li><a href="community.html">Our Newsletter</a></li>
       <li><a href="community.html#podcasts-events">Podcasts &amp; Events</a></li>
       <li><a href="about.html">About</a></li>
       <li><a href="customer-care.html">Customer Care</a></li>
@@ -208,7 +208,7 @@ function buildHeader() {
           <li><a href="shop.html">Shop</a></li>
           <li><a href="capsule.html">Capsule</a></li>
           <li><a href="services.html">Services</a></li>
-          <li><a href="community.html">Get Gifted</a></li>
+          <li><a href="community.html">Our Newsletter</a></li>
           <li><a class="sale" href="shop.html?cat=Sale">Sale</a></li>
           <li><a href="about.html">About</a></li>
           <li><a href="customer-care.html">Customer Care</a></li>
@@ -284,7 +284,7 @@ function buildFooter() {
           <div class="ft2-col"><h4>Company</h4>
             <a href="about.html">About Zarel</a>
             <a href="services.html">Services</a>
-            <a href="community.html">Engage &amp; Get Gifted</a>
+            <a href="community.html">Our Newsletter</a>
             <a href="community.html#podcasts-events">Podcasts &amp; Events</a>
             <a href="reviews.html">Client Reviews</a>
             <a href="work-with-us.html">Work With Us</a>

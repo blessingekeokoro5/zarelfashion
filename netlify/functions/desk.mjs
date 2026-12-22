@@ -102,6 +102,9 @@ export default async (req, context) => {
         if (["open", "replied", "closed"].includes(b.status)) t.status = b.status;
         if (b.notes !== undefined) t.notes = clean(b.notes, 4000);
         if (b.followUp !== undefined) t.followUp = /^\d{4}-\d{2}-\d{2}$/.test(b.followUp) ? b.followUp : "";
+        if (["received", "confirmed", "making", "shipped", "delivered"].includes(b.stage)) t.stage = b.stage;
+        if (b.shippingFee !== undefined) t.shippingFee = clean(b.shippingFee, 40);
+        if (b.parcel !== undefined) t.parcel = clean(b.parcel, 80);
         if (b.topic) t.topic = clean(b.topic, 60);
         t.updated = Date.now();
         await ts.setJSON(k, t); return json({ ticket: t });

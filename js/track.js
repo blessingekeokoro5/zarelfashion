@@ -12,19 +12,30 @@
   f.onsubmit = async (e) => {
     e.preventDefault(); msg.hidden = true; out.innerHTML = "";
     const no = f.order.value.trim().toUpperCase().replace(/\s+/g, ""), email = f.email.value.trim();
-    if (!/^ZFH-11020\d+$/.test(no)) { msg.textContent = "Order numbers start with ZFH-11020, for example ZFH-110204821. You'll find it in your confirmation email."; msg.className = "acct-msg err"; msg.hidden = false; return; }
+    if (!/^(ZFH-11020\d+|(MO|GP)-\d{6}-\d{4})$/.test(no)) { msg.textContent = "Use a shop order number (ZFH-11020…) or a request reference (MO-… or GP-…). You'll find it in your confirmation email."; msg.className = "acct-msg err"; msg.hidden = false; return; }
     const b = f.querySelector("button"); b.disabled = true; b.textContent = "Checking…";
     try {
       const r = await fetch(`/api/track?order=${encodeURIComponent(no)}&email=${encodeURIComponent(email)}`, { cache: "no-store" });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok || !j.order) throw new Error(r.status === 404 ? "nf" : "err");
-      render(j.order);
+      if (!r.ok || !(j.order || j.request)) throw new Error(r.status === 404 ? "nf" : "err");
+      if (j.request) renderRequest(j.request); else render(j.order);
     } catch (err) {
       msg.innerHTML = err.message === "nf" ? "We couldn't find an order with that number and email. Please check both, or <a href=\"#\" onclick=\"window.zarellTicket && zarellTicket('I need help tracking my order " + no + "'); return false;\">ask Customer Care</a>." : "Tracking isn't available right now. Please try again shortly.";
       msg.className = "acct-msg err"; msg.hidden = false;
     }
     b.disabled = false; b.textContent = "Track order";
   };
+  function renderRequest(q) {
+    const gift = q.ref.startsWith("GP-");
+    const list = [["received", "Request received"], ["confirmed", "Price confirmed"], ["making", gift ? "Being packed" : "Being made"], ["shipped", "Shipped"], ["delivered", "Delivered"]];
+    const rank = Math.max(0, list.findIndex((s) => s[0] === q.stage));
+    out.innerHTML = `<div class="acct-card trk">
+      <div class="trk-head"><div><span class="hs-tag">${gift ? "Gift packaging" : "Made to order"}</span><h2>${esc(q.ref)}</h2><small>Sent ${date(q.created)}</small></div></div>
+      <ol class="trk-steps trk-steps--5">${list.map((s, i) => `<li class="${i <= rank ? "done" : ""} ${i === rank ? "now" : ""}"><span></span><b>${s[1]}</b><small>${i === rank ? "Current status" : ""}</small></li>`).join("")}</ol>
+      ${q.shippingFee ? `<p>Final shipping fee: <b>${esc(q.shippingFee)}</b></p>` : `<p class="muted">We'll issue your final shipping fee with your order details.</p>`}
+      ${q.parcel ? `<p>Parcel: <b>${esc(q.parcel)}</b></p>` : ""}
+    </div>`;
+  }
   function render(o) {
     const rank = RANK[o.status] ?? 0;
     const steps = o.status === "cancelled" ? `<p class="acct-msg err">This order was cancelled. Questions? Contact Customer Care.</p>`

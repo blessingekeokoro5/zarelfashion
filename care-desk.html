@@ -564,6 +564,11 @@
           <div class="acts">${orderNo ? `<button class="btn line sm" id="tOrder">📦 Look up ${esc(orderNo)}</button>` : ""}<button class="btn line sm" id="tCust">👤 Customer history</button></div></div>
         <div class="box"><h4>Status</h4><div class="acts" style="margin-top:0">${t.status !== "replied" ? `<button class="btn line sm" data-st="replied">✓ Mark replied</button>` : ""}${t.status !== "closed" ? `<button class="btn line sm" data-st="closed">Done — close it</button>` : `<button class="btn line sm" data-st="open">Reopen</button>`}</div>
           <label class="field" style="margin-top:14px"><span>Follow up on</span><div style="display:flex;gap:8px"><input type="date" id="tFollow" value="${esc(t.followUp || "")}" class="inp"><button class="btn line sm" id="tFollowSet">Set</button></div></label></div>
+        ${/^(MO|GP)-/.test(t.ticket) ? `<div class="box"><h4>Order tracking (the customer sees this)</h4>
+          <label class="field"><span>Stage</span><select class="inp" id="tStage">${[["received", "Request received"], ["confirmed", "Price confirmed"], ["making", t.ticket.startsWith("GP-") ? "Being packed" : "Being made"], ["shipped", "Shipped"], ["delivered", "Delivered"]].map((s) => `<option value="${s[0]}"${(t.stage || "received") === s[0] ? " selected" : ""}>${s[1]}</option>`).join("")}</select></label>
+          <label class="field" style="margin-top:10px"><span>Final shipping fee</span><input class="inp" id="tShip" placeholder="e.g. $12 AUD" value="${esc(t.shippingFee || "")}"></label>
+          <label class="field" style="margin-top:10px"><span>Courier and tracking number</span><input class="inp" id="tParcel" value="${esc(t.parcel || "")}"></label>
+          <div class="acts"><button class="btn line sm" id="tTrackSave">Save tracking</button></div></div>` : ""}
         <div class="box"><h4>Notes (only you see these)</h4><textarea class="inp" id="tNotes" rows="4" style="resize:vertical">${esc(t.notes || "")}</textarea><div class="acts"><button class="btn line sm" id="tNotesSave">Save notes</button></div></div>
       </div></div></div>`;
     quickBar($("#tQR"), $("#tTxt"));
@@ -571,6 +576,7 @@
     $("#tBack").onclick = () => { selTicket = null; $("#v-tickets").classList.remove("has-sel"); drawTickets(); };
     $$("#tkPane [data-st]").forEach((b) => (b.onclick = () => upd({ status: b.dataset.st }, b.dataset.st === "closed" ? "Ticket closed." : b.dataset.st === "open" ? "Ticket reopened." : "Marked as replied.")));
     $("#tFollowSet").onclick = () => upd({ followUp: $("#tFollow").value }, $("#tFollow").value ? "Follow-up set — it'll show in your 7am digest." : "Follow-up cleared.");
+    if ($("#tTrackSave")) $("#tTrackSave").onclick = () => upd({ stage: $("#tStage").value, shippingFee: $("#tShip").value, parcel: $("#tParcel").value }, "Tracking saved.");
     $("#tNotesSave").onclick = () => upd({ notes: $("#tNotes").value }, "Notes saved.");
     $("#tCust").onclick = () => { go("customers"); loadCustomer(t.email); };
     if ($("#tOrder")) $("#tOrder").onclick = () => orderModal(orderNo);
