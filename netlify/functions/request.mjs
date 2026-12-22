@@ -1,4 +1,4 @@
-// Made-to-order and hair stylist requests — POST /api/request { type: "custom" | "hair" | "gift", fields, photos }
+// Made-to-order and hair stylist requests — POST /api/request { type: "custom" | "hair" | "gift" | "partner", fields, photos }
 // Saved as a Customer Care ticket (shows in /desk), emailed to the care inbox with any photos, confirmed to the customer.
 import { getStore } from "@netlify/blobs";
 import { randomInt } from "node:crypto";
@@ -7,6 +7,7 @@ import { sendMail, layout, esc, CARE_EMAIL, mailReady } from "../lib/mail.mjs";
 const TYPES = {
   custom: { topic: "Made-to-order request", code: "MO", leadDays: 28 },
   hair: { topic: "Hair stylist booking", code: "HS", leadDays: 0 },
+  partner: { topic: "Partner application", code: "PA", leadDays: 0, noDate: true },
   gift: { topic: "Gift packaging request", code: "GP", leadDays: 0 },
 };
 const clean = (s, n) => String(s || "").trim().slice(0, n);
@@ -22,14 +23,21 @@ export default async (req) => {
   if (b.fields["bot-field"]) return Response.json({ ok: true, ticket: "ZR-000000-0000" });
   const f = Object.fromEntries(Object.entries(b.fields).slice(0, 30).map(([k, v]) => [clean(k, 60), clean(v, 1500)]).filter(([k, v]) => k !== "bot-field" && v));
   const name = clean(f.Name, 80), email = clean(f.Email, 120), date = clean(f["Date needed"] || f["Preferred date"], 10);
-  if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return bad("missing_details");
-  if (date < adelaideDate(type.leadDays)) return bad("date_too_soon");
+  if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email) || (!type.noDate && !/^\d{4}-\d{2}-\d{2}$/.test(date))) return bad("missing_details");
+  if (!type.noDate && date < adelaideDate(type.leadDays)) return bad("date_too_soon");
 
   const attachments = (Array.isArray(b.photos) ? b.photos : []).slice(0, 3)
     .filter((p) => typeof p === "string" && p.length < 1500000 && /^[A-Za-z0-9+/=]+$/.test(p))
     .map((content, i) => ({ filename: `photo-${i + 1}.jpg`, content }));
+  if (b.type === "partner") {
+    const docs = Array.isArray(b.docs) ? b.docs.slice(0, 3) : [];
+    const ok = docs.length && docs.every((d) => d && /\.(pdf|docx?|jpe?g|png)$/i.test(String(d.name)) && typeof d.content === "string" && /^[A-Za-z0-9+/=]+$/.test(d.content))
+      && docs.reduce((n, d) => n + d.content.length, 0) <= 5600000;
+    if (!ok) return bad("bad_file");
+    docs.forEach((d, i) => attachments.push({ filename: `document-${i + 1}.${String(d.name).split(".").pop().toLowerCase()}`, content: d.content }));
+  }
   const ticket = `${type.code}-${adelaideDate(0).slice(2).replace(/-/g, "")}-${randomInt(1000, 10000)}`;
-  const message = Object.entries(f).map(([k, v]) => `${k}: ${v}`).join("\n") + (attachments.length ? `\nPhotos: ${attachments.length} attached to the email` : "");
+  const message = Object.entries(f).map(([k, v]) => `${k}: ${v}`).join("\n") + (attachments.length ? `\nFiles: ${attachments.length} attached to the email` : "");
   try {
     await getStore("tickets").setJSON(`ticket/${ticket}`, { ticket, name, email, order: "", topic: type.topic, message, transcript: "", page: "", source: "website", created: Date.now(), updated: Date.now(), status: "open" });
   } catch (e) { console.error("ticket store", e && e.message); }
@@ -39,7 +47,7 @@ export default async (req) => {
   const team = await sendMail({ to: CARE_EMAIL(), replyTo: email, subject: `${type.topic} ${ticket} | ${name}`, html: layout(`${type.topic} ${ticket}`, details), attachments });
   if (!team.ok) return bad("mail_failed", 502);
   await sendMail({ to: email, replyTo: CARE_EMAIL(), subject: `We've received your request (${ticket})`,
-    html: layout("Thank you for your request", `<p style="font-size:14px;line-height:1.6">Hi ${esc(name.split(" ")[0])}, your reference is <b>${ticket}</b>. We'll reply by email. Nothing is confirmed until you hear from us.</p>${f["Tailor visit address"] ? `<p style="font-size:14px;line-height:1.6">You asked for a tailor visit ($80 AUD, Adelaide only). We'll confirm your area, time and payment before the visit.</p>` : ""}${b.type === "hair" ? `<p style="font-size:14px;line-height:1.6">A 20% deposit of the booking fee secures your appointment and comes off your total once it's done. We haven't taken any payment yet.</p><p style="font-size:14px;line-height:1.6"><b>Please always check your email and phone for our response.</b></p>` : ""}`) }).catch(() => {});
+    html: layout("Thank you for your request", `<p style="font-size:14px;line-height:1.6">Hi ${esc(name.split(" ")[0])}, your reference is <b>${ticket}</b>. ${b.type === "partner" ? "If we'd like to take it further, we'll contact you to arrange a meet and greet. Please check your email and phone." : "We'll reply by email. Nothing is confirmed until you hear from us."}</p>${f["Tailor visit address"] ? `<p style="font-size:14px;line-height:1.6">You asked for a tailor visit ($80 AUD, Adelaide only). We'll confirm your area, time and payment before the visit.</p>` : ""}${b.type === "hair" ? `<p style="font-size:14px;line-height:1.6">A 20% deposit of the booking fee secures your appointment and comes off your total once it's done. We haven't taken any payment yet.</p><p style="font-size:14px;line-height:1.6"><b>Please always check your email and phone for our response.</b></p>` : ""}`) }).catch(() => {});
   return Response.json({ ok: true, ticket });
 };
 

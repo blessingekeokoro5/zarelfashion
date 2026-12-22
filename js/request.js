@@ -25,19 +25,24 @@
     e.preventDefault();
     var btn = form.querySelector("button[type=submit]"), out = document.getElementById("requestMsg"), label = btn.textContent;
     var say = function (t) { out.hidden = false; out.textContent = t; };
-    var file = form.querySelector("input[type=file]");
+    var file = form.querySelector("input[type=file]:not([data-docs])");
+    var docInput = form.querySelector("input[data-docs]"), docFiles = docInput ? Array.from(docInput.files) : [];
+    if (docFiles.length > 3 || docFiles.reduce(function (n, f) { return n + f.size; }, 0) > 4 * 1024 * 1024) return say("Please attach up to 3 files, 4 MB in total.");
     if (file && file.files.length > 3) return say("Please choose up to 3 photos.");
     btn.disabled = true; btn.textContent = "Sending…";
     try {
       var fields = {};
       new FormData(form).forEach(function (v, k) { if (typeof v === "string") fields[k] = v; });
       var photos = file ? await Promise.all(Array.from(file.files).map(shrink)) : [];
-      var r = await fetch("/api/request", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: form.dataset.type, fields: fields, photos: photos }) });
+      var docs = await Promise.all(docFiles.map(function (f) {
+        return new Promise(function (done, fail) { var fr = new FileReader(); fr.onload = function () { done({ name: f.name, content: fr.result.split(",")[1] }); }; fr.onerror = fail; fr.readAsDataURL(f); });
+      }));
+      var r = await fetch("/api/request", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: form.dataset.type, fields: fields, photos: photos, docs: docs }) });
       var j = await r.json();
       if (!j.ok) throw new Error(j.error);
-      form.reset(); say("Thank you! Your reference is " + j.ticket + (form.dataset.type === "hair" ? ". Please always check your email and phone for our response." : ". We will reply by email."));
+      form.reset(); say("Thank you! Your reference is " + j.ticket + (form.dataset.type === "hair" || form.dataset.type === "partner" ? ". Please always check your email and phone for our response." : ". We will reply by email."));
     } catch (err) {
-      say(err.message === "date_too_soon" ? "Please choose a later date." : err.message === "photo" ? "We couldn't read one of those photos. Please try a JPG or PNG." : "We couldn't send your request. Please try again, or email zarelfashion@hotmail.com.");
+      say(err.message === "date_too_soon" ? "Please choose a later date." : err.message === "bad_file" ? "Please attach a PDF, Word, JPG or PNG file, up to 4 MB in total." : err.message === "photo" ? "We couldn't read one of those photos. Please try a JPG or PNG." : "We couldn't send your request. Please try again, or email zarelfashion@hotmail.com.");
     }
     btn.disabled = false; btn.textContent = label;
   });

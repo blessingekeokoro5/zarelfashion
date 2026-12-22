@@ -17,7 +17,7 @@
   let livePoll = null;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const fmt = (s) => esc(s)
-    .replace(/\[([^\]]+)\]\((product\.html\?id=[a-z0-9]+|shop\.html[^)\s]*|contact\.html|customer-care\.html|look\.html|capsule\.html|track\.html|about\.html|account\.html|hair-journal\.html|hair-wig-care\.html|services\.html|custom-order\.html|hair-booking\.html|gift-packaging\.html|community\.html)\)/g, '<a href="$2">$1</a>')
+    .replace(/\[([^\]]+)\]\((product\.html\?id=[a-z0-9]+|shop\.html[^)\s]*|contact\.html|customer-care\.html|look\.html|capsule\.html|track\.html|about\.html|account\.html|hair-journal\.html|hair-wig-care\.html|services\.html|custom-order\.html|hair-booking\.html|gift-packaging\.html|community\.html|work-with-us\.html)\)/g, '<a href="$2">$1</a>')
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     .replace(/\n/g, "<br>");
   let history = [];
@@ -58,6 +58,8 @@
       return R("We offer [gift packaging](gift-packaging.html) on any piece from any collection. Send a request and we'll reply with the options and any cost.");
     if (/get gifted|newsletter|subscribe/.test(t))
       return R("Subscribe to join [Engage. Get Noticed. Get Gifted.](community.html), our free newsletter program.");
+    if (/work (with|for) (you|us)|partner|vacanc|career|job|hiring|i('| a)?m a (tailor|hair ?stylist|braider)/.test(t))
+      return R("Hair stylists and tailors can apply on our [Work with us](work-with-us.html) page with a CV or service catalogue and their rates.");
     if (/human hair|non.?braided|not braided|unbraided/.test(t))
       return R("We recommend braided wigs and non-braided wigs such as human hair. [Non-braided human hair wigs](shop.html?cat=Hair+%26+Wigs&type=Non-Braided+Human+Hair+Wigs) are coming soon, so please raise a ticket and our team will help you.", true);
     if (/(recommend|which|what|best).*wig/.test(t))
