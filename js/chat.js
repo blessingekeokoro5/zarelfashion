@@ -148,7 +148,7 @@
     const on = await teamOnline();
     checking.remove();
     if (!on) {
-      bubble("bot", fmt("No one from our Customer Care team is online right now. Leave your details below and we'll reply by email, usually within one business day."));
+      bubble("bot", fmt("**Live chat:** no one from our team is online right now. Faster replies are Monday to Friday, 9–5. Leave your details below and we'll reply by email, usually within one business day.")).dataset.temp = "1";
       return ticketForm(lastQ);
     }
     const d = bubble("bot care", `<strong>Chat with our Customer Care team</strong><p class="zc-note">A team member is online now.</p>
@@ -417,9 +417,19 @@
     photoIn.addEventListener("change", () => { const f = photoIn.files && photoIn.files[0]; photoIn.value = ""; if (f) sendPhoto(f); });
     document.getElementById("zcIn").addEventListener("input", () => { if (live) sendTypingPing(); });
     if (live) { live.shown = {}; live.mine = {}; live.since = ""; setLiveUI(true); if (!live.joined) showSteps(true); }
-    window.zarellChat = open;
-    window.zarellTicket = (msg) => { open(); const c = document.getElementById("zcChips"); if (c) c.remove(); ticketForm(typeof msg === "string" ? msg : ""); };
-    window.zarellLiveChat = () => { open(); const c = document.getElementById("zcChips"); if (c) c.remove(); liveChat(); };
+    // Footer and page buttons open exactly what they name, clearing any unfinished form from an earlier click
+    const fresh = () => {
+      open();
+      const c = document.getElementById("zcChips"); if (c) c.remove();
+      document.querySelectorAll("#zcLog .zc-msg").forEach((m) => { if (m.querySelector("form.zc-tf") || m.dataset.temp) m.remove(); });
+    };
+    const temp = (html) => { bubble("bot", fmt(html)).dataset.temp = "1"; };
+    window.zarellChat = () => {
+      fresh();
+      if (!live) temp("You're chatting with our **AI assistant**. Type your question below, any time of day.");
+    };
+    window.zarellTicket = (msg) => { fresh(); ticketForm(typeof msg === "string" ? msg : ""); };
+    window.zarellLiveChat = () => { fresh(); liveChat(); };
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build); else build();
 })();
