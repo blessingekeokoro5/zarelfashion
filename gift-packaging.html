@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gift Packaging | Zarel Fashion</title>
+  <meta name="description" content="Zarel Fashion | Ask for gift packaging on any piece from any Zarel collection.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@500&family=Cormorant+Garamond:wght@400;500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Zarel Fashion">
+  <meta property="og:title" content="Gift Packaging | Zarel Fashion">
+  <meta property="og:description" content="Zarel Fashion | Ask for gift packaging on any piece from any Zarel collection.">
+  <meta property="og:image" content="https://zarelfashion.com/assets/banners/gift-packaging.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#211d1a">
+  <link rel="icon" href="/assets/favicon.svg">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="request">
+  <div id="site-header"></div>
+
+  <section class="page-banner">
+    <div class="container">
+      <div class="crumb"><a href="index.html">Home</a> / <a href="services.html">Services</a> / Gift packaging</div>
+      <h1>Gift packaging for any collection</h1>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="req-hero">
+        <figure><img src="assets/banners/gift-packaging.jpg" alt="Zarel Fashion packaging design: carrier bags and boxes for dresses, shoes, bags and wigs" width="1600" height="1067"><figcaption>Our packaging design.</figcaption></figure>
+        <div class="req-guide"><h3>How it works</h3><ol><li>Tell us what you're ordering, who it's for and when you need it.</li><li>We reply by email with the packaging options and any cost.</li><li>You choose, and we confirm before anything is packed.</li></ol></div>
+      </div>
+      <div class="ticket-wrap">
+        <div class="req-guide"><h3>Good to know</h3><ul><li>Ask for gift packaging on any piece from any Zarel collection.</li><li>Already ordered? Include your order number and contact us as early as you can.</li></ul></div>
+        <div class="form-card">
+          <form id="requestForm" data-type="gift">
+            <p hidden><label>Leave this empty <input name="bot-field"></label></p>
+            <div class="field"><label>Name</label><input name="Name" type="text" required autocomplete="name"></div>
+            <div class="field"><label>Email</label><input name="Email" type="email" required autocomplete="email"></div>
+            <div class="field"><label>Phone <span class="muted">(optional)</span></label><input name="Phone" type="tel" autocomplete="tel"></div>
+            <div class="field"><label>What are you ordering?</label><input name="Item" type="text" required></div>
+            <div class="field"><label>Order number <span class="muted">(optional)</span></label><input name="Order number" type="text"></div>
+            <div class="field"><label>Occasion</label><input name="Occasion" type="text" required></div>
+            <div class="field"><label>Date needed</label><input name="Date needed" type="date" required data-lead="1"></div>
+            <div class="field"><label>Gift message <span class="muted">(optional)</span></label><textarea name="Gift message" style="min-height:100px"></textarea></div>
+            <p class="muted" style="font-size:.82rem">We use these details only to handle your request. See our <a href="policies.html#privacy">Privacy Policy</a>.</p>
+            <button type="submit" class="btn btn--block">Send my request</button>
+            <div class="ticket-ok" id="requestMsg" role="status" hidden></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="site-footer"></div>
+  <script src="js/data.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/chat.js"></script>
+  <script src="js/request.js"></script>
+</body>
+</html>

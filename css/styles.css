@@ -1211,3 +1211,4 @@ h1 em, h2 em { font-style: italic; color: var(--accent-deep); }
 
 .req-set{border:0;margin:0;padding:0;min-width:0}.req-tape{margin:0 0 28px}.req-tape img{display:block;width:100%;height:auto;border-radius:6px}.req-tape figcaption{margin-top:8px;font-size:.9rem}
 .svc-pack{margin:0}.svc-pack img{display:block;width:100%;height:auto}.svc-pack figcaption{margin-top:8px;font-size:.85rem}
+.req-hero{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;margin-bottom:40px}.req-hero figure{margin:0}.req-hero img{display:block;width:100%;height:auto;max-height:560px;object-fit:contain}.req-hero figcaption{margin-top:8px;font-size:.85rem}.req-hero .req-guide ol{margin-bottom:0}@media(max-width:800px){.req-hero{grid-template-columns:1fr;gap:24px}}

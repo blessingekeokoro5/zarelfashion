@@ -1,4 +1,4 @@
-// Made-to-order and hair stylist requests — POST /api/request { type: "custom" | "hair", fields, photos }
+// Made-to-order and hair stylist requests — POST /api/request { type: "custom" | "hair" | "gift", fields, photos }
 // Saved as a Customer Care ticket (shows in /desk), emailed to the care inbox with any photos, confirmed to the customer.
 import { getStore } from "@netlify/blobs";
 import { randomInt } from "node:crypto";
@@ -7,6 +7,7 @@ import { sendMail, layout, esc, CARE_EMAIL, mailReady } from "../lib/mail.mjs";
 const TYPES = {
   custom: { topic: "Made-to-order request", code: "MO", leadDays: 28 },
   hair: { topic: "Hair stylist booking", code: "HS", leadDays: 0 },
+  gift: { topic: "Gift packaging request", code: "GP", leadDays: 0 },
 };
 const clean = (s, n) => String(s || "").trim().slice(0, n);
 const bad = (error, status = 400) => Response.json({ ok: false, error }, { status });
