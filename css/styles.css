@@ -1266,3 +1266,7 @@ h1 em, h2 em { font-style: italic; color: var(--accent-deep); }
 }
 
 @media (min-width: 821px) { .grid.grid--bags { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 960px; margin-inline: auto; } }
+
+.soon-note { grid-column: 1 / -1; text-align: center; padding: 34px 20px; border: 1px solid var(--accent); border-left-width: 6px; border-right-width: 6px; border-radius: 10px; background: rgba(240,114,40,.1); }
+.soon-note strong { display: block; font-family: var(--font-head); font-size: 1.7rem; line-height: 1.2; color: var(--ink); }
+.soon-note span { display: block; margin-top: 6px; color: var(--accent-deep); font-weight: 500; }

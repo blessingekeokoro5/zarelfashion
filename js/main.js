@@ -465,7 +465,7 @@ function productCard(p) {
 }
 function renderProducts(sel, list) {
   const el = qs(sel); if (!el) return;
-  el.innerHTML = list.length ? list.map(productCard).join("") : `<p class="muted">Nothing here yet, check back soon.</p>`;
+  el.innerHTML = list.length ? list.map(productCard).join("") : `<div class="soon-note"><strong>More pieces are being added</strong><span>Keep an eye on this space.</span></div>`;
   initReveal();
 }
 
