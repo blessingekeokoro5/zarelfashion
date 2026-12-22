@@ -9,13 +9,18 @@ const findProduct = (id) => (typeof PRODUCTS !== "undefined") && PRODUCTS.find((
 const priceFor = (p, size) => (p.prices && p.prices[size]) || p.price;
 const priceVaries = (p) => !!p.prices && new Set(Object.values(p.prices)).size > 1;
 const qs = (s, el = document) => el.querySelector(s);
+/* Member pricing: catalogue prices are for signed-in members; everyone else pays nonMemberExtra more. */
+const nmExtra = () => (typeof ZAREL !== "undefined" && ZAREL.nonMemberExtra) || 0;
+const isMember = () => typeof zAuth !== "undefined" && !!zAuth.account;
+const payFor = (base) => Math.round((base + (isMember() ? 0 : nmExtra())) * 100) / 100;
+const priceTag = (base, from) => `${from ? "From " : ""}${money(base + nmExtra())} <small class="mprice" style="display:block">Members ${from ? "from " : ""}${money(base)}</small>`;
 
 /* ---------- Cart (localStorage) ---------- */
 const CART_KEY = "zarell_cart";
 function getCart() { try { const c = JSON.parse(localStorage.getItem(CART_KEY) || "[]"); return typeof PRODUCTS === "undefined" ? c : c.filter((i) => findProduct(i.id)); /* drops pieces no longer sold */ } catch (e) { return []; } }
 function saveCart(c) { try { localStorage.setItem(CART_KEY, JSON.stringify(c)); } catch (e) {} updateCartCount(); }
 function cartCount() { return getCart().reduce((n, i) => n + i.qty, 0); }
-function cartTotal() { return getCart().reduce((n, i) => n + i.price * i.qty, 0); }
+function cartTotal() { return getCart().reduce((n, i) => n + payFor(i.price) * i.qty, 0); }
 function updateCartCount() {
   const el = qs("#cartCount"); if (!el) return;
   const n = cartCount(); el.textContent = n; el.style.display = n > 0 ? "inline-grid" : "none";
@@ -45,7 +50,7 @@ function openMiniBag(p, colour, size) {
   const c = (p.colours || []).find((x) => x.name === colour);
   d.innerHTML = `<div class="mb-shade"></div><aside class="mb-panel" role="dialog" aria-label="Added to your bag">
     <div class="mb-head"><b>✓ Added to your bag</b><button class="mb-x" aria-label="Close">×</button></div>
-    <div class="mb-item"><div class="mb-thumb">${productMedia(p, c && c.hex)}</div><div><b>${p.name}</b><small>${[colour, size].filter(Boolean).join(" · ")}</small><span>${money(priceFor(p, size))}</span></div></div>
+    <div class="mb-item"><div class="mb-thumb">${productMedia(p, c && c.hex)}</div><div><b>${p.name}</b><small>${[colour, size].filter(Boolean).join(" · ")}</small><span>${money(payFor(priceFor(p, size)))}</span></div></div>
     ${shipProgress(cartTotal())}
     <div class="summary-row"><span>Bag subtotal (${cartCount()} ${cartCount() === 1 ? "item" : "items"})</span><b>${money(cartTotal())}</b></div>
     <a class="btn btn--block" href="checkout.html">Checkout</a>
@@ -269,10 +274,10 @@ function buildFooter() {
             <h4>Shop faster with us</h4>
             <a class="ft2-chat" href="customer-care.html" onclick="if (window.zarellLiveChat) { zarellLiveChat(); return false; }">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 19.5c.8-3.3 3.4-5.2 6.5-5.2s5.7 1.9 6.5 5.2"/></svg>
-              <span><small>Faster replies Mon–Fri, 9–5</small>Live Chat</span></a>
+              <span><small>Replies instantly</small>Live Chat</span></a>
             <a class="ft2-chat" href="#" onclick="window.zarellChat && zarellChat(); return false;">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5h16v11H9l-5 4z"/></svg>
-              <span><small>After hours</small>AI Assistant</span></a>
+              <span><small>Replies instantly</small>AI Assistant</span></a>
             <a class="ft2-chat" href="customer-care.html" onclick="if (window.zarellTicket) { zarellTicket(); return false; }">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 7h16v3a2 2 0 000 4v3H4v-3a2 2 0 000-4z"/></svg>
               <span><small>Urgent enquiries</small>Raise a Ticket</span></a>
@@ -449,7 +454,7 @@ function productCard(p) {
   const badge = p.isNew ? '<span class="badge">New In</span>' : (onSale ? '<span class="badge sale">Sale</span>' : "");
   const save = onSale ? `<span class="save">-${Math.round((1 - p.price / p.was) * 100)}%</span>` : "";
   const sw = (p.colours || []).slice(0, 5).map((c) => `<span class="swatch" title="${c.name}" style="background:${c.hex}"></span>`).join("");
-  const price = onSale ? `<span class="now">${money(p.price)}</span> <s>${money(p.was)}</s>` : (priceVaries(p) ? "From " : "") + money(p.price);
+  const price = onSale ? `<span class="now">${priceTag(p.price)}</span> <s>${money(p.was + nmExtra())}</s>` : priceTag(p.price, priceVaries(p));
   return `<a class="card reveal" href="product.html?id=${p.id}">
     <div class="card-media">${badge}${save}
       <button class="wish-btn ${isWished(p.id) ? "on" : ""}" data-wish="${p.id}" aria-label="Save to wishlist" onclick="toggleWish('${p.id}', this, event)">${ICONS.heart}</button>
@@ -727,7 +732,7 @@ function filterShop(cat) {
   let list = qParam ? searchProducts(qParam) : applyDressFilters(filterList(cat));
   if (!qParam) renderDressFilters(cat);
   renderExtraFilters(qParam ? searchProducts(qParam) : applyDressFilters(filterList(cat)));
-  list = list.filter((p) => (!shopColour || (p.colours || []).some((c) => colourFamily(c.hex) === shopColour)) && (!shopPrice || inPrice(p.price, shopPrice)));
+  list = list.filter((p) => (!shopColour || (p.colours || []).some((c) => colourFamily(c.hex) === shopColour)) && (!shopPrice || inPrice(p.price + nmExtra(), shopPrice)));
   const sort = (qs("#shopSort") || {}).value || "featured";
   if (sort === "price-asc") list.sort((a, b) => a.price - b.price);
   else if (sort === "price-desc") list.sort((a, b) => b.price - a.price);
@@ -781,7 +786,7 @@ function renderExtraFilters(base) {
   const el = qs("#extraFilters"); if (!el) return;
   const fams = new Set(); base.forEach((p) => (p.colours || []).forEach((c) => fams.add(colourFamily(c.hex))));
   const cols = COLOUR_FAMILIES.filter(([n]) => fams.has(n));
-  const bands = PRICE_BANDS.filter((b) => base.some((p) => inPrice(p.price, b[0])));
+  const bands = PRICE_BANDS.filter((b) => base.some((p) => inPrice(p.price + nmExtra(), b[0])));
   el.innerHTML = (cols.length > 1 ? `<div class="xf-row"><span class="df-label">Colour</span><div class="df-chips">${cols.map(([n, hex]) => `<button type="button" class="xf-col ${shopColour === n ? "on" : ""}" data-col="${n}" title="${n}"><i style="background:${hex}"></i>${n}</button>`).join("")}</div></div>` : "")
     + (bands.length > 1 ? `<div class="xf-row"><span class="df-label">Price</span><div class="df-chips">${bands.map((b) => `<button type="button" class="df-chip ${shopPrice === b[0] ? "on" : ""}" data-price="${b[0]}">${b[1]}</button>`).join("")}</div></div>` : "")
     + (shopColour || shopPrice ? `<button type="button" class="link-line df-clear" id="xfClear">Clear colour &amp; price</button>` : "");
@@ -801,7 +806,7 @@ function renderProductPage() {
   pdpColour = p.colours && p.colours.length ? p.colours[0].name : null;
   pdpSize = p.sizes && p.sizes.length ? p.sizes[0] : null;
   const onSale = p.was && p.was > p.price;
-  const price = onSale ? `${money(p.price)} <s>${money(p.was)}</s>` : money(priceFor(p, pdpSize));
+  const price = onSale ? `${priceTag(p.price)} <s>${money(p.was + nmExtra())}</s>` : priceTag(priceFor(p, pdpSize));
   const colours = (p.colours || []).map((c, i) => `<button class="opt-sw ${i === 0 ? "active" : ""}" style="background:${c.hex}" title="${c.name}" onclick="pdpSetColour('${c.name.replace(/'/g, "\\'")}', this)"></button>`).join("");
   const sizes = (p.sizes || []).map((s, i) => `<button class="opt ${i === 0 ? "active" : ""}" onclick="pdpSetSize('${s.replace(/"/g, "&quot;")}', this)">${s}</button>`).join("");
   wrap.innerHTML = `
@@ -847,7 +852,7 @@ function renderProductPage() {
   const ld = document.createElement("script"); ld.type = "application/ld+json";
   const img = ((p.colours || []).find((c) => c.img) || {}).img || p.img;
   ld.textContent = JSON.stringify({ "@context": "https://schema.org", "@type": "Product", name: p.name, description: p.desc, sku: p.id, brand: { "@type": "Brand", name: p.brand || "Zarel" }, ...(img ? { image: location.origin + "/" + img } : {}),
-    offers: { "@type": "Offer", priceCurrency: "AUD", price: p.price, availability: "https://schema.org/InStock", url: location.href } });
+    offers: { "@type": "Offer", priceCurrency: "AUD", price: p.price + nmExtra(), availability: "https://schema.org/InStock", url: location.href } });
   document.head.appendChild(ld);
   const md = document.querySelector('meta[name="description"]'); if (md) md.setAttribute("content", `${p.name} — ${p.desc || ""} Shop at Zarel.`.slice(0, 160));
   // related
@@ -862,7 +867,7 @@ function pdpSetColour(name, btn) {
   pdpColour = name; pdpChangeQty(0); const l = qs("#pdpColour"); if (l) l.textContent = name; document.querySelectorAll(".opt-sw").forEach((s) => s.classList.remove("active")); btn.classList.add("active"); }
 function pdpSetSize(s, btn) { pdpSize = s;
   const p = findProduct(new URLSearchParams(location.search).get("id"));
-  if (p && p.prices) document.querySelectorAll("#pdpWrap .price, #pdpSticky span").forEach((x) => (x.textContent = money(priceFor(p, s))));
+  if (p && p.prices) document.querySelectorAll("#pdpWrap .price, #pdpSticky span").forEach((x) => (x.innerHTML = priceTag(priceFor(p, s))));
   document.querySelectorAll(".opt-row .opt").forEach((b) => b.classList.remove("active")); btn.classList.add("active"); }
 /* Extra photos for the chosen colour, or product-level imgs gallery */
 function pdpThumbs(p, c) {
@@ -896,7 +901,7 @@ function renderCartPage() {
         <div class="qty" style="margin-top:8px"><button onclick="setQty('${key}', ${i.qty - 1})">−</button><span>${i.qty}</span><button onclick="setQty('${key}', ${i.qty + 1})">+</button></div>
       </div>
       <div style="text-align:right">
-        <div>${money(i.price * i.qty)}</div>
+        <div>${money(payFor(i.price) * i.qty)}</div>
         <button class="rm" onclick="removeFromCart('${key}'); renderCartPage()">Remove</button>
       </div>
     </div>`;
@@ -909,6 +914,7 @@ function renderCartPage() {
       <div class="summary-row"><span>Shipping</span><span>${ship === 0 ? "Free" : money(ship)}</span></div>
       ${ship ? `<div class="muted" style="font-size:.82rem">Free shipping over ${money(ZAREL.freeShipOver)}</div>` : ""}
       <div class="summary-row total"><span>Total</span><span>${money(sub + ship)}</span></div>
+      ${isMember() ? `<p class="co-note">Member prices applied.</p>` : `<p class="co-note"><a href="account.html">Sign in or join free</a> to save ${money(nmExtra())} on every item.</p>`}
       <button class="btn btn--block" style="margin-top:16px" id="checkoutBtn" onclick="location.href='checkout.html'">Checkout</button>
       <p class="co-note">🔒 Payments processed securely by Stripe</p>
       <div id="coFallback"></div>
@@ -1141,9 +1147,10 @@ const zAuth = {
     if (this.account !== undefined && !force) return this.account;
     try { this.account = (await this.api("GET", null, "?action=me")).account; } catch (e) { this.account = null; }
     zSetAcctLabel(this.account ? (this.account.name || this.account.email).split(/[ @]/)[0] : "");
+    if (qs("#cartItems") || document.body.dataset.page === "cart") renderCartPage();
     return this.account;
   },
-  async logout() { try { await this.api("POST", { action: "logout" }); } catch (e) {} this.account = null; zSetAcctLabel(""); }
+  async logout() { try { await this.api("POST", { action: "logout" }); } catch (e) {} this.account = null; zSetAcctLabel(""); if (qs("#cartItems") || qs("#coForm")) location.reload(); }
 };
 function zAuthError(e) {
   const m = { invalid_email: "Please enter a valid email address.", mail_not_configured: "Sign in is opening soon. Please check back shortly.", mail_failed: "We couldn't send your code. Please try again.",
@@ -1196,6 +1203,7 @@ function zLoginForm(el, onDone, opts) {
         const j = await zAuth.api("POST", { action: "verify", email, code: f.code.value, name: f.name ? f.name.value : "" });
         zAuth.account = j.account; zSetAcctLabel((j.account.name || j.account.email).split(/[ @]/)[0]);
         onDone && onDone(j.account);
+        if (qs("#cartItems") || qs("#coForm")) location.reload(); /* prices change once signed in */
       } catch (err) { msg.textContent = zAuthError(err); msg.className = "lg-msg"; msg.hidden = false; btn.disabled = false; }
     };
   };

@@ -52,6 +52,8 @@ export default async (req) => {
   if (!validEmail(customer.email) || !customer.name) return json({ error: "missing_contact" }, 400);
   if (!address.line1 || !address.city || !STATES.includes(address.state) || !/^\d{4}$/.test(address.postcode)) return json({ error: "missing_address" }, 400);
 
+  // Catalogue prices are member prices; shoppers who are not signed in pay the non-member extra.
+  const ek = await sessionFrom(req, s);
   const lines = [];
   for (const it of (Array.isArray(body.items) ? body.items : []).slice(0, 50)) {
     const p = PRODUCTS.find((x) => x.id === it.id);
@@ -59,12 +61,11 @@ export default async (req) => {
     const col = (p.colours || []).find((x) => x.name === it.colour);
     const qty = Math.max(1, Math.min((col && col.stock) || 20, parseInt(it.qty, 10) || 1));
     const size = (p.sizes || []).includes(it.size) ? it.size : "";
-    lines.push({ id: p.id, name: p.name, price: (p.prices && p.prices[size]) || p.price, qty, colour: col ? col.name : "", size, opts: [col && col.name, size].filter(Boolean).join(" · "), img: (col && col.img) || p.img || "" });
+    lines.push({ id: p.id, name: p.name, price: Math.round((((p.prices && p.prices[size]) || p.price) + (ek ? 0 : (ZAREL.nonMemberExtra || 0))) * 100) / 100, qty, colour: col ? col.name : "", size, opts: [col && col.name, size].filter(Boolean).join(" · "), img: (col && col.img) || p.img || "" });
   }
   if (!lines.length) return json({ error: "empty_cart" }, 400);
 
   // Members-only welcome offer: 10% off a signed-in member's first order (applied here, never by a public code).
-  const ek = await sessionFrom(req, s);
   const memberOffer = !!ek && !(await hasPaidOrder([ek, emailKey(customer.email)], s));
   if (memberOffer) for (const l of lines) { l.fullPrice = l.price; l.price = Math.round(l.price * (1 - MEMBER_FIRST_ORDER_RATE) * 100) / 100; }
   const fullSubtotal = lines.reduce((n, l) => n + (l.fullPrice || l.price) * l.qty, 0);

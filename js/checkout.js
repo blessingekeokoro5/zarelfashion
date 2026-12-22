@@ -8,13 +8,13 @@
   const SHIP_FEE = 12;
 
   function summary(cart, member) {
-    const full = cart.reduce((n, i) => n + i.price * i.qty, 0);
+    const full = cart.reduce((n, i) => n + payFor(i.price) * i.qty, 0);
     const off = member ? Math.round(full * 10) / 100 : 0;
     const sub = full - off;
     const ship = sub >= ZAREL.freeShipOver ? 0 : SHIP_FEE;
     const items = cart.map((i) => { const p = findProduct(i.id); const c = p && (p.colours || []).find((x) => x.name === i.colour);
       return `<div class="co-item"><div class="co-thumb">${p ? productMedia(p, c && c.hex) : ""}<span>${i.qty}</span></div>
-        <div><b>${esc(i.name)}</b><small>${esc([i.colour, i.size].filter(Boolean).join(" · "))}</small></div><span>${money(i.price * i.qty)}</span></div>`; }).join("");
+        <div><b>${esc(i.name)}</b><small>${esc([i.colour, i.size].filter(Boolean).join(" · "))}</small></div><span>${money(payFor(i.price) * i.qty)}</span></div>`; }).join("");
     return `<aside class="co-sum">
       <h3>Order summary</h3>${items}
       <div class="summary-row"><span>Subtotal</span><span>${money(full)}</span></div>
@@ -22,7 +22,7 @@
       <div class="summary-row"><span>Shipping</span><span>${ship ? money(ship) : "Free"}</span></div>
       ${ship ? `<p class="co-hint">Add ${money(ZAREL.freeShipOver - sub)} more for free express shipping.</p>` : ""}
       <div class="summary-row total"><span>Total</span><span>${money(sub + ship)} <small>AUD</small></span></div>
-      ${member ? `<p class="co-hint">Your 10% members' welcome offer is applied to this first order.</p>` : `<p class="co-hint"><a href="account.html">Sign in or join free</a> — members get 10% off their first order.</p>`}
+      ${member ? `<p class="co-hint">Your 10% members' welcome offer is applied to this first order.</p>` : `<p class="co-hint"><a href="account.html">Sign in or join free</a> — members save ${money(nmExtra())} on every item, plus 10% off their first order.</p>`}
     </aside>`;
   }
 
@@ -65,7 +65,7 @@
         <p class="co-hint">🔒 Payments processed securely by Stripe. By placing your order you agree to our <a href="policies.html#terms">Terms &amp; Conditions</a>.</p>
       </div>
     </form>${summary(cart, !!(acct && acct.memberOffer))}`;
-    const sub = cart.reduce((n, i) => n + i.price * i.qty, 0);
+    const sub = cart.reduce((n, i) => n + payFor(i.price) * i.qty, 0);
     document.getElementById("shipPrice").textContent = sub >= ZAREL.freeShipOver ? "Free" : money(SHIP_FEE);
     const f = document.getElementById("coForm");
     const lg = document.getElementById("coLogin");

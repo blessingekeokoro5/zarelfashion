@@ -93,7 +93,7 @@
       return R("Our Zarel Capsule puts a look together for your occasion. [Start styling](capsule.html), or browse ready-made looks in [Shop the Look](look.html).");
     const found = findProducts(q);
     if (found.length)
-      return R("Here's what I found:\n" + found.map((p) => `• [${p.name}](product.html?id=${p.id}) · $${p.price}`).join("\n") + "\nWould you like help with sizing or colours?");
+      return R("Here's what I found:\n" + found.map((p) => `• [${p.name}](product.html?id=${p.id}) · $${p.price + (ZAREL.nonMemberExtra || 0)} (members $${p.price})`).join("\n") + "\nWould you like help with sizing or colours?");
     return R("I'm not completely sure about that one, so I'd love our team to help you.", true);
   }
 
@@ -148,7 +148,7 @@
     const on = await teamOnline();
     checking.remove();
     if (!on) {
-      bubble("bot", fmt("**Live chat:** no one from our team is online right now. Faster replies are Monday to Friday, 9–5. Leave your details below and we'll reply by email, usually within one business day.")).dataset.temp = "1";
+      bubble("bot", fmt("**Live chat:** no one from our team is online right now. Leave your details below and we'll reply by email.")).dataset.temp = "1";
       return ticketForm(lastQ);
     }
     const d = bubble("bot care", `<strong>Chat with our Customer Care team</strong><p class="zc-note">A team member is online now.</p>
