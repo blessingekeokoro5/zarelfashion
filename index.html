@@ -22,14 +22,24 @@
 <body data-page="index">
   <div id="site-header"></div>
 
-  <section class="promo-banner">
-    <a href="shop.html"><img src="assets/banners/dressed-for-every-moment.jpg" width="1536" height="1024" alt="Dressed for every moment. Occasion and wedding wear, everyday style for women and men, bags, shoes and the finishing touches. Follow us on social media. Members get 10% off their first order. Shop zarelfashion.com"></a>
-  </section>
-
   <!-- Hero slideshow -->
-  <section class="hs" id="heroShow" aria-roledescription="carousel" aria-label="Featured collections">
+  <section class="hs on-dark" id="heroShow" aria-roledescription="carousel" aria-label="Featured collections">
     <div class="hs-track">
-      <article class="hs-slide hs-s1 is-active" aria-roledescription="slide" aria-label="1 of 4">
+      <article class="hs-slide hs-s0 dark is-active" aria-roledescription="slide">
+        <div class="container hs-grid">
+          <div class="hs-copy">
+            <span class="hs-eye">Women · Everyday elegance</span>
+            <h1>Dressed for <em>every</em> moment.</h1>
+            <p>Occasion wear, everyday style and the finishing touches.</p>
+            <div class="hs-cta"><a class="btn" href="shop.html?cat=Women">Shop women</a><a class="btn btn--light" href="shop.html?cat=New%20In">New in</a></div>
+          </div>
+          <div class="hs-media">
+            <div class="hs-img hs-main"><img src="assets/banners/model-cream-tailoring.jpg" alt="Model in cream tailoring with a tan handbag"></div>
+            <a class="hs-float hs-f1" href="shop.html?cat=Women"><span class="hs-tag">Women</span><b>The style edit</b><small>Shop the edit →</small></a>
+          </div>
+        </div>
+      </article>
+      <article class="hs-slide hs-s1" aria-roledescription="slide">
         <div class="container hs-grid">
           <div class="hs-copy">
             <span class="hs-eye">The Occasion Edit · New season</span>
@@ -43,7 +53,21 @@
           </div>
         </div>
       </article>
-      <article class="hs-slide hs-s2" aria-roledescription="slide" aria-label="2 of 4">
+      <article class="hs-slide hs-s5" aria-roledescription="slide">
+        <div class="container hs-grid">
+          <div class="hs-copy">
+            <span class="hs-eye">Bubu Gowns</span>
+            <h1>Grace that <em>flows</em>.</h1>
+            <p>Flowing gowns for celebrations, Sundays and every moment in between.</p>
+            <div class="hs-cta"><a class="btn" href="shop.html?cat=Bubu%20Gowns">Shop bubu gowns</a><a class="btn btn--ghost" href="services.html#custom-dresses">Customise a piece</a></div>
+          </div>
+          <div class="hs-media">
+            <div class="hs-img hs-main"><img src="assets/products/bubu/golden-hour-ruffle-bubu-golden-yellow-1.jpg" alt="Model in a golden ruffle bubu gown"></div>
+            <a class="hs-float hs-f1" href="shop.html?cat=Bubu%20Gowns"><span class="hs-tag">Bubu</span><b>Statement gowns</b><small>Shop the edit →</small></a>
+          </div>
+        </div>
+      </article>
+      <article class="hs-slide hs-s2" aria-roledescription="slide">
         <div class="container hs-grid">
           <div class="hs-copy">
             <span class="hs-eye">New in · Handbags</span>
@@ -58,7 +82,7 @@
           </div>
         </div>
       </article>
-      <article class="hs-slide hs-s3 dark" aria-roledescription="slide" aria-label="3 of 4">
+      <article class="hs-slide hs-s3 dark" aria-roledescription="slide">
         <div class="container hs-grid">
           <div class="hs-copy">
             <span class="hs-eye">Hair &amp; Wigs</span>
@@ -72,29 +96,15 @@
           </div>
         </div>
       </article>
-      <article class="hs-slide hs-s4" aria-roledescription="slide" aria-label="4 of 4">
-        <div class="container hs-grid">
-          <div class="hs-copy">
-            <span class="hs-eye">Gift-ready · Free express shipping over $2,500</span>
-            <h1>Pick your <em>colour</em>.</h1>
-            <p>Every set comes with its matching wallet or pouch and a detachable strap, beautifully packed and delivered across Australia.</p>
-            <div class="hs-cta"><a class="btn" href="shop.html?cat=New%20In">Shop new in</a><a class="btn btn--ghost" href="capsule.html">Get styled</a></div>
-          </div>
-          <div class="hs-media hs-trio">
-            <div class="hs-img"><img src="assets/products/bags/scarf-set-navy.jpg" alt="Navy satchel and wallet set"></div>
-            <div class="hs-img"><img src="assets/products/bags/tote-clutch-camel.jpg" alt="Camel tote and clutch set"></div>
-            <div class="hs-img"><img src="assets/products/bags/satchel-whip-scarlet.jpg" alt="Scarlet whipstitch satchel"></div>
-          </div>
-        </div>
-      </article>
     </div>
     <button class="hs-arrow prev" type="button" aria-label="Previous slide">‹</button>
     <button class="hs-arrow next" type="button" aria-label="Next slide">›</button>
     <div class="container hs-nav" role="tablist">
-      <button class="is-active" role="tab" aria-label="Occasion Edit"><span>01</span>Occasion Edit<i></i></button>
-      <button role="tab" aria-label="Bags"><span>02</span>Bags from $55<i></i></button>
-      <button role="tab" aria-label="Braided wigs"><span>03</span>Braided Wigs<i></i></button>
-      <button role="tab" aria-label="New in"><span>04</span>Pick your colour<i></i></button>
+      <button class="is-active" role="tab" aria-label="Women"><span>01</span>Women<i></i></button>
+      <button role="tab" aria-label="Occasion Edit"><span>02</span>Occasion Edit<i></i></button>
+      <button role="tab" aria-label="Bubu Gowns"><span>03</span>Bubu Gowns<i></i></button>
+      <button role="tab" aria-label="Bags"><span>04</span>Bags<i></i></button>
+      <button role="tab" aria-label="Braided Wigs"><span>05</span>Braided Wigs<i></i></button>
     </div>
   </section>
 
