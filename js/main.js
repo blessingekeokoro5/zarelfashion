@@ -618,6 +618,12 @@ function lookCollage(l) {
 /* Shop the Look (grid of looks) */
 function renderLooks(sel) {
   const el = qs(sel); if (!el || typeof LOOKS === "undefined") return;
+  if (!LOOKS.length && typeof INSPO !== "undefined") {
+    el.classList.add("inspo-grid");
+    el.innerHTML = INSPO.map((l) => `
+    <a class="inspo" href="custom-order.html"><img src="${l.img}" alt="${l.title}" loading="lazy" width="600" height="800"><h3>${l.title}</h3><span>Have it made →</span></a>`).join("");
+    return;
+  }
   el.innerHTML = LOOKS.map((l) => `
     <a class="look-card reveal" href="look.html?id=${l.id}">
       ${lookCollage(l)}

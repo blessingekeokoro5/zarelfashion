@@ -1198,6 +1198,19 @@ const BRANDS = [
 const BRAND_REGIONS = ["Europe", "UK", "USA", "Africa"];
 
 /* Curated outfits (for "Shop the Look") */
+/* Shop the Look display: inspiration photos (not stock items). Each one leads to made to order. */
+const INSPO = [
+  { title: "Two-piece set", img: "https://images.pexels.com/photos/10619891/pexels-photo-10619891.jpeg?auto=compress&cs=tinysrgb&w=600&h=800&fit=crop" },
+  { title: "Asoebi lace gown", img: "https://images.pexels.com/photos/32873419/pexels-photo-32873419.jpeg?auto=compress&cs=tinysrgb&w=600&h=800&fit=crop" },
+  { title: "Jumpsuit", img: "assets/products/women/draped-jumpsuit-mustard.jpg" },
+  { title: "Asoebi squad", img: "https://images.pexels.com/photos/33552021/pexels-photo-33552021.jpeg?auto=compress&cs=tinysrgb&w=600&h=800&fit=crop" },
+  { title: "Owambe gown", img: "https://images.pexels.com/photos/36731825/pexels-photo-36731825.jpeg?auto=compress&cs=tinysrgb&w=600&h=800&fit=crop" },
+  { title: "Bridal shower white", img: "https://images.pexels.com/photos/38140951/pexels-photo-38140951.jpeg?auto=compress&cs=tinysrgb&w=600&h=800&fit=crop" },
+  { title: "Bubu gown", img: "assets/products/bubu/lace-yoke-ankara-bubu-teal-magenta-1.jpg" },
+  { title: "Matching print sets", img: "https://images.pexels.com/photos/17273200/pexels-photo-17273200.jpeg?auto=compress&cs=tinysrgb&w=600&h=800&fit=crop" },
+  { title: "Agbada", img: "https://images.pexels.com/photos/34974189/pexels-photo-34974189.jpeg?auto=compress&cs=tinysrgb&w=600&h=800&fit=crop" },
+  { title: "Brocade bubu", img: "assets/products/bubu/amethyst-garden-brocade-bubu-amethyst-gold-1.jpg" }
+];
 const LOOKS = [
 ];
 
