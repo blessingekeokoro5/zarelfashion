@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book a Hair Stylist | Zarel Fashion</title>
+  <meta name="description" content="Zarel Fashion | Request a booking with our hair stylist in Adelaide.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@500&family=Cormorant+Garamond:wght@400;500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Zarel Fashion">
+  <meta property="og:title" content="Book a Hair Stylist | Zarel Fashion">
+  <meta property="og:description" content="Zarel Fashion | Request a booking with our hair stylist in Adelaide.">
+  <meta property="og:image" content="https://zarelfashion.com/assets/products/women/draped-jumpsuit-mustard.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#211d1a">
+  <link rel="icon" href="/assets/favicon.svg">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="request">
+  <div id="site-header"></div>
+
+  <section class="page-banner">
+    <div class="container">
+      <div class="crumb"><a href="index.html">Home</a> / <a href="services.html">Services</a> / Hair stylist</div>
+      <h1>Book with our hair stylist</h1>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="req-notice" role="note"><strong>Adelaide only. Please book early.</strong> Your date and time are not confirmed until we reply to you.</div>
+      <div class="ticket-wrap">
+        <div class="req-guide">
+          <h3>How it works</h3>
+          <ol><li>Send your preferred date and the style you have in mind.</li><li>We reply by email to confirm availability, price and the location.</li><li>Your booking is confirmed once you agree to the details.</li></ol>
+          <h3>Before your appointment</h3>
+          <ul><li>Come with your hair washed, dried and detangled, unless we tell you otherwise.</li><li>Bring photos of the look you like.</li><li>Bringing your own wig or hair? Tell us the type and length.</li><li>Tell us about any scalp sensitivity or product allergy.</li><li>Need to change your time? Let us know as early as you can.</li></ul>
+        </div>
+        <div class="form-card">
+          <form id="requestForm" data-type="hair">
+            <p hidden><label>Leave this empty <input name="bot-field"></label></p>
+            <div class="field"><label>Name</label><input name="Name" type="text" required autocomplete="name"></div>
+            <div class="field"><label>Email</label><input name="Email" type="email" required autocomplete="email"></div>
+            <div class="field"><label>Phone</label><input name="Phone" type="tel" required autocomplete="tel"></div>
+            <div class="field"><label>What would you like?</label><select name="What would you like?" required><option value="">Please choose</option><option>Hair styling</option><option>Braids</option><option>Wig install or styling</option><option>Not sure, please advise</option></select></div>
+            <div class="field"><label>Preferred date</label><input name="Preferred date" type="date" required data-lead="1"></div>
+            <div class="field"><label>Preferred time <span class="muted">(optional)</span></label><input name="Preferred time" type="time" ></div>
+            <div class="field"><label>Another date that suits <span class="muted">(optional)</span></label><input name="Another date that suits" type="date" data-lead="1"></div>
+            <div class="field"><label>Adelaide suburb</label><input name="Adelaide suburb" type="text" required ></div>
+            <div class="field"><label>Occasion <span class="muted">(optional)</span></label><input name="Occasion" type="text" ></div>
+            <div class="field"><label>Your hair or wig <span class="muted">(optional)</span></label><textarea name="Your hair or wig" style="min-height:100px" ></textarea><small class="muted">Length, texture, or the wig you have.</small></div>
+            <div class="field"><label>Style photos <span class="muted">(optional, up to 3)</span></label><input type="file" accept="image/*" multiple></div>
+            <div class="field"><label>Anything we should know <span class="muted">(optional)</span></label><textarea name="Anything we should know" style="min-height:100px" ></textarea></div>
+            <p class="muted" style="font-size:.82rem">We use these details and photos only to handle your request. See our <a href="policies.html#privacy">Privacy Policy</a>.</p>
+            <button type="submit" class="btn btn--block">Request my booking</button>
+            <div class="ticket-ok" id="requestMsg" role="status" hidden></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="site-footer"></div>
+  <script src="js/data.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/chat.js"></script>
+  <script src="js/request.js"></script>
+</body>
+</html>

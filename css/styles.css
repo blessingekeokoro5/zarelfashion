@@ -1207,3 +1207,4 @@ h1 em, h2 em { font-style: italic; color: var(--accent-deep); }
 .hs-s0 .hs-main img { object-position: center top; }
 .hs-s5 .hs-main img { object-position: center 25%; }
 .promo-social { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; padding: 18px; }
+.req-notice{background:#fff4ec;border-left:4px solid var(--accent);padding:16px 20px;margin-bottom:34px}.req-guide h3{margin:0 0 10px}.req-guide ul,.req-guide ol{margin:0 0 28px;padding-left:20px;display:grid;gap:8px}.form-card input[type=file]{max-width:100%}

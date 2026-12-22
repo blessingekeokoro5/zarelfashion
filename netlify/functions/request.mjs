@@ -1,0 +1,45 @@
+// Made-to-order and hair stylist requests — POST /api/request { type: "custom" | "hair", fields, photos }
+// Saved as a Customer Care ticket (shows in /desk), emailed to the care inbox with any photos, confirmed to the customer.
+import { getStore } from "@netlify/blobs";
+import { randomInt } from "node:crypto";
+import { sendMail, layout, esc, CARE_EMAIL, mailReady } from "../lib/mail.mjs";
+
+const TYPES = {
+  custom: { topic: "Made-to-order request", code: "MO", leadDays: 28 },
+  hair: { topic: "Hair stylist booking", code: "HS", leadDays: 0 },
+};
+const clean = (s, n) => String(s || "").trim().slice(0, n);
+const bad = (error, status = 400) => Response.json({ ok: false, error }, { status });
+// Today's date in Adelaide, plus a number of days, as YYYY-MM-DD
+const adelaideDate = (days) => new Intl.DateTimeFormat("en-CA", { timeZone: "Australia/Adelaide" }).format(new Date(Date.now() + days * 864e5));
+
+export default async (req) => {
+  if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
+  let b; try { b = await req.json(); } catch { return bad("bad_request"); }
+  const type = TYPES[b.type];
+  if (!type || !b.fields || typeof b.fields !== "object") return bad("bad_request");
+  if (b.fields["bot-field"]) return Response.json({ ok: true, ticket: "ZR-000000-0000" });
+  const f = Object.fromEntries(Object.entries(b.fields).slice(0, 30).map(([k, v]) => [clean(k, 60), clean(v, 1500)]).filter(([k, v]) => k !== "bot-field" && v));
+  const name = clean(f.Name, 80), email = clean(f.Email, 120), date = clean(f["Date needed"] || f["Preferred date"], 10);
+  if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return bad("missing_details");
+  if (date < adelaideDate(type.leadDays)) return bad("date_too_soon");
+
+  const attachments = (Array.isArray(b.photos) ? b.photos : []).slice(0, 3)
+    .filter((p) => typeof p === "string" && p.length < 1500000 && /^[A-Za-z0-9+/=]+$/.test(p))
+    .map((content, i) => ({ filename: `photo-${i + 1}.jpg`, content }));
+  const ticket = `${type.code}-${adelaideDate(0).slice(2).replace(/-/g, "")}-${randomInt(1000, 10000)}`;
+  const message = Object.entries(f).map(([k, v]) => `${k}: ${v}`).join("\n") + (attachments.length ? `\nPhotos: ${attachments.length} attached to the email` : "");
+  try {
+    await getStore("tickets").setJSON(`ticket/${ticket}`, { ticket, name, email, order: "", topic: type.topic, message, transcript: "", page: "", source: "website", created: Date.now(), updated: Date.now(), status: "open" });
+  } catch (e) { console.error("ticket store", e && e.message); }
+  if (!mailReady()) return bad("mail_not_configured", 503);
+
+  const details = `<p style="font-size:14px;line-height:1.8">${esc(message).replace(/\n/g, "<br>")}</p>`;
+  const team = await sendMail({ to: CARE_EMAIL(), replyTo: email, subject: `${type.topic} ${ticket} | ${name}`, html: layout(`${type.topic} ${ticket}`, details), attachments });
+  if (!team.ok) return bad("mail_failed", 502);
+  await sendMail({ to: email, replyTo: CARE_EMAIL(), subject: `We've received your request (${ticket})`,
+    html: layout("Thank you for your request", `<p style="font-size:14px;line-height:1.6">Hi ${esc(name.split(" ")[0])}, your reference is <b>${ticket}</b>. We'll reply by email. Nothing is confirmed until you hear from us.</p>`) }).catch(() => {});
+  return Response.json({ ok: true, ticket });
+};
+
+export const config = { path: "/api/request", method: "POST", rateLimit: { windowLimit: 6, windowSize: 60, aggregateBy: ["ip", "domain"] } };

@@ -5,14 +5,14 @@ export const mailReady = () => !!Netlify.env.get("RESEND_API_KEY");
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 export { esc };
 
-export async function sendMail({ to, subject, html, replyTo }) {
+export async function sendMail({ to, subject, html, replyTo, attachments }) {
   const key = Netlify.env.get("RESEND_API_KEY");
   if (!key) return { ok: false, error: "mail_not_configured" };
   const from = Netlify.env.get("MAIL_FROM") || "Zarel Fashion <care@mail.zarelfashion.com>";
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from, to: Array.isArray(to) ? to : [to], subject, html, ...(replyTo ? { reply_to: replyTo } : {}) }),
+    body: JSON.stringify({ from, to: Array.isArray(to) ? to : [to], subject, html, ...(replyTo ? { reply_to: replyTo } : {}), ...(attachments && attachments.length ? { attachments } : {}) }),
   });
   if (!r.ok) { console.error("Resend error", r.status, await r.text().catch(() => "")); return { ok: false, error: "mail_failed" }; }
   return { ok: true };
