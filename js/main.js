@@ -418,6 +418,21 @@ function showPromoPopup() {
   wrap.addEventListener("click", (e) => { if (e.target === wrap) close(false); });
 }
 
+/* Pick a diverse "New In" selection — one from each category first, then fill randomly */
+function pickNewIn(n) {
+  const all = PRODUCTS.filter((p) => p.isNew);
+  const byCat = {};
+  all.forEach((p) => { (byCat[p.cat] = byCat[p.cat] || []).push(p); });
+  Object.values(byCat).forEach((a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } });
+  const picked = [], cats = Object.keys(byCat);
+  cats.sort(() => Math.random() - .5);
+  cats.forEach((c) => { if (picked.length < n && byCat[c].length) picked.push(byCat[c].pop()); });
+  const rest = Object.values(byCat).flat();
+  for (let i = rest.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [rest[i], rest[j]] = [rest[j], rest[i]]; }
+  while (picked.length < n && rest.length) picked.push(rest.pop());
+  return picked;
+}
+
 /* ---------- Product card + grid ---------- */
 function productCard(p) {
   const onSale = p.was && p.was > p.price;
@@ -1009,7 +1024,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const page = document.body.dataset.page;
   if (page === "index") {
     heroSlideshow();
-    renderProducts("#newGrid", PRODUCTS.filter((p) => p.isNew).slice(0, 8));
+    renderProducts("#newGrid", pickNewIn(8));
     renderHeroArt();
     document.querySelectorAll(".cat2[data-art]").forEach((t) => { const p = findProduct(t.dataset.art); const a = t.querySelector(".cat2-art"); if (p && a) a.innerHTML = productMedia(p); });
     renderLooks("#looksGrid");
