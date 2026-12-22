@@ -17,7 +17,7 @@ const priceTag = (base, from) => `${from ? "From " : ""}${money(base + nmExtra()
 
 /* ---------- Cart (localStorage) ---------- */
 const CART_KEY = "zarell_cart";
-function getCart() { try { const c = JSON.parse(localStorage.getItem(CART_KEY) || "[]"); return typeof PRODUCTS === "undefined" ? c : c.filter((i) => findProduct(i.id)); /* drops pieces no longer sold */ } catch (e) { return []; } }
+function getCart() { try { const c = JSON.parse(localStorage.getItem(CART_KEY) || "[]"); return typeof PRODUCTS === "undefined" ? c : c.filter((i) => findProduct(i.id)).map((i) => ({ ...i, price: priceFor(findProduct(i.id), i.size) })); /* drops pieces no longer sold */ } catch (e) { return []; } }
 function saveCart(c) { try { localStorage.setItem(CART_KEY, JSON.stringify(c)); } catch (e) {} updateCartCount(); }
 function cartCount() { return getCart().reduce((n, i) => n + i.qty, 0); }
 function cartTotal() { return getCart().reduce((n, i) => n + payFor(i.price) * i.qty, 0); }

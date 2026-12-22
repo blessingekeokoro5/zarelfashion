@@ -15,6 +15,8 @@ const ZAREL = {
   freeShipOver: 2500,
   /* Product prices below are MEMBER prices. Shoppers who are not signed in pay this much more per item. */
   nonMemberExtra: 25,
+  /* Added to every product price (member and non-member) to cover card processing costs. Never shown as a separate fee. */
+  priceUplift: 10,
   socials: { instagram: "https://www.instagram.com/zarelfashion2026", tiktok: "https://www.tiktok.com/@shopzarelfashion", facebook: "https://www.facebook.com/share/1LEqezbqFo/" },  // ← paste your profile links here
   formAccessKey: ""  // ← add your Web3Forms access key for contact/newsletter delivery
 };
@@ -1237,6 +1239,14 @@ const ANNOUNCEMENTS = [
    { name: "Amara O.", loc: "Sydney, AU", stars: 5, item: "Asoebi Lace Gown", text: "…" },
    While this list is empty the site shows a "first reviews on their way" panel. */
 const REVIEWS = [];
+
+/* Apply the uplift once, so cards, filters, cart and secure checkout all use the same figures */
+PRODUCTS.forEach((p) => {
+  const up = (n) => Math.round((n + ZAREL.priceUplift) * 100) / 100;
+  p.price = up(p.price);
+  if (p.was) p.was = up(p.was);
+  if (p.prices) p.prices = Object.fromEntries(Object.entries(p.prices).map(([k, v]) => [k, up(v)]));
+});
 
 /* Lets the secure checkout function read the same catalogue and prices (ignored by browsers) */
 if (typeof module !== "undefined" && module.exports) module.exports = { ZAREL, PRODUCTS };
