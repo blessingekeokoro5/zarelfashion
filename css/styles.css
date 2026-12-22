@@ -77,7 +77,7 @@ h3 { font-size: 1.3rem; }
 .zs-btn { width: 40px; height: 40px; border: none; border-radius: 50%; background: var(--ink); color: #fff; cursor: pointer; display: grid; place-items: center; margin-left: 4px; }
 
 /* Second line: category tabs + dropdowns */
-.nav-cats { border-top: 1px solid var(--line); }
+.nav-cats { border-top: 1px solid var(--line); position: relative; }
 .cat-row { display: flex; justify-content: center; gap: 44px; list-style: none; margin: 0; padding: 0; height: 50px; align-items: center; }
 .cat-item { position: relative; }
 .cat-item > a { font-size: .82rem; letter-spacing: .18em; text-transform: uppercase; color: var(--ink); display: inline-flex; align-items: center; gap: 6px; padding: 14px 0; }
@@ -625,11 +625,11 @@ h1 em, h2 em { font-style: italic; color: var(--accent-deep); }
 .cat-row { gap: 26px; }
 @media (max-width: 1280px) { .cat-row { gap: 18px; } .cat-item > a { font-size: .72rem; letter-spacing: .12em; } }
 
-/* Category menus: open inside the header and push the page down (no overlay) */
+/* Category menus: overlay on top of page content */
 .cat-item .cat-drop, .cat-item:hover .cat-drop { display: none !important; }
 .cat-item.active > a { color: var(--accent-deep); }
 .cat-item.active > a .cc { transform: rotate(180deg); }
-.cat-panel { max-height: 0; overflow: hidden; transition: max-height .3s ease; background: #fff; }
+.cat-panel { position: absolute; left: 0; right: 0; top: 100%; z-index: 55; background: #fff; box-shadow: var(--shadow); max-height: 0; overflow: hidden; transition: max-height .3s ease; }
 .cat-panel.open { max-height: 460px; border-top: 1px solid var(--line); border-bottom: 3px solid var(--accent); }
 .cat-panel-in { display: grid; grid-template-columns: repeat(4, minmax(140px, 1fr)); gap: 18px 30px; padding: 26px 0 30px; max-width: 900px; margin: 0 auto; }
 .cat-panel-in.cat-drop--sm { grid-template-columns: 1fr; max-width: 900px; }
