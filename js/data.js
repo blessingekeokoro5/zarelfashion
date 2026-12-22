@@ -13,7 +13,7 @@ const ZAREL = {
   location: "Australia",
   currency: "AUD",
   freeShipOver: 2500,
-  socials: { instagram: "#", tiktok: "#", facebook: "#" },  // ← paste your profile links here
+  socials: { instagram: "https://www.instagram.com/zarelfashion2026", tiktok: "#", facebook: "#" },  // ← paste your profile links here
   formAccessKey: ""  // ← add your Web3Forms access key for contact/newsletter delivery
 };
 

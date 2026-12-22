@@ -26,5 +26,5 @@ export function layout(title, bodyHtml) {
   <div style="padding:26px;background:#fff;border:1px solid #ebe7e3;border-top:none">
     <h2 style="font-family:Georgia,serif;font-weight:normal;margin:0 0 14px">${esc(title)}</h2>${bodyHtml}
   </div>
-  <p style="font-size:11px;color:#8f8a85;text-align:center;margin:14px 0">Zarel Fashion · Australian-based luxury fashion house</p></div>`;
+  <p style="font-size:11px;color:#8f8a85;text-align:center;margin:14px 0">Zarel Fashion · Australian-based luxury fashion house<br><a href="https://www.instagram.com/zarelfashion2026" style="color:#8f8a85">Follow us on Instagram @zarelfashion2026</a></p></div>`;
 }

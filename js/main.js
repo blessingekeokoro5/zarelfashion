@@ -255,7 +255,7 @@ function buildFooter() {
   const y = new Date().getFullYear();
   const s = ZAREL.socials || {};
   const pays = ["Visa", "Mastercard", "AMEX", "PayPal", "Apple&nbsp;Pay", "G&nbsp;Pay", "Afterpay", "Zip", "Klarna"];
-  const socials = ["instagram", "tiktok", "facebook"]
+  const socials = ["instagram", "tiktok", "facebook"].filter((k) => s[k] && s[k] !== "#")
     .map((k) => `<a href="${s[k] || "#"}" target="_blank" rel="noopener" aria-label="${k.charAt(0).toUpperCase() + k.slice(1)}">${SOCIAL_ICONS[k]}</a>`).join("");
   return `
     <footer class="site-footer ft2">
