@@ -189,6 +189,7 @@ function buildHeader() {
         <ul class="m-acc-body">${SUBTYPES[c].map((t) => `<li><a href="${typeUrl(c, t)}">${t}</a></li>`).join("")}${c === "Hair & Wigs" ? `<li><a href="hair-journal.html">Hair &amp; Wigs Journal</a></li><li><a href="hair-wig-care.html">Wig Care Guide</a></li>` : ""}</ul></li>`).join("")}
       ${SHOP_CATS.filter((c) => !SUBTYPES[c]).map((c) => `<li><a href="${catUrl(c)}">${c}</a></li>`).join("")}
       <li><a class="sale" href="shop.html?cat=Sale">Sale</a></li>
+      <li><a href="services.html">Services</a></li>
       <li><a href="about.html">About</a></li>
       <li><a href="customer-care.html">Customer Care</a></li>
       <li><a href="wishlist.html">Wishlist</a></li>
@@ -204,6 +205,7 @@ function buildHeader() {
           <li><a href="index.html">Home</a></li>
           <li><a href="shop.html">Shop</a></li>
           <li><a href="capsule.html">Capsule</a></li>
+          <li><a href="services.html">Services</a></li>
           <li><a href="about.html#our-promise">Our Promise</a></li>
           <li><a class="sale" href="shop.html?cat=Sale">Sale</a></li>
           <li><a href="about.html">About</a></li>
@@ -279,6 +281,7 @@ function buildFooter() {
           </div>
           <div class="ft2-col"><h4>Company</h4>
             <a href="about.html">About Zarel</a>
+            <a href="services.html">Services</a>
             <a href="about.html#our-promise">Our Promise</a>
             <a href="reviews.html">Client Reviews</a>
             <a href="customer-care.html">Careers</a>
