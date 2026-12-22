@@ -826,10 +826,12 @@ function pdpSetSize(s, btn) { pdpSize = s;
   const p = findProduct(new URLSearchParams(location.search).get("id"));
   if (p && p.prices) document.querySelectorAll("#pdpWrap .price, #pdpSticky span").forEach((x) => (x.textContent = money(priceFor(p, s))));
   document.querySelectorAll(".opt-row .opt").forEach((b) => b.classList.remove("active")); btn.classList.add("active"); }
-/* Extra photos for the chosen colour */
+/* Extra photos for the chosen colour, or product-level imgs gallery */
 function pdpThumbs(p, c) {
-  if (!c || !c.imgs || c.imgs.length < 2) return "";
-  return c.imgs.map((s, i) => `<button class="${i === 0 ? "on" : ""}" onclick="pdpShow('${s}', this)" aria-label="Photo ${i + 1} of ${c.imgs.length}"><img src="${s}" alt="" loading="lazy"></button>`).join("");
+  /* Prefer colour-level imgs, then product-level imgs */
+  const gallery = (c && c.imgs && c.imgs.length >= 2) ? c.imgs : (p.imgs && p.imgs.length >= 2) ? p.imgs : null;
+  if (!gallery) return "";
+  return gallery.map((s, i) => `<button class="${i === 0 ? "on" : ""}" onclick="pdpShow('${s}', this)" aria-label="Photo ${i + 1} of ${gallery.length}"><img src="${s}" alt="" loading="lazy"></button>`).join("");
 }
 function pdpShow(src, btn) {
   const im = qs("#pdpMedia img"); if (im) im.src = src;
