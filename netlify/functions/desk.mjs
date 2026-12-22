@@ -6,7 +6,7 @@
 import { getStore } from "@netlify/blobs";
 import Anthropic from "@anthropic-ai/sdk";
 import { randomInt } from "node:crypto";
-import { deskStore, agentOk, issueToken, checkLogin, getTotp, newTotpSecret, totpOk, deskEmail } from "../lib/desk-auth.mjs";
+import { deskStore, agentOk, issueToken, checkLogin, getTotp, newTotpSecret, totpOk, deskEmail, newResetCode, resetPassword } from "../lib/desk-auth.mjs";
 import { store as accountsStore, emailKey } from "../lib/session.mjs";
 import { sendMail, layout, esc, CARE_EMAIL, mailReady } from "../lib/mail.mjs";
 import { STATUS_LABEL } from "../lib/orders.mjs";
@@ -66,6 +66,24 @@ export default async (req, context) => {
       const r = await checkLogin(b, context, ls);
       if (!r.ok) return json({ error: r.error }, r.status);
       return json({ token: await issueToken(ls), who: r.who });
+    }
+    if (b.action === "reset-request") {
+      // The code only ever goes to the desk's own address, never to one typed by the visitor.
+      if (!mailReady()) return json({ error: "mail_not_configured" }, 503);
+      if (!Netlify.env.get("AGENT_PASSWORD")) return json({ error: "desk_not_configured" }, 503);
+      const code = await newResetCode(ls);
+      if (code) {
+        const r = await sendMail({ to: deskEmail(), subject: "Your Zarel team desk password reset code",
+          html: layout("Password reset code", `<p style="font-size:14px;line-height:1.6">Use this code to choose a new desk password. It works once and expires in 15 minutes.</p>
+            <p style="font-size:28px;letter-spacing:6px;font-weight:bold">${code}</p>
+            <p style="font-size:14px;line-height:1.6">If you didn't ask for this, ignore this email. Your password hasn't changed.</p>`) });
+        if (!r.ok) return json({ error: "mail_failed" }, 502);
+      }
+      return json({ ok: true });
+    }
+    if (b.action === "reset-confirm") {
+      const r = await resetPassword(b, ls);
+      return r.ok ? json({ ok: true }) : json({ error: r.error }, r.status);
     }
     if (!(await agentOk(req, ls))) return json({ error: "unauthorised" }, 401);
     const ts = tickets();

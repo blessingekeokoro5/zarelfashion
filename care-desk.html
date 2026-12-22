@@ -240,6 +240,21 @@
     </div>
     <button class="btn" type="submit" id="lBtn">Sign in</button>
     <div class="err" id="lErr"></div>
+    <p style="margin-top:14px;text-align:center"><a href="#" id="lForgot">Forgot password?</a></p>
+  </form>
+
+  <form class="login" id="reset" hidden>
+    <h2>Reset password</h2>
+    <p id="rNote">We'll email a one-time code to the team desk's email address.</p>
+    <div id="rStep2" hidden>
+      <label class="field"><span>8-digit code from the email</span><input id="rCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8"></label>
+      <label class="field"><span>New password (at least 12 characters)</span><input type="password" id="rPw" autocomplete="new-password" minlength="12"></label>
+      <label class="field"><span>New password again</span><input type="password" id="rPw2" autocomplete="new-password"></label>
+      <label class="field" id="rTotpBox" hidden><span>6-digit code from your authenticator app</span><input id="rTotp" inputmode="numeric" maxlength="6"></label>
+    </div>
+    <button class="btn" type="submit" id="rBtn">Email me a code</button>
+    <div class="err" id="rErr"></div>
+    <p style="margin-top:14px;text-align:center"><a href="#" id="rBack">Back to sign in</a></p>
   </form>
 
   <div class="app" id="app" hidden>
@@ -334,7 +349,33 @@
     } catch (err) { $("#lErr").textContent = "Couldn't reach the server. Please try again."; }
     $("#lBtn").disabled = false;
   };
+  /* ---------- forgot password ---------- */
+  let codeSent = false;
+  function showReset(on) {
+    $("#login").hidden = on; $("#reset").hidden = !on; $("#reset").reset(); $("#rErr").textContent = ""; codeSent = false;
+    $("#rStep2").hidden = true; $("#rTotpBox").hidden = true; $("#rBtn").textContent = "Email me a code"; $("#rBtn").disabled = false;
+    $("#rNote").textContent = "We'll email a one-time code to the team desk's email address.";
+  }
+  $("#lForgot").onclick = (e) => { e.preventDefault(); showReset(true); };
+  $("#rBack").onclick = (e) => { e.preventDefault(); showReset(false); };
+  $("#reset").onsubmit = async (e) => {
+    e.preventDefault(); $("#rErr").textContent = "";
+    if (codeSent && $("#rPw").value !== $("#rPw2").value) return ($("#rErr").textContent = "The two passwords don't match.");
+    $("#rBtn").disabled = true;
+    try {
+      const body = codeSent ? { action: "reset-confirm", code: $("#rCode").value.trim(), password: $("#rPw").value, totp: $("#rTotp").value.trim() || undefined } : { action: "reset-request" };
+      const r = await fetch("/api/desk", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && !codeSent) { codeSent = true; $("#rStep2").hidden = false; $("#rBtn").textContent = "Save new password"; $("#rNote").textContent = "Check the team inbox (and Junk) for your code. It expires in 15 minutes."; $("#rCode").focus(); }
+      else if (r.ok) { showReset(false); $("#lErr").textContent = "Password changed. Sign in with your new password."; }
+      else if (j.error === "totp_required") { $("#rTotpBox").hidden = false; $("#rTotp").focus(); }
+      else $("#rErr").textContent = { wrong_code: "That code isn't right.", code_expired: "That code has expired. Go back and request a new one.", weak_password: "Use at least 12 characters.",
+        mail_not_configured: "Email isn't set up, so reset codes can't be sent.", mail_failed: "The email didn't send. Please try again in a minute." }[j.error] || "Something went wrong. Please try again.";
+    } catch (err) { $("#rErr").textContent = "Couldn't reach the server. Please try again."; }
+    $("#rBtn").disabled = false;
+  };
   function signOut() {
+    $("#reset").hidden = true;
     token = ""; sessionStorage.removeItem("zarell_desk"); clearTimeout(listTimer); clearTimeout(chatTimer);
     $("#app").hidden = true; $("#availBox").hidden = true; $("#moreBox").hidden = true; $("#alertsBtn").hidden = true;
     needCode = false; $("#step1").hidden = false; $("#step2").hidden = true; $("#lBtn").textContent = "Sign in";
