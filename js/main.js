@@ -300,13 +300,13 @@ function buildFooter() {
             <a href="customer-care.html">Gift Cards</a>
           </div>
           <div class="ft2-sign">
-            <h4>Sign up for discounts + updates</h4>
-            <form class="ft2-form" data-form="Newsletter" data-success="Thank you, you're on the list! Members get 10% off their first order — join free at checkout or in Account.">
+            <h4>Our newsletter: Engage. Get Noticed. Get Gifted.</h4>
+            <p class="ft2-fine">Subscribe for discounts and updates, and join our Get Gifted program. <a href="community.html"><b>See how it works</b></a>.</p>
+            <form class="ft2-form" data-form="Newsletter" data-success="Thank you, you're on the list and part of Engage. Get Noticed. Get Gifted. Members get 10% off their first order — join free at checkout or in Account.">
               <input type="text" placeholder="Phone number or email" required aria-label="Phone number or email">
               <button type="submit" aria-label="Sign up">›</button>
               <div class="form-success" style="display:none"></div>
             </form>
-            <p class="ft2-fine"><a href="community.html"><b>Engage. Get Noticed. Get Gifted.</b></a> Our subscriber program.</p>
             <p class="ft2-fine">Members save 10% on their first order. Sign up to hear about new arrivals and private sales first. By signing up you agree to receive marketing messages from Zarel by email or SMS. You can unsubscribe at any time; reply STOP to opt out of texts. See our <a href="policies.html#terms">Terms</a> and <a href="policies.html#privacy">Privacy Policy</a>.</p>
             <div class="ft2-social">${socials}</div>
           </div>
