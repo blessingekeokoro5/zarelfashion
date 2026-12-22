@@ -1232,3 +1232,4 @@ h1 em, h2 em { font-style: italic; color: var(--accent-deep); }
 @keyframes zRise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 @keyframes zReveal{from{opacity:0;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}
 @keyframes zSheen{0%{transform:translateX(-120%) skewX(-12deg)}45%,100%{transform:translateX(420%) skewX(-12deg)}}
+.cap-whys{list-style:none;padding:0;margin:22px auto 0;max-width:640px}.cap-whys li{padding:8px 0;border-bottom:1px solid var(--line)}

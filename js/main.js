@@ -979,7 +979,55 @@ function capCamera() {
     });
   }).catch(() => showToast("Camera access is needed to capture a look"));
 }
-function capsuleStyle() {
+// The shopper's photo (or a frame of their video), shrunk for the AI stylist
+function capPhoto() {
+  const el = qs("#capPreview img, #capPreview video"); if (!el) return "";
+  const w = el.naturalWidth || el.videoWidth, h = el.naturalHeight || el.videoHeight; if (!w || !h) return "";
+  const s = Math.min(1, 800 / Math.max(w, h)), c = document.createElement("canvas");
+  c.width = Math.round(w * s); c.height = Math.round(h * s);
+  c.getContext("2d").drawImage(el, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", 0.8).split(",")[1];
+}
+function capShow(list, eyebrow, note, whys) {
+  const results = qs("#capResults");
+  results.innerHTML = `
+    <div class="cap-result">
+      <div class="section-head" style="margin:36px 0 20px"><span class="eyebrow">${eyebrow}</span><h2>Your Zarel Capsule</h2><p class="muted" id="capNote"></p></div>
+      <div class="grid" id="capGrid"></div>
+      <ul class="cap-whys" id="capWhys"></ul>
+      <div class="center" style="margin-top:28px"><button class="btn" type="button" onclick="capAddAll('${list.map((p) => p.id).join(",")}')">Add capsule to bag</button>
+        <a class="btn btn--ghost" href="capsule.html" style="margin-left:10px">Style again</a></div>
+    </div>`;
+  qs("#capNote").textContent = note;
+  (whys || []).forEach((w) => { const li = document.createElement("li"), b = document.createElement("b"); b.textContent = w.name + ": "; li.append(b, w.why); qs("#capWhys").append(li); });
+  renderProducts("#capGrid", list);
+  results.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+async function capsuleStyle() {
+  const btn = qs("#capStyleBtn");
+  const val = (id, d) => (qs(id) || {}).value || d;
+  const forWho = val("#capFor", "Women"), looking = val("#capLooking", "A full outfit");
+  const men = (p) => p.cat === "Men" || p.cat === "Sunglasses";
+  let pool = PRODUCTS.filter((p) => (forWho === "Men" ? men(p) : p.cat !== "Men"));
+  if (looking === "Hair & wigs") pool = pool.filter((p) => p.cat === "Hair & Wigs");
+  else if (looking === "Shoes, slides & bags") pool = pool.filter((p) => ["Shoes", "Slides", "Bags"].indexOf(p.cat) >= 0);
+  else pool = pool.filter((p) => p.cat !== "Hair & Wigs");
+  const catalog = pool.map((p) => [p.id, p.name, p.cat, p.type || "", (p.occasion || []).join("/"), (p.colours || []).map((c) => c.name).join("/"), p.price].join("|")).join("\n");
+  btn.disabled = true; btn.textContent = "Styling your capsule…";
+  try {
+    const r = await fetch("/api/capsule", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ image: capPhoto(), occasion: val("#capOccasion", "Everyday"), looking, forWho, colour: val("#capColour", ""), catalog }) });
+    const j = await r.json();
+    const got = (j.picks || []).map((x) => ({ p: pool.find((p) => p.id === x.id), why: x.why })).filter((x) => x.p);
+    if (!r.ok || !got.length) throw new Error("ai");
+    capShow(got.map((x) => x.p), "Styled by our AI stylist", j.note, got.map((x) => ({ name: x.p.name, why: x.why })));
+  } catch (e) {
+    capsuleBasic(pool);
+  }
+  btn.disabled = false; btn.textContent = "Style my capsule";
+}
+// Used only if the AI stylist is unavailable: picks from the dropdown choices, without the photo
+function capsuleBasic(PRODUCTS) {
   const occ = (qs("#capOccasion") || {}).value || "Everyday";
   const looking = (qs("#capLooking") || {}).value || "A full outfit";
   const colour = ((qs("#capColour") || {}).value || "").toLowerCase();
@@ -1010,17 +1058,7 @@ function capsuleStyle() {
     addBest("Bags", ["mini", "top-handle", "crossbody"]); // clutch/mini for dressy, tote/weekender otherwise
   }
   capsule = capsule.slice(0, 6);
-  const results = qs("#capResults");
-  results.innerHTML = `
-    <div class="cap-result reveal">
-      <div class="section-head" style="margin:36px 0 20px"><span class="eyebrow">Styled for you</span><h2>Your Zarel Capsule</h2>
-        <p class="muted">${capsule.length} pieces curated to complete your ${occ.toLowerCase()} look. Add the whole capsule, or shop each piece.</p></div>
-      <div class="grid" id="capGrid"></div>
-      <div class="center" style="margin-top:28px"><button class="btn" type="button" onclick="capAddAll('${capsule.map((p) => p.id).join(",")}')">Add capsule to bag</button>
-        <a class="btn btn--ghost" href="capsule.html" style="margin-left:10px">Style again</a></div>
-    </div>`;
-  renderProducts("#capGrid", capsule);
-  results.scrollIntoView({ behavior: "smooth", block: "start" });
+  capShow(capsule, "Picked from your choices", "Our AI stylist is unavailable right now, so these are picked from your choices, not your photo.");
 }
 function capAddAll(ids) {
   const cart = getCart();
