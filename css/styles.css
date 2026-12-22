@@ -1210,3 +1210,4 @@ h1 em, h2 em { font-style: italic; color: var(--accent-deep); }
 .req-notice{background:#fff4ec;border-left:4px solid var(--accent);padding:16px 20px;margin-bottom:34px}.req-guide h3{margin:0 0 10px}.req-guide ul,.req-guide ol{margin:0 0 28px;padding-left:20px;display:grid;gap:8px}.form-card input[type=file]{max-width:100%}
 
 .req-set{border:0;margin:0;padding:0;min-width:0}.req-tape{margin:0 0 28px}.req-tape img{display:block;width:100%;height:auto;border-radius:6px}.req-tape figcaption{margin-top:8px;font-size:.9rem}
+.svc-pack{margin:0}.svc-pack img{display:block;width:100%;height:auto}.svc-pack figcaption{margin-top:8px;font-size:.85rem}
