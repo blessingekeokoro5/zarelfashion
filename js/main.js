@@ -190,6 +190,8 @@ function buildHeader() {
       ${SHOP_CATS.filter((c) => !SUBTYPES[c]).map((c) => `<li><a href="${catUrl(c)}">${c}</a></li>`).join("")}
       <li><a class="sale" href="shop.html?cat=Sale">Sale</a></li>
       <li><a href="services.html">Services</a></li>
+      <li><a href="community.html">Get Gifted</a></li>
+      <li><a href="community.html#podcasts-events">Podcasts &amp; Events</a></li>
       <li><a href="about.html">About</a></li>
       <li><a href="customer-care.html">Customer Care</a></li>
       <li><a href="wishlist.html">Wishlist</a></li>
@@ -206,6 +208,7 @@ function buildHeader() {
           <li><a href="shop.html">Shop</a></li>
           <li><a href="capsule.html">Capsule</a></li>
           <li><a href="services.html">Services</a></li>
+          <li><a href="community.html">Get Gifted</a></li>
           <li><a href="about.html#our-promise">Our Promise</a></li>
           <li><a class="sale" href="shop.html?cat=Sale">Sale</a></li>
           <li><a href="about.html">About</a></li>
@@ -282,6 +285,8 @@ function buildFooter() {
           <div class="ft2-col"><h4>Company</h4>
             <a href="about.html">About Zarel</a>
             <a href="services.html">Services</a>
+            <a href="community.html">Engage &amp; Get Gifted</a>
+            <a href="community.html#podcasts-events">Podcasts &amp; Events</a>
             <a href="about.html#our-promise">Our Promise</a>
             <a href="reviews.html">Client Reviews</a>
             <a href="customer-care.html">Careers</a>
@@ -303,6 +308,7 @@ function buildFooter() {
               <button type="submit" aria-label="Sign up">›</button>
               <div class="form-success" style="display:none"></div>
             </form>
+            <p class="ft2-fine"><a href="community.html"><b>Engage. Get Noticed. Get Gifted.</b></a> Our subscriber program.</p>
             <p class="ft2-fine">Members save 10% on their first order. Sign up to hear about new arrivals and private sales first. By signing up you agree to receive marketing messages from Zarel by email or SMS. You can unsubscribe at any time; reply STOP to opt out of texts. See our <a href="policies.html#terms">Terms</a> and <a href="policies.html#privacy">Privacy Policy</a>.</p>
             <div class="ft2-social">${socials}</div>
           </div>
@@ -537,6 +543,10 @@ async function deliverForm(data, subject) {
   }
   return true; // demo mode
 }
+async function subscribe(contact) {
+  try { return (await fetch("/api/subscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contact }) })).ok; }
+  catch (e) { return false; }
+}
 function wireForms() {
   document.querySelectorAll("form[data-form]").forEach((form) => {
     form.addEventListener("submit", async (e) => {
@@ -544,10 +554,12 @@ function wireForms() {
       const data = [...form.querySelectorAll("input, textarea, select")].filter((i) => i.type !== "submit").map((i) => [i.getAttribute("placeholder") || i.name || "Field", i.value]);
       const btn = form.querySelector('button[type="submit"]');
       if (btn) { btn.disabled = true; btn.dataset.l = btn.textContent; btn.textContent = "Sending…"; }
-      await deliverForm(data, ZAREL.name + " — " + (form.dataset.form || "enquiry"));
+      const sent = form.dataset.form === "Newsletter"
+        ? await subscribe(form.querySelector("input").value)
+        : await deliverForm(data, ZAREL.name + " — " + (form.dataset.form || "enquiry"));
       const ok = form.querySelector(".form-success");
-      if (ok) { ok.style.display = "block"; ok.textContent = form.dataset.success || "Thank you! We'll be in touch soon."; }
-      form.reset();
+      if (ok) { ok.style.display = "block"; ok.textContent = sent ? (form.dataset.success || "Thank you! We'll be in touch soon.") : "That didn't go through. Please check your details and try again."; }
+      if (sent) form.reset();
       if (btn) { btn.disabled = false; btn.textContent = btn.dataset.l; }
     });
   });

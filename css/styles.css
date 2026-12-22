@@ -965,7 +965,7 @@ h1 em, h2 em { font-style: italic; color: var(--accent-deep); }
   .nav-primary { gap: 16px; } .nav-primary a { font-size: .7rem; letter-spacing: .1em; }
   .brand { font-size: 1.6rem; } .ni-lbl { display: none; } .nav-top { gap: 14px; }
 }
-@media (max-width: 1100px) and (min-width: 981px) { .nav-primary li:nth-child(3), .nav-primary li:nth-child(4) { display: none; } }
+@media (max-width: 1100px) and (min-width: 981px) { .nav-primary li:nth-child(3), .nav-primary li:nth-child(6) { display: none; } }
 /* Slideshow arrows: only where there's room beside the text */
 @media (max-width: 1320px) { .hs-arrow { display: none; } }
 /* Tablets (portrait) — keep the hero photo tall so faces aren't cropped */
@@ -1199,3 +1199,4 @@ h1 em, h2 em { font-style: italic; color: var(--accent-deep); }
 .pdp-thumbs button { width: 64px; height: 84px; padding: 0; border: 1px solid #ddd; background: none; cursor: pointer; overflow: hidden; }
 .pdp-thumbs button.on { border-color: #f07228; }
 .pdp-thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.news-form{flex-wrap:wrap}
