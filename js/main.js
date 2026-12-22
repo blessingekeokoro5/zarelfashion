@@ -834,7 +834,7 @@ function renderProductPage() {
 function pdpSetColour(name, btn) {
   const p = findProduct(new URLSearchParams(location.search).get("id"));
   const c = p && (p.colours || []).find((x) => x.name === name);
-  const m = qs("#pdpMedia"); if (m && p && c && !p.img) m.innerHTML = productMedia(p, c.hex);
+  const m = qs("#pdpMedia"); if (m && p && c && (c.img || !p.img)) m.innerHTML = productMedia(p, c.hex);
   const t = qs("#pdpThumbs"); if (t && p) t.innerHTML = pdpThumbs(p, c);
   pdpColour = name; pdpChangeQty(0); const l = qs("#pdpColour"); if (l) l.textContent = name; document.querySelectorAll(".opt-sw").forEach((s) => s.classList.remove("active")); btn.classList.add("active"); }
 function pdpSetSize(s, btn) { pdpSize = s;
