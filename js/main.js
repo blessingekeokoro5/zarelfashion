@@ -143,7 +143,7 @@ function typesColumn(gender) {
 
 function brandsByRegion() {
   const out = {};
-  ((typeof BRANDS !== "undefined") ? BRANDS : []).forEach((b) => { (out[b.region || "Other"] = out[b.region || "Other"] || []).push(b); });
+  ((typeof BRANDS !== "undefined") ? BRANDS : []).forEach((b) => { (out[b.region || "Featured"] = out[b.region || "Featured"] || []).push(b); });
   return out;
 }
 function brandColumnHtml() {
