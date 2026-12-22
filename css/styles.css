@@ -1217,3 +1217,18 @@ h1 em, h2 em { font-style: italic; color: var(--accent-deep); }
 .trk-steps--5{grid-template-columns:repeat(5,1fr)}@media (max-width:600px){.trk-steps--5{font-size:.66rem}}
 .cat2-art img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .7s ease}.cat2:hover .cat2-art img{transform:scale(1.05)}.welcome-band{background:#fff4ec;padding:42px 0 38px}.welcome-band h2{font-size:clamp(1.9rem,7vw,3.2rem);margin:8px 0 10px}.welcome-band p{max-width:560px;margin:0 auto}
 @media (max-width:600px){body{overflow-x:clip}}
+/* Newsletter page: animated welcome and banner flow (switched off for visitors who prefer reduced motion) */
+@media (prefers-reduced-motion:no-preference){
+  .welcome-band{background:linear-gradient(110deg,#fff4ec,#ffe0c7,#fff8f0,#ffe9d6);background-size:300% 100%;animation:zFlow 9s ease-in-out infinite alternate}
+  .welcome-band .container>*{animation:zRise .9s ease both}
+  .welcome-band h2{animation-delay:.25s}.welcome-band p{animation-delay:.55s}
+  body[data-page="community"] .promo-banner a{position:relative;overflow:hidden}
+  body[data-page="community"] .promo-banner img{animation:zReveal 1.6s .5s cubic-bezier(.2,.7,.2,1) both}
+  body[data-page="community"] .promo-banner a::after{content:"";position:absolute;top:0;bottom:0;left:0;width:35%;background:linear-gradient(100deg,transparent,rgba(255,224,190,.28),transparent);transform:translateX(-120%) skewX(-12deg);animation:zSheen 5s 2.2s ease-in-out infinite;pointer-events:none}
+  .promo-social .btn{animation:zRise .7s ease both}
+  .promo-social .btn:nth-child(1){animation-delay:1.5s}.promo-social .btn:nth-child(2){animation-delay:1.7s}.promo-social .btn:nth-child(3){animation-delay:1.9s}
+}
+@keyframes zFlow{from{background-position:0 0}to{background-position:100% 0}}
+@keyframes zRise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes zReveal{from{opacity:0;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}
+@keyframes zSheen{0%{transform:translateX(-120%) skewX(-12deg)}45%,100%{transform:translateX(420%) skewX(-12deg)}}
