@@ -275,7 +275,7 @@ function buildFooter() {
               <span><small>Customer Care</small>AI Assistant</span></a>
           </div>
           <div class="ft2-col"><h4>Customer Care</h4>
-            <a href="customer-care.html">Customer Care Support</a>
+            <a href="customer-care.html">Customer Care</a>
             <a href="#" onclick="window.zarellTicket && zarellTicket(); return false;">Raise a Ticket</a>
             <a href="track.html">Track Order</a>
             <a href="policies.html#shipping">Shipping Info</a>
