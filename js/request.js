@@ -35,7 +35,7 @@
       var r = await fetch("/api/request", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: form.dataset.type, fields: fields, photos: photos }) });
       var j = await r.json();
       if (!j.ok) throw new Error(j.error);
-      form.reset(); say("Thank you! Your reference is " + j.ticket + ". We will reply by email.");
+      form.reset(); say("Thank you! Your reference is " + j.ticket + (form.dataset.type === "hair" ? ". Please always check your email and phone for our response." : ". We will reply by email."));
     } catch (err) {
       say(err.message === "date_too_soon" ? "Please choose a later date." : err.message === "photo" ? "We couldn't read one of those photos. Please try a JPG or PNG." : "We couldn't send your request. Please try again, or email zarelfashion@hotmail.com.");
     }
