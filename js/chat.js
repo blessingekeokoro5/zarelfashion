@@ -17,7 +17,7 @@
   let livePoll = null;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const fmt = (s) => esc(s)
-    .replace(/\[([^\]]+)\]\((product\.html\?id=[a-z0-9]+|shop\.html[^)\s]*|contact\.html|customer-care\.html|look\.html|capsule\.html|track\.html|about\.html|account\.html|hair-journal\.html|hair-wig-care\.html)\)/g, '<a href="$2">$1</a>')
+    .replace(/\[([^\]]+)\]\((product\.html\?id=[a-z0-9]+|shop\.html[^)\s]*|contact\.html|customer-care\.html|look\.html|capsule\.html|track\.html|about\.html|account\.html|hair-journal\.html|hair-wig-care\.html|services\.html|custom-order\.html|hair-booking\.html|gift-packaging\.html|community\.html)\)/g, '<a href="$2">$1</a>')
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     .replace(/\n/g, "<br>");
   let history = [];
@@ -48,6 +48,20 @@
     const R = (text, handoff) => ({ text, handoff: !!handoff });
     if (/\b(hi|hello|hey|good (morning|afternoon|evening))\b/.test(t) && t.length < 25)
       return R("Hello and welcome to Zarel! I can help you find a piece, or answer questions about shipping, returns and sizing. What are you shopping for today?");
+    if (/urgent|asap|emergency|right away|immediately/.test(t))
+      return R("For urgent enquiries, please raise a ticket and our team will get back to you shortly.", true);
+    if (/(book|appointment|stylist|braider).*(hair|braid|wig)|(hair|braid|wig).*(book|appointment|stylist)|hair ?stylist/.test(t))
+      return R("You can [book our hair stylist](hair-booking.html) in Adelaide or Brisbane. A 20% deposit of the booking fee secures your appointment and comes off your total once it's done. Prices and our hairstyle catalogue are coming soon.");
+    if (/made.to.order|custom.?(made|dress|piece|outfit|gown)|tailor|asoebi.*(make|sew|made)|sew/.test(t) && !/my order|cancel|refund/.test(t))
+      return R("Start your piece on our [Made to order page](custom-order.html). Please order at least 4 weeks ahead. You can send your own measurements, or in Adelaide book a tailor to come to you for $80 AUD.");
+    if (/gift ?(wrap|pack|box|bag)|packaging/.test(t) && !/return/.test(t))
+      return R("We offer [gift packaging](gift-packaging.html) on any piece from any collection. Send a request and we'll reply with the options and any cost.");
+    if (/get gifted|newsletter|subscribe/.test(t))
+      return R("Subscribe to join [Engage. Get Noticed. Get Gifted.](community.html), our free newsletter program.");
+    if (/human hair|non.?braided|not braided|unbraided/.test(t))
+      return R("We recommend braided wigs and non-braided wigs such as human hair. Non-braided human hair wigs aren't listed on the site yet, so please raise a ticket and our team will help you.", true);
+    if (/(recommend|which|what|best).*wig/.test(t))
+      return R("We recommend braided wigs and non-braided wigs such as human hair. Browse our [braided styles](shop.html?cat=Hair+%26+Wigs), or raise a ticket to ask about human hair.");
     if (/track|where.*order|order status/.test(t) && !/cancel|refund|damaged|wrong/.test(t))
       return R("You can check your order any time on our [Track Order page](track.html) with your order number (it starts with ZFH-11020) and email. Need more help? Our team is here.", true);
     if (/my order|order number|delay|late|cancel|refund|damaged|faulty|wrong (item|size)|complain|charged|payment (failed|issue)|custom|alter|wholesale/.test(t))
@@ -367,7 +381,7 @@
         </div>
         <div class="zc-log" id="zcLog"></div>
         <div class="zc-chips" id="zcChips">
-          <button>Shipping &amp; delivery</button><button>Where is my order?</button><button>Help with sizing</button><button>Wedding guest dresses</button><button>Braided wigs</button>
+          <button>Shipping &amp; delivery</button><button>Where is my order?</button><button>Help with sizing</button><button>Wedding guest dresses</button><button>Braided wigs</button><button>Human hair wigs</button>
         </div>
         <form class="zc-form" id="zcForm"><button type="button" class="zc-attach" id="zcAttach" aria-label="Send a photo" title="Send a photo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-7 8"/></svg></button><input type="file" id="zcPhoto" accept="image/*" hidden><input id="zcIn" placeholder="Ask about a piece, sizing, delivery…" autocomplete="off" maxlength="500"><button aria-label="Send">➤</button></form>
         <div class="zc-actions"><button class="zc-act" id="zcLive" type="button">${ICON_LIVE}<span>Live chat</span></button><button class="zc-act" id="zcTicket" type="button">✉ <span>Raise a ticket</span></button></div>
@@ -381,7 +395,7 @@
         if (history.length) {
           const c = document.getElementById("zcChips"); if (c) c.remove();
           history.forEach((m) => bubble(m.role === "user" ? "user" : "bot", m.role === "user" ? esc(m.content) : fmt(m.content)));
-        } else bubble("bot", fmt("Welcome to Zarel ✦ Discover pieces from designers around the world. What are you shopping for today?"));
+        } else bubble("bot", fmt("Welcome to Zarel ✦ Discover pieces from designers around the world. What are you shopping for today?\nFor urgent enquiries, raise a ticket and our team will get back to you shortly."));
       }
       const b = document.querySelector("#zcFab .zc-badge"); if (b) b.remove();
       if (live) { const c = document.getElementById("zcChips"); if (c) c.remove(); setLiveUI(true); }
