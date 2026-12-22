@@ -219,6 +219,7 @@ function buildHeader() {
           <li><a href="customer-care.html">Customer Care</a></li>
         </ul>
         <div class="nav-icons">
+          <button type="button" class="ni-ico ni-flag" onclick="openCountryBox()" aria-label="Australia, English. Choose your country"><img src="assets/brand/flag-au.svg" alt="Australian flag" width="24" height="12"><small>EN</small></button>
           <div class="acct-menu" id="acctMenu">
             <button type="button" class="ni-ico ni-acct" id="acctBtn" aria-label="Log in or sign up" aria-haspopup="true" aria-expanded="false">${ICONS.user}<span class="ni-lbl" id="acctLbl">Sign in</span></button>
             <div class="acct-pop" id="acctPop" role="dialog" aria-label="Your account"></div>
@@ -526,14 +527,53 @@ function heroSlideshow() {
   window._heroTimer = setInterval(() => window._heroGo(i + 1), 5000);
 }
 
-/* City and country the shopper is browsing from (approximate, not saved) */
-async function showVisitorPlace() {
-  const el = qs("#visitorPlace"); if (!el) return;
+/* ---------- Country box: flag in the header. Location is approximate and not saved. ---------- */
+const COUNTRY_KEY = "zarel_country";
+const COUNTRY_CODES = "AU NZ GB US CA IE NG GH KE ZA AE SA QA IN CN HK SG MY ID PH JP KR FR DE IT ES NL BE CH SE NO DK FI PT AT PL GR TR EG MA TZ UG RW ET CM CI SN BR MX AR CO CL FJ PG WS TO".split(" ");
+const flagEmoji = (c) => c.replace(/./g, (x) => String.fromCodePoint(127397 + x.charCodeAt(0)));
+const countryName = (c) => { try { return new Intl.DisplayNames(["en-AU"], { type: "region" }).of(c); } catch (e) { return c; } };
+async function openCountryBox() {
+  if (qs("#ctryBox")) return;
+  let d = qs("#ctryBox");
+  d = document.createElement("dialog"); d.id = "ctryBox"; d.className = "ctry"; d.setAttribute("aria-labelledby", "ctryTitle");
+  d.innerHTML = `<button type="button" class="ctry-x" aria-label="Close">×</button>
+    <h2 id="ctryTitle">Confirm your country</h2>
+    <p>You're shopping <b>Zarel Fashion Australia</b> in English. We ship with Australia Post within Australia and with DHL outside Australia. Prices are in Australian dollars.</p>
+    <div class="ctry-seen" hidden></div>
+    <label for="ctrySel">Shopping from another country?</label>
+    <select id="ctrySel"></select>
+    <div class="ctry-note" aria-live="polite"></div>
+    <div class="ctry-btns"><button type="button" class="btn btn--ghost" data-stay>Stay on Australia store</button><button type="button" class="btn" data-ok>Confirm country</button></div>`;
+  document.body.appendChild(d);
+  const sel = qs("#ctrySel", d), note = qs(".ctry-note", d);
+  const show = () => {
+    note.innerHTML = sel.value === "AU"
+      ? `✓ Prices in <b>AUD $</b> · free express shipping on orders over ${money(ZAREL.freeShipOver)}.`
+      : `✓ Prices in <b>AUD $</b> · we ship with DHL. Please <a href="customer-care.html">ask Customer Care</a> for a shipping quote before you order, as checkout accepts Australian addresses only.`;
+  };
+  const fill = (codes) => { sel.innerHTML = codes.map((c) => `<option value="${c}">${flagEmoji(c)} ${countryName(c)}</option>`).join(""); };
+  let saved = ""; try { saved = localStorage.getItem(COUNTRY_KEY) || ""; } catch (e) {}
+  fill(COUNTRY_CODES); sel.value = saved || "AU"; sel.onchange = show; show();
+  const close = (code) => { try { localStorage.setItem(COUNTRY_KEY, code); } catch (e) {} d.close(); d.remove(); };
+  qs(".ctry-x", d).onclick = () => close(saved || "AU");
+  qs("[data-stay]", d).onclick = () => close("AU");
+  qs("[data-ok]", d).onclick = () => close(sel.value);
+  d.addEventListener("cancel", () => close(saved || "AU"));
+  d.showModal();
   try {
     const j = await (await fetch("/api/where", { cache: "no-store" })).json();
-    const place = [j.city || j.region, j.country].filter(Boolean).join(", ");
-    if (place) { el.textContent = "📍 Visiting from " + place; el.hidden = false; }
+    const code = /^[A-Z]{2}$/.test(j.code || "") ? j.code : "";
+    if (!code) return;
+    const seen = qs(".ctry-seen", d);
+    seen.textContent = `${flagEmoji(code)} Looks like you're visiting from ${[j.city, countryName(code)].filter(Boolean).join(", ")}.`;
+    seen.hidden = false;
+    if (!COUNTRY_CODES.includes(code)) fill(COUNTRY_CODES.concat(code));
+    sel.value = saved || code; show();
   } catch (e) {}
+}
+/* First visit to the home page only */
+function firstVisitCountry() {
+  try { if (!localStorage.getItem(COUNTRY_KEY)) openCountryBox(); } catch (e) {}
 }
 
 /* ---------- Reveal on scroll ---------- */
@@ -1107,7 +1147,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const page = document.body.dataset.page;
   if (page === "index") {
     heroSlideshow();
-    showVisitorPlace();
+    firstVisitCountry();
     renderProducts("#newGrid", pickNewIn(8));
     renderHeroArt();
     document.querySelectorAll(".cat2[data-art]").forEach((t) => { const p = findProduct(t.dataset.art); const a = t.querySelector(".cat2-art"); if (p && a) a.innerHTML = productMedia(p); });

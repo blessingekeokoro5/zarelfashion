@@ -1276,8 +1276,19 @@ h1 em, h2 em { font-style: italic; color: var(--accent-deep); }
 .pdp-vthumb { position: relative; }
 .pdp-vthumb span { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 1.2rem; text-shadow: 0 1px 6px #000; }
 
-/* Home hero: flag, language and visitor's location */
-.hs-locale { position: relative; z-index: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; padding: 8px 14px; background: #fff; border-bottom: 1px solid var(--line); color: var(--ink); font-size: .84rem; }
-.hs-locale span { display: inline-flex; align-items: center; gap: 8px; }
-.hs-locale span[hidden] { display: none; }
-.hs-locale img { display: block; width: 28px; height: 14px; }
+/* Flag in the header and the country box */
+.ni-flag { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: none; border: 0; padding: 4px; cursor: pointer; color: var(--ink); }
+.ni-flag img { display: block; width: 24px; height: 12px; }
+.ni-flag small { font-size: .62rem; letter-spacing: .08em; line-height: 1; }
+.ctry { box-sizing: border-box; width: min(460px, calc(100vw - 32px)); max-height: calc(100vh - 32px); margin: auto; border: 0; border-radius: 18px; padding: 28px 24px 24px; background: #fff; color: var(--ink); }
+.ctry::backdrop { background: rgba(30, 18, 14, .55); }
+.ctry h2 { font-size: 1.6rem; margin: 0 40px 10px 0; }
+.ctry p { font-size: .92rem; margin: 0 0 14px; }
+.ctry-x { position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: #f4ece4; color: var(--ink); font-size: 1.3rem; cursor: pointer; }
+.ctry-seen, .ctry-note { background: #f7efe6; border-radius: 10px; padding: 12px 14px; font-size: .9rem; margin-bottom: 14px; }
+.ctry-seen[hidden] { display: none; }
+.ctry label { display: block; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 6px; }
+.ctry select { width: 100%; padding: 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; background: #fff; color: var(--ink); margin-bottom: 14px; }
+.ctry-note a { text-decoration: underline; }
+.ctry-btns { display: flex; flex-direction: column; gap: 10px; }
+.ctry-btns .btn { width: 100%; justify-content: center; }
