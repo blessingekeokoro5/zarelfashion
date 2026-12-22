@@ -673,7 +673,7 @@ function renderBrandView(brand) {
   if (pills) pills.innerHTML = `<a class="pill" href="shop.html">← All designers</a><span class="pill active">${brand}</span>`;
   const list = PRODUCTS.filter((p) => p.brand === brand);
   renderProducts("#shopGrid", list);
-  const c = qs("#shopCount"); if (c) c.textContent = `${list.length} ${list.length === 1 ? "item" : "items"} by ${brand}`;
+  const c = qs("#shopCount"); if (c) c.textContent = list.length ? `${list.length} ${list.length === 1 ? "item" : "items"} by ${brand}` : `${brand} pieces are coming soon.`;
 }
 function renderTypeView(type, forCat) {
   const pills = qs("#shopPills");

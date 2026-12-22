@@ -1199,6 +1199,7 @@ const PRODUCTS = [
 /* Designer houses stocked (for "Shop the Brand") */
 const BRANDS = [
   { name: "Chrisbella", tag: "Handbags & bag sets", ph: "cat-b" },
+  { name: "Zara", tag: "Coming soon", ph: "cat-c" },
   { name: "Aurélie", tag: "Tailoring & outerwear", region: "Europe", ph: "cat-b" },
   { name: "Marlowe", tag: "Everyday luxe", region: "Europe", ph: "cat-c" },
   { name: "Vesper", tag: "Eveningwear & jewellery", region: "UK", ph: "cat-a" },
