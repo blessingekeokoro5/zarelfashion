@@ -437,6 +437,7 @@ h1 em, h2 em { font-style: italic; color: var(--accent-deep); }
 @media (max-width: 860px) { .trustbar-in { grid-template-columns: 1fr 1fr; } .trustbar-in > div:nth-child(2) { border-right: none; } .trustbar-in > div:nth-child(-n+2) { border-bottom: 1px solid var(--line); } }
 
 /* Categories */
+.cat-band { background: linear-gradient(135deg, #ffffff 0%, #fef0e6 30%, #fcd4b4 60%, #f07228 100%); padding: 76px 0; }
 .cat-grid2 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; }
 .cat2 { display: block; }
 .cat2-art { aspect-ratio: 3/4; overflow: hidden; background: var(--bg-2); border-radius: 2px; }
