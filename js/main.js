@@ -269,10 +269,13 @@ function buildFooter() {
             <h4>Shop faster with us</h4>
             <a class="ft2-chat" href="customer-care.html" onclick="if (window.zarellLiveChat) { zarellLiveChat(); return false; }">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 19.5c.8-3.3 3.4-5.2 6.5-5.2s5.7 1.9 6.5 5.2"/></svg>
-              <span><small>Talk to our team</small>Live Chat</span></a>
+              <span><small>Faster replies Mon–Fri, 9–5</small>Live Chat</span></a>
             <a class="ft2-chat" href="#" onclick="window.zarellChat && zarellChat(); return false;">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5h16v11H9l-5 4z"/></svg>
-              <span><small>Customer Care</small>AI Assistant</span></a>
+              <span><small>After hours</small>AI Assistant</span></a>
+            <a class="ft2-chat" href="customer-care.html" onclick="if (window.zarellTicket) { zarellTicket(); return false; }">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 7h16v3a2 2 0 000 4v3H4v-3a2 2 0 000-4z"/></svg>
+              <span><small>Urgent enquiries</small>Raise a Ticket</span></a>
           </div>
           <div class="ft2-col"><h4>Customer Care</h4>
             <a href="customer-care.html">Customer Care</a>
