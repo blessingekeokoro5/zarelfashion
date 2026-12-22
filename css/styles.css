@@ -601,7 +601,7 @@ h1 em, h2 em { font-style: italic; color: var(--accent-deep); }
 @media (max-width: 560px) { .cat-grid2 { grid-template-columns: repeat(2, 1fr); } }
 .cat-row { gap: 34px; }
 @media (max-width: 1180px) { .cat-row { gap: 22px; } .cat-item > a { font-size: .74rem; letter-spacing: .14em; } }
-.occasion-band { background: var(--bg-2); padding: 76px 0; margin-bottom: 84px; }
+.occasion-band { background: linear-gradient(135deg, #f6f4f2 0%, #e8e0d8 35%, #c8b8a8 65%, #4a4542 100%); padding: 76px 0; margin-bottom: 84px; }
 .occ-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
 .occ-grid a { background: #fff; border: 1px solid var(--line); padding: 26px 16px; text-align: center; font-family: var(--font-head); font-size: 1.35rem; color: var(--ink); transition: all var(--tr); position: relative; }
 .occ-grid a::after { content: "Shop →"; display: block; font-family: var(--font-body); font-size: .62rem; letter-spacing: .18em; text-transform: uppercase; color: var(--accent-deep); margin-top: 6px; }
