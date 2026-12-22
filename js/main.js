@@ -292,6 +292,7 @@ function buildFooter() {
             <a href="reviews.html">Client Reviews</a>
             <a href="work-with-us.html">Work With Us</a>
             <a href="bulk-orders.html">Bulk Orders</a>
+            <a href="gift-cards.html">Gift Cards</a>
           </div>
           <div class="ft2-col"><h4>Quick Links</h4>
             <a href="shop.html?cat=New In">New In</a>
@@ -821,7 +822,7 @@ function renderProductPage() {
         <div class="acc">
           <details open><summary>The details</summary><p>${p.desc || ""}</p>${p.brand ? `<p class="muted">From the house of ${p.brand}${(BRANDS.find((b) => b.name === p.brand) || {}).region ? ", " + BRANDS.find((b) => b.name === p.brand).region : ""}.</p>` : ""}</details>
           <details><summary>Delivery</summary><p>We ship with Australia Post within Australia and DHL outside Australia. You will be notified by email how your parcel will be delivered.</p></details>
-          <details><summary>Shipping &amp; returns</summary><p>Free express shipping within Australia on orders over ${money(ZAREL.freeShipOver)}. Changed your mind? Return unworn pieces in original, untampered packaging within 30 days. Return postage is paid by the customer.</p></details>
+          <details><summary>Shipping &amp; returns</summary><p>Free express shipping within Australia on orders over ${money(ZAREL.freeShipOver)}. Changed your mind? Return unworn pieces in original, untampered packaging within 30 days for an exchange or store credit. Return postage is paid by the customer. Faulty items are covered by Australian Consumer Law.</p></details>
           <details><summary>Need help with sizing?</summary><p>See our <a class="link-line" href="size-guide.html#${sizeGuideAnchor(p)}">size guide</a>, or chat with our team and we'll help you choose.</p></details>
         </div>
       </div>

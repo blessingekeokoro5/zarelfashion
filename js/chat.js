@@ -17,7 +17,7 @@
   let livePoll = null;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const fmt = (s) => esc(s)
-    .replace(/\[([^\]]+)\]\((product\.html\?id=[a-z0-9]+|shop\.html[^)\s]*|contact\.html|customer-care\.html|look\.html|capsule\.html|track\.html|about\.html|account\.html|hair-journal\.html|hair-wig-care\.html|services\.html|bulk-orders\.html|custom-order\.html|hair-booking\.html|gift-packaging\.html|community\.html|work-with-us\.html)\)/g, '<a href="$2">$1</a>')
+    .replace(/\[([^\]]+)\]\((product\.html\?id=[a-z0-9]+|shop\.html[^)\s]*|contact\.html|customer-care\.html|look\.html|capsule\.html|track\.html|about\.html|account\.html|hair-journal\.html|hair-wig-care\.html|services\.html|bulk-orders\.html|gift-cards\.html|custom-order\.html|hair-booking\.html|gift-packaging\.html|community\.html|work-with-us\.html)\)/g, '<a href="$2">$1</a>')
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     .replace(/\n/g, "<br>");
   let history = [];
@@ -76,7 +76,7 @@
     if (/ship|deliver|postage|how long|arrive/.test(t))
       return R(`We ship with Australia Post within Australia: free express shipping on orders over $${freeOver.toLocaleString("en-AU")}, otherwise $12. Outside Australia we ship with DHL, so please ask our team for a quote before ordering. You will be notified by email how your parcel will be delivered.`);
     if (/return|exchange|change my mind/.test(t))
-      return R("You can return unworn pieces in original, untampered packaging within 30 days. Return postage is paid by the customer. Our team will arrange it for you.", true);
+      return R("You can return unworn pieces in original, untampered packaging within 30 days for an exchange or store credit (issued as a gift card). Return postage is paid by the customer. Faulty items are covered by Australian Consumer Law. Our team will arrange it for you.", true);
     if (/(wig|braid|hair|lace|frontal)/.test(t) && /(care|wash|clean|store|storage|install|tutorial|how (do|to)|dry|detangle|maintain|blog|tips)/.test(t))
       return R("Our [Wig Care Guide](hair-wig-care.html) covers washing, drying and storage, and the [Hair & Wigs Journal](hair-journal.html) has step-by-step tutorials.");
     if (/size|sizing|fit|measure/.test(t))

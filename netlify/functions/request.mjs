@@ -8,6 +8,7 @@ const TYPES = {
   custom: { topic: "Made-to-order request", code: "MO", leadDays: 28 },
   hair: { topic: "Hair stylist booking", code: "HS", leadDays: 0 },
   partner: { topic: "Partner application", code: "PA", leadDays: 0, noDate: true },
+  giftcard: { topic: "Gift card request", code: "GC", leadDays: 0, noDate: true },
   bulk: { topic: "Bulk order enquiry", code: "BK", leadDays: 0 },
   gift: { topic: "Gift packaging request", code: "GP", leadDays: 0 },
 };
