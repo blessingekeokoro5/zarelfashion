@@ -458,7 +458,7 @@ function productCard(p) {
   return `<a class="card reveal" href="product.html?id=${p.id}">
     <div class="card-media">${badge}${save}
       <button class="wish-btn ${isWished(p.id) ? "on" : ""}" data-wish="${p.id}" aria-label="Save to wishlist" onclick="toggleWish('${p.id}', this, event)">${ICONS.heart}</button>
-      <div class="media-in">${productMedia(p)}</div>
+      <div class="media-in">${productMedia(p, undefined, true)}</div>
       <button class="quick-add" onclick="quickAdd('${p.id}', event)">Quick add +</button>
     </div>
     <div class="card-body">
@@ -811,7 +811,7 @@ function renderProductPage() {
   const sizes = (p.sizes || []).map((s, i) => `<button class="opt ${i === 0 ? "active" : ""}" onclick="pdpSetSize('${s.replace(/"/g, "&quot;")}', this)">${s}</button>`).join("");
   wrap.innerHTML = `
     <div class="pdp">
-      <div><div class="pdp-media" id="pdpMedia">${productMedia(p)}</div><div class="pdp-thumbs" id="pdpThumbs">${pdpThumbs(p, p.colours && p.colours[0])}</div></div>
+      <div><div class="pdp-media" id="pdpMedia">${productMedia(p, undefined, true)}</div><div class="pdp-thumbs" id="pdpThumbs">${pdpThumbs(p, p.colours && p.colours[0])}</div></div>
       <div>
         <div class="cat">${p.brand ? p.brand + " · " : ""}${p.cat}</div>
         <h1>${p.name}</h1>
@@ -862,7 +862,7 @@ function renderProductPage() {
 function pdpSetColour(name, btn) {
   const p = findProduct(new URLSearchParams(location.search).get("id"));
   const c = p && (p.colours || []).find((x) => x.name === name);
-  const m = qs("#pdpMedia"); if (m && p && c && (c.img || !p.img)) m.innerHTML = productMedia(p, c.hex);
+  const m = qs("#pdpMedia"); if (m && p && c && (c.img || !p.img)) m.innerHTML = productMedia(p, c.hex, true);
   const t = qs("#pdpThumbs"); if (t && p) t.innerHTML = pdpThumbs(p, c);
   pdpColour = name; pdpChangeQty(0); const l = qs("#pdpColour"); if (l) l.textContent = name; document.querySelectorAll(".opt-sw").forEach((s) => s.classList.remove("active")); btn.classList.add("active"); }
 function pdpSetSize(s, btn) { pdpSize = s;
@@ -874,10 +874,16 @@ function pdpThumbs(p, c) {
   /* Prefer colour-level imgs, then product-level imgs */
   const gallery = (c && c.imgs && c.imgs.length >= 2) ? c.imgs : (p.imgs && p.imgs.length >= 2) ? p.imgs : null;
   if (!gallery) return "";
-  return gallery.map((s, i) => `<button class="${i === 0 ? "on" : ""}" onclick="pdpShow('${s}', this)" aria-label="Photo ${i + 1} of ${gallery.length}"><img src="${s}" alt="" loading="lazy"></button>`).join("");
+  const vid = c && c.video ? `<button class="on pdp-vthumb" onclick="pdpShow('${c.video}', this)" aria-label="Video"><img src="${c.img}" alt=""><span>▶</span></button>` : "";
+  return vid + gallery.map((s, i) => `<button class="${i === 0 && !vid ? "on" : ""}" onclick="pdpShow('${s}', this)" aria-label="Photo ${i + 1} of ${gallery.length}"><img src="${s}" alt="" loading="lazy"></button>`).join("");
 }
 function pdpShow(src, btn) {
-  const im = qs("#pdpMedia img"); if (im) im.src = src;
+  const m = qs("#pdpMedia"), el = m && m.querySelector("img, video");
+  if (el) {
+    if (/\.mp4$/.test(src)) el.outerHTML = bagVideo(src, btn.querySelector("img").src, "Product video");
+    else if (el.tagName === "VIDEO") el.outerHTML = `<img class="pimg" src="${src}" alt="">`;
+    else el.src = src;
+  }
   document.querySelectorAll("#pdpThumbs button").forEach((b) => b.classList.toggle("on", b === btn));
 }
 function pdpChangeQty(d) { pdpQty = Math.min(stockFor(findProduct(new URLSearchParams(location.search).get("id")), pdpColour), Math.max(1, pdpQty + d)); qs("#pdpQty").textContent = pdpQty; }

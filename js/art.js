@@ -168,10 +168,15 @@ function productArt(p, hex) {
 }
 
 /* Media block used everywhere a product image appears */
-function productMedia(p, hex) {
+/* Short product video (a colour's `video`), shown on cards and the product page */
+function bagVideo(src, poster, label) {
+  return `<video class="pimg" src="${src}" poster="${poster}" aria-label="${label}" autoplay muted loop playsinline preload="metadata"></video>`;
+}
+function productMedia(p, hex, vid) {
   const withImg = (p.colours || []).filter((c) => c.img);
   if (withImg.length) {
     const c = withImg.find((x) => x.hex === hex) || withImg[0];
+    if (vid && c.video) return bagVideo(c.video, c.img, p.name + (c.name ? " in " + c.name : ""));
     return `<img class="pimg" src="${c.img}" alt="${p.name}${c.name ? " in " + c.name : ""}" loading="lazy">`;
   }
   if (p.img) return `<img class="pimg" src="${p.img}" alt="${p.name}" loading="lazy">`;
