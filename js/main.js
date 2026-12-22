@@ -526,6 +526,16 @@ function heroSlideshow() {
   window._heroTimer = setInterval(() => window._heroGo(i + 1), 5000);
 }
 
+/* City and country the shopper is browsing from (approximate, not saved) */
+async function showVisitorPlace() {
+  const el = qs("#visitorPlace"); if (!el) return;
+  try {
+    const j = await (await fetch("/api/where", { cache: "no-store" })).json();
+    const place = [j.city || j.region, j.country].filter(Boolean).join(", ");
+    if (place) { el.textContent = "📍 Visiting from " + place; el.hidden = false; }
+  } catch (e) {}
+}
+
 /* ---------- Reveal on scroll ---------- */
 function initReveal() {
   const els = document.querySelectorAll(".reveal:not(.in)");
@@ -1097,6 +1107,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const page = document.body.dataset.page;
   if (page === "index") {
     heroSlideshow();
+    showVisitorPlace();
     renderProducts("#newGrid", pickNewIn(8));
     renderHeroArt();
     document.querySelectorAll(".cat2[data-art]").forEach((t) => { const p = findProduct(t.dataset.art); const a = t.querySelector(".cat2-art"); if (p && a) a.innerHTML = productMedia(p); });

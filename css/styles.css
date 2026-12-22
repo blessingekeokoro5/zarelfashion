@@ -1275,3 +1275,9 @@ h1 em, h2 em { font-style: italic; color: var(--accent-deep); }
 .pdp-media video.pimg, .zoom-in video.pimg { object-fit: contain; }
 .pdp-vthumb { position: relative; }
 .pdp-vthumb span { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 1.2rem; text-shadow: 0 1px 6px #000; }
+
+/* Home hero: flag, language and visitor's location */
+.hs-locale { position: relative; z-index: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; padding: 8px 14px; background: #fff; border-bottom: 1px solid var(--line); color: var(--ink); font-size: .84rem; }
+.hs-locale span { display: inline-flex; align-items: center; gap: 8px; }
+.hs-locale span[hidden] { display: none; }
+.hs-locale img { display: block; width: 28px; height: 14px; }
