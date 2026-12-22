@@ -59,7 +59,7 @@
       </div>
       <div class="co-step"><h3><span>4</span>Payment</h3>
         <p class="co-pay-note">You'll pay on Stripe's secure payment page. Card details never touch our website.</p>
-        <div class="co-pay-icons"><span class="pay-chip">Visa</span><span class="pay-chip">Mastercard</span><span class="pay-chip">AMEX</span><span class="pay-chip">Apple&nbsp;Pay</span><span class="pay-chip">G&nbsp;Pay</span></div>
+        <div class="co-pay-icons"><span class="pay-chip">Visa</span><span class="pay-chip">Mastercard</span><span class="pay-chip">AMEX</span><span class="pay-chip">Apple&nbsp;Pay</span><span class="pay-chip">G&nbsp;Pay</span><span class="pay-chip">Zip</span><span class="pay-chip">Klarna</span><span class="pay-chip">WeChat&nbsp;Pay</span></div>
         <button class="btn btn--block co-pay" type="submit">Continue to secure payment</button>
         <p class="acct-msg" id="coMsg" hidden></p>
         <p class="co-hint">🔒 Payments processed securely by Stripe. By placing your order you agree to our <a href="policies.html#terms">Terms &amp; Conditions</a>.</p>

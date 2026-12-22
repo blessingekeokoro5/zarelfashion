@@ -1,6 +1,6 @@
 // Zarel secure checkout — Stripe payment gateway.
 //   POST /api/checkout { items:[{id,colour,size,qty}], customer:{email,name,phone}, address:{line1,line2,city,state,postcode} }
-//        → creates a Stripe Checkout Session (card, Apple Pay, Google Pay, and any other methods enabled in Stripe)
+//        → creates a Stripe Checkout Session (card, Apple Pay, Google Pay, Zip, Klarna, WeChat Pay — whatever is enabled in Stripe)
 //          and saves the order as "pending". Returns { url } to redirect to.
 //   GET  /api/checkout?session_id=…  → confirms payment with Stripe, marks the order "paid", returns the order.
 // Prices always come from js/data.js on the server. Set STRIPE_SECRET_KEY in Netlify (scope: Functions).

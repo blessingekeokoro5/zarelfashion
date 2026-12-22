@@ -66,8 +66,10 @@
       return R("Sizes are shown on each product page. Not sure between two? Tell our team your usual size and a stylist will help you choose.", true);
     if (/discount|code|promo|coupon|sale|offer/.test(t))
       return R("Zarel members get 10% off their first order. [Join free](account.html), then sign in before you check out and the 10% comes off automatically. See what's reduced in our [Sale](shop.html?cat=Sale).");
-    if (/pay|afterpay|zip|klarna|paypal|card/.test(t))
-      return R("You can pay securely by card at checkout, processed by Stripe.");
+    if (/paypal|afterpay/.test(t))
+      return R("We don't take PayPal or Afterpay. You can pay by Visa, Mastercard or Amex, Apple Pay or Google Pay, or spread the cost with Zip or Klarna. WeChat Pay is available too, all through Stripe's secure checkout.");
+    if (/pay|zip|klarna|card|wechat/.test(t))
+      return R("You can pay by Visa, Mastercard or Amex, Apple Pay or Google Pay, or spread the cost with Zip or Klarna. WeChat Pay is available too. All payments go through Stripe's secure checkout.");
     if (/account|sign ?in|log ?in|sign ?up|register/.test(t))
       return R("You can [sign in or create a free account](account.html) any time.");
     if (/what (should|to) wear|style me|outfit idea/.test(t))
