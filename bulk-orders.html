@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bulk Orders | Zarel Fashion</title>
+  <meta name="description" content="Zarel Fashion | Bulk orders across our categories: clothing, occasion wear, bags, footwear, accessories and hair.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@500&family=Cormorant+Garamond:wght@400;500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Zarel Fashion">
+  <meta property="og:title" content="Bulk Orders | Zarel Fashion">
+  <meta property="og:description" content="Zarel Fashion | Bulk orders across our categories: clothing, occasion wear, bags, footwear, accessories and hair.">
+  <meta property="og:image" content="https://zarelfashion.com/assets/banners/gift-packaging.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#211d1a">
+  <link rel="icon" href="/assets/favicon.svg">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="request">
+  <div id="site-header"></div>
+
+  <section class="page-banner">
+    <div class="container">
+      <div class="crumb"><a href="index.html">Home</a> / Bulk orders</div>
+      <h1>Bulk orders</h1>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="req-hero">
+        <figure><img src="assets/banners/gift-packaging.jpg" alt="Zarel Fashion carrier bags and boxes for dresses, shoes, bags and wigs" width="1600" height="1067"></figure>
+        <div class="req-guide"><h3>How it works</h3><ol><li>Choose a category and tell us the items and quantity.</li><li>We reply by email with availability, price, shipping fee and timing.</li><li>You approve the details before anything is ordered.</li></ol></div>
+      </div>
+      <div class="ticket-wrap">
+        <div class="req-guide"><h3>What you can order in bulk</h3><ul><li>Women</li><li>Men</li><li>Dresses</li><li>Wedding &amp; Asoebi</li><li>Bubu Gowns</li><li>Bags</li><li>Slides</li><li>Shoes</li><li>Sunglasses</li><li>Jewellery</li><li>Hair &amp; Wigs</li></ul><p>Bulk orders are for items in our categories only.</p></div>
+        <div class="form-card">
+          <form id="requestForm" data-type="bulk">
+            <p hidden><label>Leave this empty <input name="bot-field"></label></p>
+            <div class="field"><label>Name</label><input name="Name" type="text" required autocomplete="name"></div>
+            <div class="field"><label>Business or group name <span class="muted">(optional)</span></label><input name="Business or group" type="text" autocomplete="organization"></div>
+            <div class="field"><label>Email</label><input name="Email" type="email" required autocomplete="email"></div>
+            <div class="field"><label>Phone <span class="muted">(optional)</span></label><input name="Phone" type="tel" autocomplete="tel"></div>
+            <div class="field"><label>Category</label><select name="Category" required><option value="">Please choose</option><option value="Women">Women</option><option value="Men">Men</option><option value="Dresses">Dresses</option><option value="Wedding and Asoebi">Wedding &amp; Asoebi</option><option value="Bubu gowns">Bubu Gowns</option><option value="Bags">Bags</option><option value="Slides">Slides</option><option value="Shoes">Shoes</option><option value="Sunglasses">Sunglasses</option><option value="Jewellery">Jewellery</option><option value="Hair and wigs">Hair &amp; Wigs</option></select></div>
+            <div class="field"><label>Items, sizes and colours</label><textarea name="Items, sizes and colours" style="min-height:100px" required></textarea></div>
+            <div class="field"><label>Quantity</label><input name="Quantity" type="number" required min="2"></div>
+            <div class="field"><label>Date needed</label><input name="Date needed" type="date" required data-lead="1"></div>
+            <div class="field"><label>Delivery city and country</label><input name="Delivery city and country" type="text" required></div>
+            <div class="field"><label>Anything else <span class="muted">(optional)</span></label><textarea name="Anything else" style="min-height:100px"></textarea></div>
+            <p class="muted" style="font-size:.82rem">We use these details only to handle your request. See our <a href="policies.html#privacy">Privacy Policy</a>.</p>
+            <button type="submit" class="btn btn--block">Send my bulk order enquiry</button>
+            <div class="ticket-ok" id="requestMsg" role="status" hidden></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="site-footer"></div>
+  <script src="js/data.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/chat.js"></script>
+  <script src="js/request.js"></script>
+</body>
+</html>

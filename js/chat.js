@@ -17,7 +17,7 @@
   let livePoll = null;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const fmt = (s) => esc(s)
-    .replace(/\[([^\]]+)\]\((product\.html\?id=[a-z0-9]+|shop\.html[^)\s]*|contact\.html|customer-care\.html|look\.html|capsule\.html|track\.html|about\.html|account\.html|hair-journal\.html|hair-wig-care\.html|services\.html|custom-order\.html|hair-booking\.html|gift-packaging\.html|community\.html|work-with-us\.html)\)/g, '<a href="$2">$1</a>')
+    .replace(/\[([^\]]+)\]\((product\.html\?id=[a-z0-9]+|shop\.html[^)\s]*|contact\.html|customer-care\.html|look\.html|capsule\.html|track\.html|about\.html|account\.html|hair-journal\.html|hair-wig-care\.html|services\.html|bulk-orders\.html|custom-order\.html|hair-booking\.html|gift-packaging\.html|community\.html|work-with-us\.html)\)/g, '<a href="$2">$1</a>')
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     .replace(/\n/g, "<br>");
   let history = [];
@@ -66,7 +66,8 @@
       return R("We recommend braided wigs and non-braided wigs such as human hair. Browse our [braided styles](shop.html?cat=Hair+%26+Wigs), or raise a ticket to ask about human hair.");
     if (/track|where.*order|order status/.test(t) && !/cancel|refund|damaged|wrong/.test(t))
       return R("You can check your order any time on our [Track Order page](track.html) with your order number (it starts with ZFH-11020) and email. Need more help? Our team is here.", true);
-    if (/my order|order number|delay|late|cancel|refund|damaged|faulty|wrong (item|size)|complain|charged|payment (failed|issue)|custom|alter|wholesale/.test(t))
+    if (/bulk|wholesale/.test(t)) return R("You can enquire about bulk orders in our categories on the [Bulk Orders page](bulk-orders.html).");
+    if (/my order|order number|delay|late|cancel|refund|damaged|faulty|wrong (item|size)|complain|charged|payment (failed|issue)|custom|alter/.test(t))
       return R("Our Customer Care team will look after this for you personally.", true);
     if (/human|person|agent|someone|real|call|talk to|live chat|ticket/.test(t))
       return R("Of course, let me connect you with our team.", true);

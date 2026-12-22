@@ -288,7 +288,7 @@ function buildFooter() {
             <a href="community.html#podcasts-events">Podcasts &amp; Events</a>
             <a href="reviews.html">Client Reviews</a>
             <a href="work-with-us.html">Work With Us</a>
-            <a href="customer-care.html">Stockists &amp; Wholesale</a>
+            <a href="bulk-orders.html">Bulk Orders</a>
           </div>
           <div class="ft2-col"><h4>Quick Links</h4>
             <a href="shop.html?cat=New In">New In</a>
