@@ -279,19 +279,15 @@ function buildFooter() {
             <a class="ft2-chat" href="#" onclick="window.zarellChat && zarellChat(); return false;">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5h16v11H9l-5 4z"/></svg>
               <span><small>Replies instantly</small>AI Assistant</span></a>
-            <a class="ft2-chat" href="customer-care.html" onclick="if (window.zarellTicket) { zarellTicket(); return false; }">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 7h16v3a2 2 0 000 4v3H4v-3a2 2 0 000-4z"/></svg>
-              <span><small>Urgent enquiries</small>Raise a Ticket</span></a>
           </div>
           <div class="ft2-col"><h4><button type="button" class="ft2-toggle" aria-expanded="false">Customer Care</button></h4>
-            <a href="customer-care.html">Customer Care</a>
-            <a href="#" onclick="window.zarellTicket && zarellTicket(); return false;">Raise a Ticket</a>
             <a href="track.html">Track Order</a>
             <a href="policies.html#shipping">Shipping Info</a>
             <a href="customer-care.html#returns">Returns</a>
           </div>
           <div class="ft2-col"><h4><button type="button" class="ft2-toggle" aria-expanded="false">Company</button></h4>
             <a href="about.html">About Zarel</a>
+            <a href="#" onclick="window.zarellTicket && zarellTicket(); return false;">Raise a Ticket</a>
             <a href="services.html">Services</a>
             <a href="community.html">Our Newsletter</a>
             <a href="community.html#podcasts-events">Podcasts &amp; Events</a>
