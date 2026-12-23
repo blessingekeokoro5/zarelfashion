@@ -262,6 +262,7 @@
       <button data-v="today" class="on"><span class="ic">⌂</span><span class="lbl">Today</span></button>
       <button data-v="chats"><span class="ic">💬</span><span class="lbl">Live chats</span><span class="badge" id="bChats" hidden></span></button>
       <button data-v="tickets"><span class="ic">✉</span><span class="lbl">Tickets</span><span class="badge" id="bTickets" hidden></span></button>
+      <button data-v="emails"><span class="ic">📧</span><span class="lbl">Emails</span><span class="badge" id="bEmails" hidden></span></button>
       <button data-v="orders"><span class="ic">📦</span><span class="lbl">Orders</span><span class="badge" id="bOrders" hidden></span></button>
       <button data-v="customers"><span class="ic">👤</span><span class="lbl">Customers</span></button>
       <button data-v="rewards"><span class="ic">🎁</span><span class="lbl">Rewards</span><span class="badge" id="bRewards" hidden></span></button>
@@ -282,6 +283,12 @@
           <div id="tkList"><div class="empty">Loading…</div></div></aside>
         <div class="pane" id="tkPane"><div class="placeholder"><b>No ticket selected</b>Tickets raised on the website and from live chats appear here.</div></div>
       </section>
+
+      <section class="view" id="v-emails" hidden><div class="wrap"><div class="bar"><h1>Email inbox</h1><button class="btn line sm" id="emRefresh">↻ Refresh</button></div>
+        <div class="setup" id="emProblem" hidden><b>Emails can't be read</b>The RESEND_API_KEY in Netlify only has sending access. Replace it with a full access key from the Zarel Resend account.</div>
+        <div class="card" style="padding:14px 18px;margin-bottom:16px;display:flex;gap:14px;align-items:center"><button class="switch" id="emAuto" role="switch" aria-checked="false" aria-label="Automatic email replies"></button><div><b style="font-weight:500">Automatic replies <span id="emAutoTxt"></span></b><p class="note">Answers simple questions about delivery, tracking, membership, sizing, custom orders, hair bookings, gifts and payment. Orders, returns, complaints and anything unclear wait here for you.</p></div></div>
+        <div class="pills" id="emFilter"></div>
+        <div class="card" id="emList"><p class="empty">Loading…</p></div></div></section>
 
       <section class="view" id="v-orders" hidden><div class="wrap"><div class="bar"><h1>Orders</h1><input class="inp" id="ordSearch" placeholder="Order number, name or email"></div>
         <div class="pills" id="ordFilter"><button data-f="tosend" class="on">To send</button><button data-f="shipped">Shipped</button><button data-f="all">All</button></div>
@@ -417,10 +424,11 @@
   function go(v) {
     view = v; location.hash = v === "today" ? "" : v;
     $$("#side button").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
-    ["today", "chats", "tickets", "orders", "customers", "rewards", "replies"].forEach((k) => ($("#v-" + k).hidden = k !== v));
+    ["today", "chats", "tickets", "emails", "orders", "customers", "rewards", "replies"].forEach((k) => ($("#v-" + k).hidden = k !== v));
     if (v === "today") loadToday();
     if (v === "chats") { loadChats(); if (selChat) pollChat(); }
     if (v === "tickets") loadTickets();
+    if (v === "emails") loadEmails();
     if (v === "orders") loadOrders();
     if (v === "rewards") loadRewards();
     if (v === "replies") drawTemplates();
@@ -448,7 +456,7 @@
     if (!o.hasPassword) setup.push(`<li>Add <b>AGENT_PASSWORD</b> in Netlify so you can sign in with ${esc(o.deskEmail)} once the site is public.</li>`);
     if (!o.twoStep) setup.push(`<li>Turn on <a href="#" id="go2fa">two-step sign-in</a> to keep the desk safe.</li>`);
     $("#todayBody").innerHTML = (setup.length ? `<div class="setup"><b>Finish setting up</b><ul>${setup.join("")}</ul></div>` : "") +
-      `<div class="stats">${stat(o.ticketsOpen, "Tickets waiting", "tickets", o.ticketsOpen)}${stat(unread, "Unread chat messages", "chats", unread)}${stat(longest ? waitText(longest) : "—", "Longest chat wait", "chats", longest && Date.now() - longest > 300000)}${stat(o.ordersToSend, "Orders to send", "orders", o.ordersToSend)}
+      `<div class="stats">${stat(o.ticketsOpen, "Tickets waiting", "tickets", o.ticketsOpen)}${stat(o.emailsOpen || 0, "Emails to answer", "emails", o.emailsOpen)}${stat(unread, "Unread chat messages", "chats", unread)}${stat(longest ? waitText(longest) : "—", "Longest chat wait", "chats", longest && Date.now() - longest > 300000)}${stat(o.ordersToSend, "Orders to send", "orders", o.ordersToSend)}
         ${stat(o.followUpsDue, "Follow-ups due", "tickets:followup", o.followUpsDue)}${stat(o.ordersToday, "Orders in 24 hours", "orders:all")}${stat(money(o.salesWeek), "Sales this week", "orders:all")}${stat(o.ratingAvg ? o.ratingAvg.toFixed(1) + " ★" : "—", o.ratingCount ? `Chat rating · ${o.ratingCount} this week` : "Chat rating", "chats")}</div>
       <div class="grid2">
         <div class="card"><h2>Tickets waiting for a reply<button data-go="tickets">Open tickets →</button></h2>${o.recentTickets.length ? o.recentTickets.map((t) => `<button class="row" data-tk="${esc(t.ticket)}"><div class="m1"><b>${esc(t.name)}</b> · ${esc(t.topic || "General")}<p>${esc(t.message)}</p></div><span class="wait ${Date.now() - t.created < 12 * 3600e3 ? "soft" : ""}">${waitText(t.created)}</span></button>`).join("") : `<p class="empty">All caught up ✓</p>`}</div>
@@ -466,7 +474,7 @@
   function badges(o) {
     const set = (id, n) => { const b = $(id); b.hidden = !n; b.textContent = n; };
     set("#bChats", convs.filter((c) => c.unread && c.id !== selChat).length);
-    if (o) { set("#bTickets", o.ticketsOpen); set("#bOrders", o.ordersToSend); }
+    if (o) { set("#bTickets", o.ticketsOpen); set("#bEmails", o.emailsOpen); set("#bOrders", o.ordersToSend); }
     else { set("#bTickets", tickets.filter((t) => t.status === "open").length); }
   }
 
@@ -730,6 +738,44 @@
       catch (err) { $("#emErr").textContent = failMsg(err); b.disabled = false; } };
   }
 
+  /* ---------- EMAIL INBOX ---------- */
+  let emails = [], emFilter = "open", emAuto = true;
+  async function loadEmails() {
+    let r; try { r = await desk("inbox"); } catch (e) { $("#emList").innerHTML = `<p class="empty">Couldn't load emails. Tap Refresh to try again.</p>`; return; }
+    emails = r.emails || []; emAuto = r.auto; $("#emProblem").hidden = !r.problem; drawEmails();
+  }
+  function drawEmails() {
+    const sw = $("#emAuto"); sw.classList.toggle("on", emAuto); sw.setAttribute("aria-checked", emAuto); $("#emAutoTxt").textContent = emAuto ? "are on" : "are off";
+    const F = { open: ["Needs a reply", (m) => !m.done], auto: ["Answered automatically", (m) => !!m.auto], done: ["Done", (m) => m.done], all: ["All", () => true] };
+    const n = emails.filter(F.open[1]).length, b = $("#bEmails"); b.hidden = !n; b.textContent = n;
+    $("#emFilter").innerHTML = Object.entries(F).map(([k, f]) => `<button data-f="${k}" class="${emFilter === k ? "on" : ""}">${f[0]} ${emails.filter(f[1]).length}</button>`).join("");
+    $$("#emFilter button").forEach((x) => (x.onclick = () => { emFilter = x.dataset.f; drawEmails(); }));
+    const list = emails.filter(F[emFilter][1]);
+    $("#emList").innerHTML = list.length ? list.map((m) => `<button class="row" data-k="${esc(m.key)}"><div class="m1"><b>${esc(m.subject)}</b><p>${esc(m.from)} · ${esc(m.text)}</p></div>${m.attachments ? `<span class="t">📎 ${m.attachments}</span>` : ""}<span class="st ${m.done ? "replied" : "open"}">${m.done ? (m.auto ? "Auto" : "Done") : "Waiting"}</span><span class="t">${ago(m.t)}</span></button>`).join("")
+      : `<p class="empty">${emails.length ? "Nothing here ✓" : "No emails yet. Customer emails appear here once forwarding is switched on."}</p>`;
+    $$("#emList [data-k]").forEach((x) => (x.onclick = () => openEmail(x.dataset.k)));
+  }
+  $("#emRefresh").onclick = loadEmails;
+  $("#emAuto").onclick = async () => { try { emAuto = (await desk("inbox-auto", { on: !emAuto })).auto; drawEmails(); toast("Automatic replies are " + (emAuto ? "on." : "off.")); } catch (e) { toast(failMsg(e)); } };
+  function openEmail(key) {
+    const e = emails.find((x) => x.key === key); if (!e) return;
+    const name = ((e.from.match(/^\s*"?([^"<]+?)"?\s*</) || [])[1] || "").trim();
+    const upd = (r) => { emails = emails.map((x) => (x.key === key ? r.email : x)); drawEmails(); };
+    const m = modal(e.subject, `<p class="note">${esc(e.from)} · ${date(e.t)}${e.attachments ? ` · 📎 ${e.attachments} (open it in your Hotmail inbox)` : ""}</p><p class="note" style="margin:4px 0 12px">${esc(e.outcome || "")}${e.ticket ? " · Ticket " + esc(e.ticket) : ""}</p>
+      <div style="white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg2);padding:14px;font-size:.95rem;line-height:1.5;max-height:34vh;overflow:auto">${esc(e.text)}</div>
+      ${(e.replies || []).map((r) => `<div class="hist"><small>${r.auto ? "Automatic reply" : "Your reply"} · ${date(r.t)}</small><div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(r.text)}</div></div>`).join("")}
+      <label class="field" style="margin-top:14px"><span>Your reply</span><textarea id="emText" rows="6"></textarea></label>
+      <div class="acts"><button class="btn" id="emSend">Send reply</button><button class="btn line" id="emSug">✨ Suggest a reply</button>${e.ticket ? "" : `<button class="btn line" id="emTk">＋ Make a ticket</button>`}<button class="btn line" id="emDone">${e.done ? "Mark as waiting" : "Mark as done"}</button></div><div class="err" id="emE"></div>`);
+    const err = (x) => ($("#emE", m).textContent = failMsg(x));
+    $("#emSend", m).onclick = async (v) => { const t = $("#emText", m).value.trim(); if (!t) return ($("#emE", m).textContent = "Type your reply first."); v.target.disabled = true;
+      try { upd(await desk("inbox-reply", { key, text: t })); closeModal(); toast("Reply sent to " + e.email + "."); } catch (x) { err(x); v.target.disabled = false; } };
+    $("#emSug", m).onclick = async (v) => { v.target.disabled = true; try { $("#emText", m).value = (await desk("suggest", { context: `Email subject: ${e.subject}\n\n${e.text}` })).reply; } catch (x) { err(x); } v.target.disabled = false; };
+    $("#emDone", m).onclick = async () => { try { upd(await desk("inbox-update", { key, done: !e.done })); closeModal(); } catch (x) { err(x); } };
+    if ($("#emTk", m)) $("#emTk", m).onclick = async (v) => { v.target.disabled = true;
+      try { const { ticket } = await desk("ticket-create", { name: name || e.email.split("@")[0], email: e.email, topic: "Email", message: `${e.subject}\n\n${e.text}`, source: "email" });
+        upd(await desk("inbox-update", { key, ticket: ticket.ticket, done: true })); closeModal(); toast("Ticket " + ticket.ticket + " created."); } catch (x) { err(x); v.target.disabled = false; } };
+  }
+
   /* ---------- CUSTOMERS ---------- */
   $("#custForm").onsubmit = (e) => { e.preventDefault(); loadCustomer($("#custEmail").value.trim()); };
   async function loadCustomer(email) {
@@ -815,7 +861,7 @@
   /* ---------- EXPORT ---------- */
   function exportModal() {
     const m = modal("Export records", `<p class="note" style="margin-bottom:14px">Download a spreadsheet (CSV) that opens in Excel, Numbers or Google Sheets.</p>
-      <div class="acts">${[["tickets", "Tickets"], ["orders", "Orders"], ["chats", "Live chats"], ["customers", "Customers"], ["rewards", "Rewards"]].map(([k, l]) => `<button class="btn line" data-k="${k}">⬇ ${l}</button>`).join("")}</div>`);
+      <div class="acts">${[["tickets", "Tickets"], ["orders", "Orders"], ["emails", "Emails"], ["chats", "Live chats"], ["customers", "Customers"], ["rewards", "Rewards"]].map(([k, l]) => `<button class="btn line" data-k="${k}">⬇ ${l}</button>`).join("")}</div>`);
     $$("[data-k]", m).forEach((b) => (b.onclick = async () => {
       b.disabled = true;
       try { const { rows } = await desk("export", { kind: b.dataset.k });
@@ -879,7 +925,7 @@
     await Promise.all([loadTemplates(), loadChats()]);
     const h = location.hash.slice(1);
     if (/^[a-z0-9]{9}-[a-f0-9]{8}$/.test(h)) { go("chats"); openChat(h); }
-    else if (["chats", "tickets", "orders", "customers", "rewards", "replies"].includes(h)) go(h);
+    else if (["chats", "tickets", "emails", "orders", "customers", "rewards", "replies"].includes(h)) go(h);
     else go("today");
     desk("overview").then(badges).catch(() => {});
     if (h !== "rewards") loadRewards();

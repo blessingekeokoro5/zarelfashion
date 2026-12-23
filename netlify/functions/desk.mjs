@@ -3,6 +3,7 @@
 //   Everything else needs "Authorization: Bearer <token>":
 //   overview · tickets · ticket · ticket-update · ticket-reply · ticket-create · customer · templates · templates-save
 //   rewards · reward-update · reward-log · reward-gift · reward-gift-update (Engage. Get Noticed. Get Gifted.)
+//   inbox · inbox-update · inbox-reply · inbox-auto (customer emails, see email-in.mjs)
 //   email · suggest · export · 2fa-status · 2fa-setup · 2fa-confirm · 2fa-off
 import { getStore } from "@netlify/blobs";
 import Anthropic from "@anthropic-ai/sdk";
@@ -10,6 +11,7 @@ import { randomInt } from "node:crypto";
 import { deskStore, agentOk, issueToken, checkLogin, getTotp, newTotpSecret, totpOk, deskEmail, newResetCode, resetPassword } from "../lib/desk-auth.mjs";
 import { store as accountsStore, emailKey } from "../lib/session.mjs";
 import { sendMail, layout, esc, CARE_EMAIL, mailReady } from "../lib/mail.mjs";
+import { inboxStore, allMail, autoOn } from "../lib/inbox.mjs";
 import { STATUS_LABEL } from "../lib/orders.mjs";
 
 const json = (d, status = 200) => Response.json(d, { status, headers: { "cache-control": "no-store" } });
@@ -110,12 +112,13 @@ export default async (req, context) => {
 
     switch (b.action) {
       case "overview": {
-        const [tk, orders, chats] = await Promise.all([allTickets(), allOrders(), allChats(ls, 60)]);
+        const [tk, orders, chats, mail] = await Promise.all([allTickets(), allOrders(), allChats(ls, 60), allMail()]);
         const open = tk.filter((t) => t.status === "open");
         const dayAgo = Date.now() - 86400_000, weekAgo = Date.now() - 7 * 86400_000;
         const ratings = chats.filter((c) => c.rating && c.rating.t > weekAgo).map((c) => c.rating.stars);
         const p = await ls.get("presence/agent", { type: "json" });
         return json({
+          emailsOpen: mail.filter((m) => !m.done).length,
           ticketsOpen: open.length,
           ticketsOldest: open.length ? Math.min(...open.map((t) => t.created)) : null,
           followUpsDue: tk.filter((t) => t.status !== "closed" && t.followUp && t.followUp <= new Date().toISOString().slice(0, 10)).length,
@@ -178,6 +181,24 @@ export default async (req, context) => {
           chats: chats.filter((c) => String(c.email).toLowerCase() === email),
           orders: uo.sort((a, c) => c.created - a.created) });
       }
+      case "inbox": return json({ emails: await allMail(), auto: await autoOn(ls), problem: !!(await ls.get("config/email-problem")) });
+      case "inbox-auto": { await ls.setJSON("config/email-auto", { on: b.on === true, t: Date.now() }); return json({ auto: b.on === true }); }
+      case "inbox-update": case "inbox-reply": {
+        const s = inboxStore(), k = clean(b.key, 80); if (!k.startsWith("mail/")) return json({ error: "not_found" }, 404);
+        const m = await s.get(k, { type: "json" }); if (!m) return json({ error: "not_found" }, 404);
+        if (b.action === "inbox-update") { if (b.done !== undefined) m.done = b.done === true; if (b.ticket) m.ticket = clean(b.ticket, 30); }
+        else {
+          const text = clean(b.text, 6000); if (!text) return json({ error: "empty" }, 400);
+          if (!mailReady()) return json({ error: "mail_not_configured" }, 503);
+          const r = await sendMail({ to: m.email, replyTo: CARE_EMAIL(), subject: /^re:/i.test(m.subject) ? m.subject : "Re: " + m.subject,
+            html: layout("Zarel Customer Care", `<p style="font-size:14px;line-height:1.6">${para(text)}</p><p style="font-size:14px;line-height:1.6">Warm regards,<br>Zarel Customer Care</p>
+              <p style="font-size:12px;color:#8f8a85;border-left:3px solid #ebe7e3;padding-left:12px;margin-top:22px">Your message:<br>${para(m.text.slice(0, 2000))}</p>`),
+            headers: m.messageId ? { "In-Reply-To": m.messageId, References: m.messageId } : undefined });
+          if (!r.ok) return json({ error: "mail_failed" }, 502);
+          m.replies = [...(m.replies || []), { t: Date.now(), text }]; m.done = true; m.outcome = "Answered by your team";
+        }
+        await s.setJSON(k, m); return json({ email: { ...m, key: k } });
+      }
       case "templates": return json({ templates: (await ls.get("config/templates", { type: "json" })) || DEFAULT_TEMPLATES });
       case "templates-save": {
         const list = (Array.isArray(b.templates) ? b.templates : []).map((x) => [clean(x && x[0], 60), clean(x && x[1], 1500)]).filter((x) => x[1]).slice(0, 60);
@@ -239,6 +260,7 @@ export default async (req, context) => {
         if (kind === "tickets") return json({ rows: (await allTickets()).map((t) => ({ ticket: t.ticket, created: new Date(t.created).toISOString(), status: t.status, name: t.name, email: t.email, order: t.order, topic: t.topic, message: t.message, replies: (t.replies || []).length, notes: t.notes || "" })) });
         if (kind === "orders") return json({ rows: (await allOrders()).map((o) => ({ order: o.orderNo, created: new Date(o.created).toISOString(), status: STATUS_LABEL[o.status] || o.status, name: o.name, email: o.email, phone: o.phone || "", items: (o.items || []).map((i) => `${i.qty} x ${i.name}${i.opts ? " (" + i.opts + ")" : ""}`).join("; "), subtotal: o.subtotal, shipping: o.shipping, total: o.total, city: o.address ? `${o.address.city} ${o.address.state} ${o.address.postcode}` : "", tracking: o.tracking ? `${o.tracking.carrier} ${o.tracking.number}` : "" })) });
         if (kind === "rewards") return json({ rows: (await allSubs()).map((r) => ({ contact: r.contact, joined: new Date(r.joined).toISOString(), progress: r.stage, handle: r.handle || "", activities: r.log.length, may_feature: r.consent ? "yes" : "no", gifts: r.gifts.map((g) => `${g.item}${g.occasion ? " (" + g.occasion + ")" : ""} - ${g.sent ? "sent " + new Date(g.sent).toISOString().slice(0, 10) : "to send"}`).join("; "), notes: r.notes || "" })) });
+        if (kind === "emails") return json({ rows: (await allMail(500)).map((m) => ({ received: new Date(m.t).toISOString(), from: m.from, email: m.email, subject: m.subject, done: m.done ? "yes" : "no", outcome: m.outcome, message: m.text })) });
         if (kind === "chats") return json({ rows: (await allChats(ls, 500)).map((c) => ({ chat: c.id, started: new Date(c.created).toISOString(), name: c.name, email: c.email, closed: c.closed ? "yes" : "no", rating: c.rating ? c.rating.stars : "", comment: c.rating ? c.rating.comment : "" })) });
         if (kind === "customers") {
           const map = new Map();
