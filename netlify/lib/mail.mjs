@@ -1,4 +1,4 @@
-// Email sending via Resend (https://resend.com), Zarel-only account. Sends from care@mail.zarelfashion.com (override with MAIL_FROM); replies go to CARE_EMAIL.
+// Email sending via Resend (https://resend.com), Zarel-only account. Sends from noreply@mail.zarelfashion.com (override with MAIL_FROM); replies go to CARE_EMAIL.
 // Without a verified domain, Resend's test sender (onboarding@resend.dev) can only email the Resend account's own address.
 export const CARE_EMAIL = () => Netlify.env.get("CARE_EMAIL") || "zarelfashion@hotmail.com";
 export const mailReady = () => !!Netlify.env.get("RESEND_API_KEY");
@@ -8,11 +8,11 @@ export { esc };
 export async function sendMail({ to, subject, html, replyTo, attachments, headers, idempotencyKey }) {
   const key = Netlify.env.get("RESEND_API_KEY");
   if (!key) return { ok: false, error: "mail_not_configured" };
-  const from = Netlify.env.get("MAIL_FROM") || "Zarel Fashion <care@mail.zarelfashion.com>";
+  const from = Netlify.env.get("MAIL_FROM") || "Zarel Fashion <noreply@mail.zarelfashion.com>";
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}) },
-    body: JSON.stringify({ from, to: Array.isArray(to) ? to : [to], subject, html, ...(replyTo ? { reply_to: replyTo } : {}), ...(attachments && attachments.length ? { attachments } : {}), ...(headers ? { headers } : {}) }),
+    body: JSON.stringify({ from, to: Array.isArray(to) ? to : [to], subject, html, reply_to: replyTo || CARE_EMAIL(), ...(attachments && attachments.length ? { attachments } : {}), ...(headers ? { headers } : {}) }),
   });
   if (!r.ok) { console.error("Resend error", r.status, await r.text().catch(() => "")); return { ok: false, error: "mail_failed" }; }
   return { ok: true };
