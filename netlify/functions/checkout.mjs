@@ -10,7 +10,8 @@ import { hasPaidOrder, MEMBER_FIRST_ORDER_RATE, saveOrder, refreshOrder, newOrde
 import { sendMail, layout, esc, CARE_EMAIL, mailReady } from "../lib/mail.mjs";
 
 const { PRODUCTS, ZAREL } = catalog;
-const SHIP_FEE = 12;
+const SHIP_STANDARD = 8;
+const SHIP_EXPRESS = 12;
 const STATES = ["ACT", "NSW", "NT", "QLD", "SA", "TAS", "VIC", "WA"];
 const clean = (s, n) => String(s ?? "").trim().slice(0, n);
 const json = (d, status = 200) => Response.json(d, { status, headers: { "cache-control": "no-store" } });
@@ -82,7 +83,9 @@ export default async (req) => {
   if (memberOffer) for (const l of lines) { l.fullPrice = l.price; l.price = Math.round(l.price * (1 - MEMBER_FIRST_ORDER_RATE) * 100) / 100; }
   const fullSubtotal = lines.reduce((n, l) => n + (l.fullPrice || l.price) * l.qty, 0);
   const subtotal = lines.reduce((n, l) => n + l.price * l.qty, 0);
-  const shipping = subtotal >= ((ZAREL && ZAREL.freeShipOver) || 2500) ? 0 : SHIP_FEE;
+  const shipMethod = clean(b.shipMethod, 10) === "standard" ? "standard" : "express";
+  const shipRate = shipMethod === "standard" ? SHIP_STANDARD : SHIP_EXPRESS;
+  const shipping = subtotal >= ((ZAREL && ZAREL.freeShipOver) || 2500) ? 0 : shipRate;
   const orderNo = await newOrderNo(s);
   const origin = url.origin;
 
@@ -113,7 +116,8 @@ export default async (req) => {
   f.set("payment_intent_data[shipping][address][postal_code]", address.postcode);
   f.set("payment_intent_data[shipping][address][country]", "AU");
   f.set("shipping_options[0][shipping_rate_data][type]", "fixed_amount");
-  f.set("shipping_options[0][shipping_rate_data][display_name]", shipping ? "Express shipping (Australia)" : "Free express shipping (Australia)");
+  const shipLabel = shipMethod === "standard" ? "Standard shipping" : "Express shipping";
+  f.set("shipping_options[0][shipping_rate_data][display_name]", shipping ? `${shipLabel} (Australia)` : `Free ${shipLabel.toLowerCase()} (Australia)`);
   f.set("shipping_options[0][shipping_rate_data][fixed_amount][amount]", String(shipping * 100));
   f.set("shipping_options[0][shipping_rate_data][fixed_amount][currency]", "aud");
   lines.forEach((l, i) => {
@@ -139,7 +143,7 @@ export default async (req) => {
     if (!r.ok || !sess.url) { console.error("Stripe error", sess && sess.error && sess.error.message); return json({ error: "stripe_error" }, 502); }
     const returnCode = newReturnCode(orderNo);
     await saveOrder({ key: `${Date.now().toString(36)}-${sess.id.slice(-10)}`, sessionId: sess.id, orderNo, returnCode, status: "pending", created: Date.now(),
-      email: customer.email, name: customer.name, phone: customer.phone, address, items: lines, subtotal, shipping, total: subtotal + shipping,
+      email: customer.email, name: customer.name, phone: customer.phone, address, items: lines, subtotal, shipping, shipMethod, total: subtotal + shipping,
       signedIn: !!ek, memberOffer, discount: Math.round((fullSubtotal - subtotal) * 100) / 100 }, s);
     return json({ url: sess.url, orderNo });
   } catch (e) {

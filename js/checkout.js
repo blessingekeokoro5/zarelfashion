@@ -5,13 +5,20 @@
   const app = document.getElementById("coApp");
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const STATES = ["ACT", "NSW", "NT", "QLD", "SA", "TAS", "VIC", "WA"];
-  const SHIP_FEE = 12;
+  const SHIP_STANDARD = 8;
+  const SHIP_EXPRESS = 12;
+  let chosenShip = "express";
+
+  function shipFee(sub) {
+    if (sub >= ZAREL.freeShipOver) return 0;
+    return chosenShip === "standard" ? SHIP_STANDARD : SHIP_EXPRESS;
+  }
 
   function summary(cart, member) {
     const full = cart.reduce((n, i) => n + payFor(i.price) * i.qty, 0);
     const off = member ? Math.round(full * 10) / 100 : 0;
     const sub = full - off;
-    const ship = sub >= ZAREL.freeShipOver ? 0 : SHIP_FEE;
+    const ship = shipFee(sub);
     const items = cart.map((i) => { const p = findProduct(i.id); const c = p && (p.colours || []).find((x) => x.name === i.colour);
       return `<div class="co-item"><div class="co-thumb">${p ? productMedia(p, c && c.hex) : ""}<span>${i.qty}</span></div>
         <div><b>${esc(i.name)}</b><small>${esc([i.colour, i.size].filter(Boolean).join(" · "))}</small></div><span>${money(payFor(i.price) * i.qty)}</span></div>`; }).join("");
@@ -19,9 +26,9 @@
       <h3>Order summary</h3>${items}
       <div class="summary-row"><span>Subtotal</span><span>${money(full)}</span></div>
       ${member ? `<div class="summary-row" style="color:#2e8b57"><span>Member welcome offer (10%)</span><span>−${money(off)}</span></div>` : ""}
-      <div class="summary-row"><span>Shipping</span><span>${ship ? money(ship) : "Free"}</span></div>
-      ${ship ? `<p class="co-hint">Add ${money(ZAREL.freeShipOver - sub)} more for free express shipping.</p>` : ""}
-      <div class="summary-row total"><span>Total</span><span>${money(sub + ship)} <small>AUD</small></span></div>
+      <div class="summary-row"><span>Shipping</span><span id="sumShip">${ship ? money(ship) : "Free"}</span></div>
+      ${ship && sub < ZAREL.freeShipOver ? `<p class="co-hint" id="shipHint">Add ${money(ZAREL.freeShipOver - sub)} more for free express shipping.</p>` : ""}
+      <div class="summary-row total"><span>Total</span><span id="sumTotal">${money(sub + ship)} <small>AUD</small></span></div>
       ${member ? `<p class="co-hint">Your 10% members' welcome offer is applied to this first order.</p>` : `<p class="co-hint"><a href="account.html">Sign in or join free</a> — members save ${money(nmExtra())} on every item, plus 10% off their first order.</p>`}
     </aside>`;
   }
@@ -55,7 +62,8 @@
         ${acct ? `<label class="tog small"><input type="checkbox" name="saveAddr" ${addrs.length ? "" : "checked"}><span>Save this address to my account</span></label>` : ""}
       </div>
       <div class="co-step"><h3><span>3</span>Delivery</h3>
-        <label class="co-ship"><input type="radio" checked><span><b>Express shipping</b><small>With Australia Post, tracked across Australia. You will be notified by email how your parcel will be delivered.</small></span><b id="shipPrice"></b></label>
+        <label class="co-ship"><input type="radio" name="shipMethod" value="standard"><span><b>Standard shipping</b><small>With Australia Post, tracked across Australia. Estimated 5–10 business days.</small></span><b class="shipTag">${sub >= ZAREL.freeShipOver ? "Free" : money(SHIP_STANDARD)}</b></label>
+        <label class="co-ship"><input type="radio" name="shipMethod" value="express" checked><span><b>Express shipping</b><small>With Australia Post, tracked across Australia. Estimated 1–3 business days.</small></span><b class="shipTag">${sub >= ZAREL.freeShipOver ? "Free" : money(SHIP_EXPRESS)}</b></label>
       </div>
       <div class="co-step"><h3><span>4</span>Payment</h3>
         <p class="co-pay-note">You'll pay on Stripe's secure payment page. Card details never touch our website.</p>
@@ -66,8 +74,13 @@
       </div>
     </form>${summary(cart, !!(acct && acct.memberOffer))}`;
     const sub = cart.reduce((n, i) => n + payFor(i.price) * i.qty, 0);
-    document.getElementById("shipPrice").textContent = sub >= ZAREL.freeShipOver ? "Free" : money(SHIP_FEE);
     const f = document.getElementById("coForm");
+    const updateShipUI = () => {
+      const ship = shipFee(sub);
+      const ss = document.getElementById("sumShip"); if (ss) ss.textContent = ship ? money(ship) : "Free";
+      const st = document.getElementById("sumTotal"); if (st) st.innerHTML = `${money(sub + ship)} <small>AUD</small>`;
+    };
+    f.querySelectorAll('input[name="shipMethod"]').forEach((r) => r.addEventListener("change", () => { chosenShip = f.shipMethod.value; updateShipUI(); }));
     const lg = document.getElementById("coLogin");
     if (lg) lg.onclick = () => { const b = document.getElementById("acctBtn"); if (b) { window.scrollTo({ top: 0, behavior: "smooth" }); b.click(); } };
     const sel = document.getElementById("coSaved");
@@ -83,7 +96,8 @@
         if (acct && d.saveAddr) zAuth.api("POST", { action: "address-save", address: { name: d.name, line1: d.line1, line2: d.line2, city: d.city, state: d.state, postcode: d.postcode, phone: d.phone } }).catch(() => {});
         const r = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
           items: getCart().map((i) => ({ id: i.id, colour: i.colour, size: i.size, qty: i.qty })),
-          customer: { email: d.email, name: d.name, phone: d.phone }, address: { line1: d.line1, line2: d.line2, city: d.city, state: d.state, postcode: d.postcode } }) });
+          customer: { email: d.email, name: d.name, phone: d.phone }, address: { line1: d.line1, line2: d.line2, city: d.city, state: d.state, postcode: d.postcode },
+          shipMethod: f.shipMethod.value }) });
         const j = await r.json().catch(() => ({}));
         if (r.ok && j.url) { location.href = j.url; return; }
         throw new Error(j.error || "unavailable");

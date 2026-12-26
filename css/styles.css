@@ -851,9 +851,11 @@ h1 em, h2 em { font-style: italic; color: var(--accent-deep); }
 .co-signed { font-size: .92rem; margin-bottom: 14px; }
 .co-hint { font-size: .8rem; color: var(--muted); margin-top: 8px; }
 .co-hint a { text-decoration: underline; }
-.co-ship { display: flex; gap: 14px; align-items: center; border: 1.5px solid var(--accent); padding: 14px 16px; background: #fff8f3; }
-.co-ship input { accent-color: var(--accent); width: 18px; height: 18px; }
+.co-ship { display: flex; gap: 14px; align-items: center; border: 1.5px solid var(--line); padding: 14px 16px; background: #fff; cursor: pointer; transition: all var(--tr); margin-bottom: 8px; }
+.co-ship:has(input:checked) { border-color: var(--accent); background: #fff8f3; }
+.co-ship input { accent-color: var(--accent); width: 18px; height: 18px; cursor: pointer; }
 .co-ship span { flex: 1; display: grid; } .co-ship small { color: var(--muted); font-size: .82rem; }
+.co-ship .shipTag { white-space: nowrap; }
 .co-pay-note { font-size: .92rem; margin-bottom: 12px; }
 .co-pay-icons { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
 .co-pay-icons .pay-chip { background: var(--bg-2); border: 1px solid var(--line); }
