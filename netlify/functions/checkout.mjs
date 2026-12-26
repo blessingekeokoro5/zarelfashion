@@ -10,11 +10,16 @@ import { hasPaidOrder, MEMBER_FIRST_ORDER_RATE, saveOrder, refreshOrder, newOrde
 import { sendMail, layout, esc, CARE_EMAIL, mailReady } from "../lib/mail.mjs";
 
 const { PRODUCTS, ZAREL } = catalog;
-const SHIP_STANDARD = 8;
 const SHIP_EXPRESS = 12;
 const STATES = ["ACT", "NSW", "NT", "QLD", "SA", "TAS", "VIC", "WA"];
 const clean = (s, n) => String(s ?? "").trim().slice(0, n);
 const json = (d, status = 200) => Response.json(d, { status, headers: { "cache-control": "no-store" } });
+
+const TYPE_WEIGHT = { "Small Bags": 0.4, "Medium Bags": 0.6, "Large Bags": 0.9, "Mini Dresses": 0.3, "Midi Dresses": 0.5, "Maxi Dresses": 0.7, "Gowns": 1.0, "Denim Dresses": 0.6, "Bob Wigs": 0.25, "Braided Wigs": 0.35, "Cornrow Wigs": 0.35, "Curly & Wavy Wigs": 0.35, "Locs Wigs": 0.35, "Twist Wigs": 0.3 };
+const CAT_WEIGHT = { "Bags": 0.5, "Dresses": 0.5, "Bubu Gowns": 0.8, "Hair & Wigs": 0.3 };
+const ZONE_RATES = { NSW: { base: 7.50, perKg: 1.50 }, ACT: { base: 7.50, perKg: 1.50 }, VIC: { base: 7.50, perKg: 1.50 }, QLD: { base: 8.50, perKg: 2.00 }, SA: { base: 8.50, perKg: 2.00 }, TAS: { base: 9.50, perKg: 2.00 }, WA: { base: 10.50, perKg: 2.50 }, NT: { base: 11.50, perKg: 3.00 } };
+function productWeight(p) { if (p.weight) return parseFloat(p.weight) || 0.4; return TYPE_WEIGHT[p.type] || CAT_WEIGHT[p.cat] || 0.4; }
+function standardFee(state, weight) { const z = ZONE_RATES[state] || ZONE_RATES.NSW; return Math.round((z.base + z.perKg * weight) * 100) / 100; }
 
 export default async (req) => {
   const key = Netlify.env.get("STRIPE_SECRET_KEY");
@@ -84,8 +89,8 @@ export default async (req) => {
   const fullSubtotal = lines.reduce((n, l) => n + (l.fullPrice || l.price) * l.qty, 0);
   const subtotal = lines.reduce((n, l) => n + l.price * l.qty, 0);
   const shipMethod = clean(b.shipMethod, 10) === "standard" ? "standard" : "express";
-  const shipRate = shipMethod === "standard" ? SHIP_STANDARD : SHIP_EXPRESS;
-  const shipping = subtotal >= ((ZAREL && ZAREL.freeShipOver) || 2500) ? 0 : shipRate;
+  const totalWeight = lines.reduce((kg, l) => { const p = PRODUCTS.find((x) => x.id === l.id); return kg + (p ? productWeight(p) : 0.4) * l.qty; }, 0);
+  const shipping = subtotal >= ((ZAREL && ZAREL.freeShipOver) || 2500) ? 0 : shipMethod === "standard" ? standardFee(address.state, totalWeight) : SHIP_EXPRESS;
   const orderNo = await newOrderNo(s);
   const origin = url.origin;
 
