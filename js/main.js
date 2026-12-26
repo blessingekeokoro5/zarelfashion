@@ -962,7 +962,7 @@ function renderCartPage() {
     </div>`;
   }).join("");
   const sub = cartTotal();
-  const ship = sub >= ZAREL.freeShipOver || sub === 0 ? 0 : 12;
+  const ship = sub >= ZAREL.freeShipOver || sub === 0 ? 0 : 59;
   summary.innerHTML = shipProgress(sub) + `
     <div class="summary">
       <div class="summary-row"><span>Subtotal</span><span>${money(sub)}</span></div>

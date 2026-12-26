@@ -1,6 +1,6 @@
 /* Shipping estimate for made-to-order and gift requests (shop products show shipping at checkout) */
 (function () {
-  var FEE = 12; // keep in step with SHIP_FEE in netlify/functions/checkout.mjs
+  var FEE = 59; // standard shipping; express is $79
   var free = (window.ZAREL && ZAREL.freeShipOver) || (typeof ZAREL !== "undefined" && ZAREL.freeShipOver) || 2500;
   document.querySelectorAll("[data-ship-calc]").forEach(function (box, n) {
     var kind = box.dataset.shipCalc;
