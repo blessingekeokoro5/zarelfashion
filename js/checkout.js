@@ -5,49 +5,9 @@
   const app = document.getElementById("coApp");
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const STATES = ["ACT", "NSW", "NT", "QLD", "SA", "TAS", "VIC", "WA"];
+  const SHIP_STANDARD = 59;
   const SHIP_EXPRESS = 79;
   let chosenShip = "express";
-
-  /* ---- Estimated weight per product type (kg) ---- */
-  const TYPE_WEIGHT = {
-    "Small Bags": 0.4, "Medium Bags": 0.6, "Large Bags": 0.9,
-    "Mini Dresses": 0.3, "Midi Dresses": 0.5, "Maxi Dresses": 0.7,
-    "Gowns": 1.0, "Denim Dresses": 0.6,
-    "Bob Wigs": 0.25, "Braided Wigs": 0.35, "Cornrow Wigs": 0.35,
-    "Curly & Wavy Wigs": 0.35, "Locs Wigs": 0.35, "Twist Wigs": 0.3
-  };
-  const CAT_WEIGHT = { "Bags": 0.5, "Dresses": 0.5, "Bubu Gowns": 0.8, "Hair & Wigs": 0.3 };
-  const DEFAULT_WEIGHT = 0.4;
-
-  function itemWeight(item) {
-    const p = findProduct(item.id);
-    if (!p) return DEFAULT_WEIGHT;
-    if (p.weight) return parseFloat(p.weight) || DEFAULT_WEIGHT;
-    return TYPE_WEIGHT[p.type] || CAT_WEIGHT[p.cat] || DEFAULT_WEIGHT;
-  }
-
-  function cartWeight(cart) {
-    return cart.reduce((kg, i) => kg + itemWeight(i) * i.qty, 0);
-  }
-
-  /* ---- State-based standard shipping zones (Australia Post style) ---- */
-  const ZONE_RATES = {
-    NSW: { base: 7.50, perKg: 1.50 },
-    ACT: { base: 7.50, perKg: 1.50 },
-    VIC: { base: 7.50, perKg: 1.50 },
-    QLD: { base: 8.50, perKg: 2.00 },
-    SA:  { base: 8.50, perKg: 2.00 },
-    TAS: { base: 9.50, perKg: 2.00 },
-    WA:  { base: 10.50, perKg: 2.50 },
-    NT:  { base: 11.50, perKg: 3.00 }
-  };
-
-  function standardFee(state, weight) {
-    const z = ZONE_RATES[state] || ZONE_RATES.NSW;
-    return Math.round((z.base + z.perKg * weight) * 100) / 100;
-  }
-
-  const SHIP_STANDARD = 59;
 
   function shipFee(sub) {
     if (sub >= ZAREL.freeShipOver) return 0;
@@ -98,7 +58,7 @@
         <div class="field"><label>Apartment, unit, etc. (optional)</label><input name="line2" autocomplete="address-line2" value="${esc(a0.line2 || "")}"></div>
         <div class="addr-row">
           <div class="field"><label>Suburb</label><input name="city" required autocomplete="address-level2" value="${esc(a0.city || "")}"></div>
-          <div class="field"><label>State</label><select name="state" required autocomplete="address-level1">${STATES.map((s) => `<option ${initState === s ? "selected" : ""}>${s}</option>`).join("")}</select></div>
+          <div class="field"><label>State</label><select name="state" required autocomplete="address-level1">${STATES.map((s) => `<option ${a0.state === s ? "selected" : ""}>${s}</option>`).join("")}</select></div>
           <div class="field"><label>Postcode</label><input name="postcode" required inputmode="numeric" maxlength="4" autocomplete="postal-code" value="${esc(a0.postcode || "")}"></div>
         </div>
         <p class="co-hint">Country: Australia</p>
