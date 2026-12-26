@@ -88,7 +88,7 @@ export default async (req) => {
   if (memberOffer) for (const l of lines) { l.fullPrice = l.price; l.price = Math.round(l.price * (1 - MEMBER_FIRST_ORDER_RATE) * 100) / 100; }
   const fullSubtotal = lines.reduce((n, l) => n + (l.fullPrice || l.price) * l.qty, 0);
   const subtotal = lines.reduce((n, l) => n + l.price * l.qty, 0);
-  const shipMethod = clean(b.shipMethod, 10) === "standard" ? "standard" : "express";
+  const shipMethod = clean(body.shipMethod, 10) === "standard" ? "standard" : "express";
   const SHIP_STANDARD = 59;
   const shipping = subtotal >= ((ZAREL && ZAREL.freeShipOver) || 2500) ? 0 : shipMethod === "standard" ? SHIP_STANDARD : SHIP_EXPRESS;
   const orderNo = await newOrderNo(s);
