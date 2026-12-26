@@ -1,6 +1,6 @@
-// Shared helpers for customer accounts (email-code sign-in) — used by auth.mjs and checkout.mjs
+// Shared helpers for customer accounts — used by auth.mjs and checkout.mjs
 import { getStore } from "@netlify/blobs";
-import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 
 export const store = () => getStore({ name: "accounts", consistency: "strong" });
 export const emailKey = (email) => createHash("sha256").update(String(email).trim().toLowerCase()).digest("hex").slice(0, 32);
@@ -37,3 +37,13 @@ export async function sessionFrom(req, s = store()) {
 }
 export const hashCode = async (code, ek, s) => mac(`otp:${ek}:${code}`, await secret(s));
 export { same };
+
+export function hashPassword(pw) {
+  const salt = randomBytes(16).toString("hex");
+  const hash = scryptSync(String(pw), salt, 32).toString("hex");
+  return { salt, hash };
+}
+export function verifyPassword(pw, salt, hash) {
+  const h = scryptSync(String(pw), salt, 32).toString("hex");
+  return h.length === hash.length && timingSafeEqual(Buffer.from(h), Buffer.from(hash));
+}

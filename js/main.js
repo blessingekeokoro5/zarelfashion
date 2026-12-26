@@ -1187,10 +1187,11 @@ const ACCT_ICONS = {
   notify: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.5 10v4h3l7 4.5V5.5l-7 4.5z"/><path d="M6.5 14l1.2 5h2.3l-.9-4M17 9a4 4 0 0 1 0 6"/></svg>',
   bell: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg>',
   info: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="7.5" r="3.5"/><rect x="5" y="14" width="14" height="6.5" rx="3.25"/></svg>',
-  address: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>'
+  address: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1.5" fill="currentColor"/></svg>'
 };
 const ACCT_LINKS = [["account", "Account", "account"], ["orders", "My orders", "orders"], ["gift", "Gift Cards", "gift-cards"], ["credit", "Store Credit", "store-credit"],
-  ["notify", "Notify Me List", "notify"], ["bell", "Notifications", "notifications"], ["info", "My Info", "info"], ["address", "Addresses", "addresses"]];
+  ["notify", "Notify Me List", "notify"], ["bell", "Notifications", "notifications"], ["info", "My Info", "info"], ["address", "Addresses", "addresses"], ["lock", "Security", "security"]];
 const zAuth = {
   account: undefined,
   async api(method, body, q) {
@@ -1210,60 +1211,133 @@ const zAuth = {
 };
 function zAuthError(e) {
   const m = { invalid_email: "Please enter a valid email address.", mail_not_configured: "Sign in is opening soon. Please check back shortly.", mail_failed: "We couldn't send your code. Please try again.",
-    wrong_code: "That code isn't right. Please check and try again.", code_expired: "That code has expired. Please request a new one." };
+    wrong_code: "That code isn't right. Please check and try again.", code_expired: "That code has expired. Please request a new one.",
+    weak_password: "Password must be at least 8 characters.", wrong_password: "Incorrect password. Please try again.", account_exists: "An account with this email already exists. Please log in.",
+    no_account: "No account found with this email.", no_password: "This account was created without a password. Please use \"Forgot password\" to set one.", name_required: "Please enter your name.",
+    passkey_not_found: "Passkey not recognised. Please try another method.", challenge_expired: "Security challenge expired. Please try again." };
   return m[e && e.message] || (e && e.status === 404 ? "Sign in is opening soon. Please check back shortly." : "Something went wrong. Please try again.");
 }
 /* Renders the log in / sign up box into `el`. onDone(account) runs after a successful sign-in. */
 function zLoginForm(el, onDone, opts) {
   opts = opts || {};
-  let email = "";
-  const step1 = () => {
+  let email = "", name = "";
+  const esc = (s) => String(s ?? "").replace(/[<>&"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]);
+  const done = (j) => { zAuth.account = j.account; zSetAcctLabel((j.account.name || j.account.email).split(/[ @]/)[0]); onDone && onDone(j.account); if (qs("#cartItems") || qs("#coForm")) location.reload(); };
+  const passkeyOk = () => window.PublicKeyCredential && typeof window.PublicKeyCredential === "function";
+
+  /* ---- Log in view ---- */
+  const showLogin = () => {
     el.innerHTML = `<form class="lg-form" novalidate>
-      <h4 class="lg-title">Log in / Sign up</h4>
-      <p class="lg-sub">Enter your email and we'll send you a code to continue</p>
-      <input class="lg-input" type="email" name="email" placeholder="Email Address" autocomplete="email" value="${email.replace(/"/g, "")}" required>
-      <button class="lg-btn" type="submit" disabled>Continue</button>
+      <h4 class="lg-title">Log in</h4>
+      <p class="lg-sub">Enter your email and password</p>
+      <input class="lg-input" type="email" name="email" placeholder="Email address" autocomplete="email" value="${esc(email)}" required>
+      <input class="lg-input" type="password" name="password" placeholder="Password" autocomplete="current-password" required>
+      <button class="lg-btn" type="submit">Log in</button>
       <p class="lg-msg" hidden></p>
-      <p class="lg-fine">By selecting Continue you agree to our <a href="policies.html#privacy">Privacy Policy</a> and <a href="policies.html#terms">Terms &amp; Conditions</a></p>
+      ${passkeyOk() ? `<button type="button" class="lg-link lg-passkey-btn" data-a="passkey-login">🔑 Sign in with passkey</button>` : ""}
+      <p class="lg-fine"><button type="button" class="lg-link" data-a="forgot">Forgot password?</button></p>
+      <p class="lg-fine">Don't have an account? <button type="button" class="lg-link" data-a="register"><b>Create account</b></button></p>
     </form>`;
-    const f = el.querySelector("form"), inp = f.email, btn = f.querySelector("button"), msg = f.querySelector(".lg-msg");
-    const okEmail = () => /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(inp.value.trim());
-    inp.addEventListener("input", () => { btn.disabled = !okEmail(); });
-    btn.disabled = !okEmail();
-    if (opts.focus) setTimeout(() => inp.focus(), 50);
+    const f = el.querySelector("form"), btn = f.querySelector("button[type=submit]"), msg = f.querySelector(".lg-msg");
+    if (opts.focus) setTimeout(() => f.email.focus(), 50);
+    f.querySelector('[data-a="register"]').onclick = showRegister;
+    f.querySelector('[data-a="forgot"]').onclick = showForgot;
+    if (f.querySelector('[data-a="passkey-login"]')) f.querySelector('[data-a="passkey-login"]').onclick = passkeyLogin;
     f.onsubmit = async (e) => {
-      e.preventDefault(); if (!okEmail()) return;
-      email = inp.value.trim(); btn.disabled = true; btn.textContent = "Sending code…"; msg.hidden = true;
-      try { const j = await zAuth.api("POST", { action: "send-code", email }); step2(j.isNew); }
-      catch (err) { msg.textContent = zAuthError(err); msg.hidden = false; btn.disabled = false; btn.textContent = "Continue"; }
+      e.preventDefault(); btn.disabled = true; msg.hidden = true; btn.textContent = "Signing in…";
+      email = f.email.value.trim();
+      try { done(await zAuth.api("POST", { action: "login", email, password: f.password.value })); }
+      catch (err) { msg.textContent = zAuthError(err); msg.hidden = false; btn.disabled = false; btn.textContent = "Log in"; }
     };
   };
-  const step2 = (isNew) => {
+
+  /* ---- Create account view ---- */
+  const showRegister = () => {
     el.innerHTML = `<form class="lg-form" novalidate>
-      <h4 class="lg-title">${isNew ? "Create your account" : "Welcome back"}</h4>
-      <p class="lg-sub">Enter the 6-digit code we sent to <b>${email.replace(/[<>&"]/g, "")}</b></p>
-      ${isNew ? `<input class="lg-input" name="name" placeholder="Your name (optional)" autocomplete="name">` : ""}
-      <input class="lg-input lg-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" required>
-      <button class="lg-btn" type="submit" disabled>${isNew ? "Create account" : "Log in"}</button>
+      <h4 class="lg-title">Create account</h4>
+      <p class="lg-sub">Join Zarel Fashion for member pricing and order tracking</p>
+      <input class="lg-input" type="text" name="name" placeholder="Full name" autocomplete="name" value="${esc(name)}" required>
+      <input class="lg-input" type="email" name="email" placeholder="Email address" autocomplete="email" value="${esc(email)}" required>
+      <input class="lg-input" type="password" name="password" placeholder="Password (min. 8 characters)" autocomplete="new-password" minlength="8" required>
+      <input class="lg-input" type="password" name="password2" placeholder="Confirm password" autocomplete="new-password" minlength="8" required>
+      <button class="lg-btn" type="submit">Create account</button>
       <p class="lg-msg" hidden></p>
-      <p class="lg-fine"><button type="button" class="lg-link" data-a="back">Use a different email</button> · <button type="button" class="lg-link" data-a="resend">Resend code</button></p>
+      <p class="lg-fine">By creating an account you agree to our <a href="policies.html#privacy">Privacy Policy</a> and <a href="policies.html#terms">Terms &amp; Conditions</a></p>
+      <p class="lg-fine">Already have an account? <button type="button" class="lg-link" data-a="login"><b>Log in</b></button></p>
+    </form>`;
+    const f = el.querySelector("form"), btn = f.querySelector("button[type=submit]"), msg = f.querySelector(".lg-msg");
+    if (opts.focus) setTimeout(() => f.name.focus(), 50);
+    f.querySelector('[data-a="login"]').onclick = showLogin;
+    f.onsubmit = async (e) => {
+      e.preventDefault(); msg.hidden = true;
+      name = f.name.value.trim(); email = f.email.value.trim();
+      if (f.password.value !== f.password2.value) { msg.textContent = "Passwords don't match."; msg.hidden = false; return; }
+      btn.disabled = true; btn.textContent = "Creating account…";
+      try { done(await zAuth.api("POST", { action: "register", name, email, password: f.password.value })); }
+      catch (err) { msg.textContent = zAuthError(err); msg.hidden = false; btn.disabled = false; btn.textContent = "Create account"; }
+    };
+  };
+
+  /* ---- Forgot password view ---- */
+  const showForgot = () => {
+    el.innerHTML = `<form class="lg-form" novalidate>
+      <h4 class="lg-title">Reset password</h4>
+      <p class="lg-sub">We'll email you a 6-digit code to reset your password</p>
+      <input class="lg-input" type="email" name="email" placeholder="Email address" autocomplete="email" value="${esc(email)}" required>
+      <button class="lg-btn" type="submit">Send reset code</button>
+      <p class="lg-msg" hidden></p>
+      <p class="lg-fine"><button type="button" class="lg-link" data-a="login">← Back to log in</button></p>
+    </form>`;
+    const f = el.querySelector("form"), btn = f.querySelector("button[type=submit]"), msg = f.querySelector(".lg-msg");
+    if (opts.focus) setTimeout(() => f.email.focus(), 50);
+    f.querySelector('[data-a="login"]').onclick = showLogin;
+    f.onsubmit = async (e) => {
+      e.preventDefault(); btn.disabled = true; btn.textContent = "Sending…"; msg.hidden = true;
+      email = f.email.value.trim();
+      try { await zAuth.api("POST", { action: "reset-request", email }); showResetCode(); }
+      catch (err) { msg.textContent = zAuthError(err); msg.hidden = false; btn.disabled = false; btn.textContent = "Send reset code"; }
+    };
+  };
+  const showResetCode = () => {
+    el.innerHTML = `<form class="lg-form" novalidate>
+      <h4 class="lg-title">Check your email</h4>
+      <p class="lg-sub">Enter the 6-digit code we sent to <b>${esc(email)}</b></p>
+      <input class="lg-input lg-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" required>
+      <input class="lg-input" type="password" name="password" placeholder="New password (min. 8 characters)" autocomplete="new-password" minlength="8" required>
+      <input class="lg-input" type="password" name="password2" placeholder="Confirm new password" autocomplete="new-password" minlength="8" required>
+      <button class="lg-btn" type="submit" disabled>Reset password</button>
+      <p class="lg-msg" hidden></p>
+      <p class="lg-fine"><button type="button" class="lg-link" data-a="resend">Resend code</button> · <button type="button" class="lg-link" data-a="login">← Back to log in</button></p>
     </form>`;
     const f = el.querySelector("form"), btn = f.querySelector("button[type=submit]"), msg = f.querySelector(".lg-msg");
     f.code.addEventListener("input", () => { f.code.value = f.code.value.replace(/\D/g, ""); btn.disabled = f.code.value.length !== 6; });
     setTimeout(() => f.code.focus(), 50);
-    f.querySelector('[data-a="back"]').onclick = step1;
-    f.querySelector('[data-a="resend"]').onclick = async () => { try { await zAuth.api("POST", { action: "send-code", email }); msg.textContent = "A new code is on its way."; msg.className = "lg-msg ok"; msg.hidden = false; } catch (err) { msg.textContent = zAuthError(err); msg.className = "lg-msg"; msg.hidden = false; } };
+    f.querySelector('[data-a="login"]').onclick = showLogin;
+    f.querySelector('[data-a="resend"]').onclick = async () => { try { await zAuth.api("POST", { action: "reset-request", email }); msg.textContent = "A new code is on its way."; msg.className = "lg-msg ok"; msg.hidden = false; } catch (err) { msg.textContent = zAuthError(err); msg.className = "lg-msg"; msg.hidden = false; } };
     f.onsubmit = async (e) => {
-      e.preventDefault(); btn.disabled = true; msg.hidden = true;
-      try {
-        const j = await zAuth.api("POST", { action: "verify", email, code: f.code.value, name: f.name ? f.name.value : "" });
-        zAuth.account = j.account; zSetAcctLabel((j.account.name || j.account.email).split(/[ @]/)[0]);
-        onDone && onDone(j.account);
-        if (qs("#cartItems") || qs("#coForm")) location.reload(); /* prices change once signed in */
-      } catch (err) { msg.textContent = zAuthError(err); msg.className = "lg-msg"; msg.hidden = false; btn.disabled = false; }
+      e.preventDefault(); msg.hidden = true;
+      if (f.password.value !== f.password2.value) { msg.textContent = "Passwords don't match."; msg.hidden = false; return; }
+      btn.disabled = true; btn.textContent = "Resetting…";
+      try { done(await zAuth.api("POST", { action: "reset-confirm", email, code: f.code.value, password: f.password.value })); }
+      catch (err) { msg.textContent = zAuthError(err); msg.hidden = false; btn.disabled = false; btn.textContent = "Reset password"; }
     };
   };
-  step1();
+
+  /* ---- Passkey login ---- */
+  const passkeyLogin = async () => {
+    const msg = el.querySelector(".lg-msg"); if (msg) msg.hidden = true;
+    try {
+      const opts = await zAuth.api("POST", { action: "passkey-login-options" });
+      const pk = opts.publicKey; pk.challenge = Uint8Array.from(atob(pk.challenge.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+      const cred = await navigator.credentials.get({ publicKey: pk });
+      const j = await zAuth.api("POST", { action: "passkey-login-finish", tempId: opts.tempId, credential: { id: cred.id, rawId: btoa(String.fromCharCode(...new Uint8Array(cred.rawId))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, ""),
+        response: { authenticatorData: btoa(String.fromCharCode(...new Uint8Array(cred.response.authenticatorData))), clientDataJSON: btoa(String.fromCharCode(...new Uint8Array(cred.response.clientDataJSON))),
+          signature: btoa(String.fromCharCode(...new Uint8Array(cred.response.signature))) }, type: cred.type } });
+      done(j);
+    } catch (err) { if (msg) { msg.textContent = err.name === "NotAllowedError" ? "Passkey sign-in was cancelled." : zAuthError(err); msg.hidden = false; } }
+  };
+
+  showLogin();
 }
 function zAcctLinks() {
   return `<nav class="lg-links">${ACCT_LINKS.map(([ic, label, tab]) => `<a href="account.html#${tab}">${ACCT_ICONS[ic]}<span>${label}</span></a>`).join("")}</nav>`;
