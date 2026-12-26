@@ -955,7 +955,10 @@ h1 em, h2 em { font-style: italic; color: var(--accent-deep); }
 .trk-parcel { display: flex; align-items: center; justify-content: space-between; gap: 14px; border: 1px solid var(--accent); background: #fff8f3; padding: 16px 18px; }
 .trk-parcel div { display: grid; } .trk-parcel span { font-size: .86rem; color: var(--muted); }
 .ord-st.shipped, .ord-st.delivered { background: #edf7f1; border-color: #2e8b57; color: #2e8b57 !important; }
-.ord-st.processing { background: #fff4ec; border-color: var(--accent); color: var(--accent-deep) !important; }
+.ord-st.processing, .ord-st.submitted, .ord-st.inspecting { background: #fff4ec; border-color: var(--accent); color: var(--accent-deep) !important; }
+.ord-st.received { background: #eef6ff; border-color: #4a90d9; color: #4a90d9 !important; }
+.ord-st.approved, .ord-st.exchanged, .ord-st.credited, .ord-st.refunded { background: #edf7f1; border-color: #2e8b57; color: #2e8b57 !important; }
+.ord-st.rejected { background: #fef0ef; border-color: #c0392b; color: #c0392b !important; }
 @media (max-width: 600px) { .track-fields { grid-template-columns: 1fr; } .trk-steps { font-size: .75rem; } .trk-head { flex-direction: column; } }
 .track-form, .trk { margin-left: auto; margin-right: auto; }
 

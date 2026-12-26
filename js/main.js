@@ -285,6 +285,7 @@ function buildFooter() {
           </div>
           <div class="ft2-col"><h4><button type="button" class="ft2-toggle" aria-expanded="false">Customer Care</button></h4>
             <a href="track.html">Track Order</a>
+            <a href="returns.html">Track Return</a>
             <a href="policies.html#shipping">Shipping Info</a>
             <a href="customer-care.html#returns">Returns</a>
           </div>

@@ -4,6 +4,7 @@
 //   overview · tickets · ticket · ticket-update · ticket-reply · ticket-create · customer · templates · templates-save
 //   rewards · reward-update · reward-log · reward-gift · reward-gift-update (Engage. Get Noticed. Get Gifted.)
 //   inbox · inbox-update · inbox-reply · inbox-auto (customer emails, see email-in.mjs)
+//   returns · return-update (customer returns tracking)
 //   email · suggest · export · 2fa-status · 2fa-setup · 2fa-confirm · 2fa-off
 import { getStore } from "@netlify/blobs";
 import Anthropic from "@anthropic-ai/sdk";
@@ -13,6 +14,7 @@ import { store as accountsStore, emailKey } from "../lib/session.mjs";
 import { sendMail, layout, esc, CARE_EMAIL, mailReady } from "../lib/mail.mjs";
 import { inboxStore, allMail, autoOn } from "../lib/inbox.mjs";
 import { STATUS_LABEL } from "../lib/orders.mjs";
+import { RETURN_STATUSES } from "./returns.mjs";
 
 const json = (d, status = 200) => Response.json(d, { status, headers: { "cache-control": "no-store" } });
 const clean = (v, n) => String(v ?? "").trim().slice(0, n);
@@ -254,6 +256,38 @@ export default async (req, context) => {
         }
         r.updated = Date.now();
         await s.setJSON(k, r); return json({ subscriber: shown(r) });
+      }
+      case "returns": {
+        const s = accountsStore();
+        const { blobs } = await s.list({ prefix: "returns/" });
+        const rets = [];
+        for (const bl of blobs) { const r = await s.get(bl.key, { type: "json" }); if (r) rets.push(r); }
+        rets.sort((a, c) => (c.updated || c.created) - (a.updated || a.created));
+        return json({ returns: rets });
+      }
+      case "return-update": {
+        const s = accountsStore();
+        const code = clean(b.code, 60).toUpperCase();
+        const k = `returns/${code}`; const r = await s.get(k, { type: "json" });
+        if (!r) return json({ error: "not_found" }, 404);
+        if (b.status && RETURN_STATUSES[b.status]) {
+          r.status = b.status;
+          r.history = [...(r.history || []), { status: b.status, t: Date.now(), note: clean(b.note, 500) || "" }];
+        }
+        if (b.outcome !== undefined) r.outcome = clean(b.outcome, 500);
+        r.updated = Date.now();
+        await s.setJSON(k, r);
+        if (b.notify !== false && mailReady() && r.email && b.status && RETURN_STATUSES[b.status]) {
+          sendMail({ to: r.email, replyTo: CARE_EMAIL(),
+            subject: `Return ${r.returnCode} update: ${RETURN_STATUSES[r.status]}`,
+            html: layout("Return update", `<p style="font-size:14px;line-height:1.6">Your return <b>${esc(r.returnCode)}</b> for order <b>${esc(r.orderNo)}</b> has been updated.</p>
+              <p style="font-size:14px"><b>Status:</b> ${esc(RETURN_STATUSES[r.status])}</p>
+              ${r.outcome ? `<p style="font-size:14px"><b>Outcome:</b> ${esc(r.outcome)}</p>` : ""}
+              ${b.note ? `<p style="font-size:14px;color:#8f8a85">${esc(b.note)}</p>` : ""}
+              <p style="font-size:13px;margin-top:16px;color:#8f8a85">Track your return any time at zarelfashion.com/returns.html</p>`)
+          }).catch(() => {});
+        }
+        return json({ ret: r });
       }
       case "export": {
         const kind = b.kind;
