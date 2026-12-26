@@ -10,7 +10,7 @@ import { hasPaidOrder, MEMBER_FIRST_ORDER_RATE, saveOrder, refreshOrder, newOrde
 import { sendMail, layout, esc, CARE_EMAIL, mailReady } from "../lib/mail.mjs";
 
 const { PRODUCTS, ZAREL } = catalog;
-const SHIP_EXPRESS = 12;
+const SHIP_EXPRESS = 79;
 const STATES = ["ACT", "NSW", "NT", "QLD", "SA", "TAS", "VIC", "WA"];
 const clean = (s, n) => String(s ?? "").trim().slice(0, n);
 const json = (d, status = 200) => Response.json(d, { status, headers: { "cache-control": "no-store" } });
@@ -89,8 +89,8 @@ export default async (req) => {
   const fullSubtotal = lines.reduce((n, l) => n + (l.fullPrice || l.price) * l.qty, 0);
   const subtotal = lines.reduce((n, l) => n + l.price * l.qty, 0);
   const shipMethod = clean(b.shipMethod, 10) === "standard" ? "standard" : "express";
-  const totalWeight = lines.reduce((kg, l) => { const p = PRODUCTS.find((x) => x.id === l.id); return kg + (p ? productWeight(p) : 0.4) * l.qty; }, 0);
-  const shipping = subtotal >= ((ZAREL && ZAREL.freeShipOver) || 2500) ? 0 : shipMethod === "standard" ? standardFee(address.state, totalWeight) : SHIP_EXPRESS;
+  const SHIP_STANDARD = 59;
+  const shipping = subtotal >= ((ZAREL && ZAREL.freeShipOver) || 2500) ? 0 : shipMethod === "standard" ? SHIP_STANDARD : SHIP_EXPRESS;
   const orderNo = await newOrderNo(s);
   const origin = url.origin;
 

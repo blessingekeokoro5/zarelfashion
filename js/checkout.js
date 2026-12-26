@@ -5,7 +5,7 @@
   const app = document.getElementById("coApp");
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const STATES = ["ACT", "NSW", "NT", "QLD", "SA", "TAS", "VIC", "WA"];
-  const SHIP_EXPRESS = 12;
+  const SHIP_EXPRESS = 79;
   let chosenShip = "express";
 
   /* ---- Estimated weight per product type (kg) ---- */
@@ -47,16 +47,18 @@
     return Math.round((z.base + z.perKg * weight) * 100) / 100;
   }
 
-  function shipFee(sub, state, weight) {
+  const SHIP_STANDARD = 59;
+
+  function shipFee(sub) {
     if (sub >= ZAREL.freeShipOver) return 0;
-    return chosenShip === "standard" ? standardFee(state, weight) : SHIP_EXPRESS;
+    return chosenShip === "standard" ? SHIP_STANDARD : SHIP_EXPRESS;
   }
 
   function summary(cart, member) {
     const full = cart.reduce((n, i) => n + payFor(i.price) * i.qty, 0);
     const off = member ? Math.round(full * 10) / 100 : 0;
     const sub = full - off;
-    const ship = shipFee(sub, "NSW", cartWeight(cart));
+    const ship = shipFee(sub);
     const items = cart.map((i) => { const p = findProduct(i.id); const c = p && (p.colours || []).find((x) => x.name === i.colour);
       return `<div class="co-item"><div class="co-thumb">${p ? productMedia(p, c && c.hex) : ""}<span>${i.qty}</span></div>
         <div><b>${esc(i.name)}</b><small>${esc([i.colour, i.size].filter(Boolean).join(" · "))}</small></div><span>${money(payFor(i.price) * i.qty)}</span></div>`; }).join("");
@@ -78,10 +80,8 @@
     const addrs = (acct && acct.addresses) || [];
     const a0 = addrs[0] || {};
     const cancelled = new URLSearchParams(location.search).get("cancelled");
-    const weight = cartWeight(cart);
     const sub = cart.reduce((n, i) => n + payFor(i.price) * i.qty, 0);
-    const initState = a0.state || STATES[0];
-    const initStd = sub >= ZAREL.freeShipOver ? 0 : standardFee(initState, weight);
+    const initStd = sub >= ZAREL.freeShipOver ? 0 : SHIP_STANDARD;
     const initExp = sub >= ZAREL.freeShipOver ? 0 : SHIP_EXPRESS;
     app.innerHTML = `<form class="co-form" id="coForm" novalidate>
       ${cancelled ? `<p class="acct-msg">Payment was cancelled. Your bag is saved, so you can try again whenever you're ready.</p>` : ""}
@@ -105,9 +105,8 @@
         ${acct ? `<label class="tog small"><input type="checkbox" name="saveAddr" ${addrs.length ? "" : "checked"}><span>Save this address to my account</span></label>` : ""}
       </div>
       <div class="co-step"><h3><span>3</span>Delivery</h3>
-        <label class="co-ship"><input type="radio" name="shipMethod" value="standard"><span><b>Standard shipping</b><small>With Australia Post, tracked across Australia. Estimated 5–10 business days. Rate based on your location and parcel weight.</small></span><b class="shipTag" id="stdPrice">${initStd ? money(initStd) : "Free"}</b></label>
-        <label class="co-ship"><input type="radio" name="shipMethod" value="express" checked><span><b>Express shipping</b><small>With Australia Post, tracked across Australia. Estimated 1–3 business days.</small></span><b class="shipTag" id="expPrice">${initExp ? money(initExp) : "Free"}</b></label>
-        <p class="co-hint" id="weightNote">Estimated parcel weight: ${weight.toFixed(2)} kg</p>
+        <label class="co-ship"><input type="radio" name="shipMethod" value="standard"><span><b>Standard shipping</b><small>With Australia Post, tracked across Australia. Estimated 5–10 business days.</small></span><b class="shipTag">${initStd ? money(initStd) : "Free"}</b></label>
+        <label class="co-ship"><input type="radio" name="shipMethod" value="express" checked><span><b>Express shipping</b><small>With Australia Post, tracked across Australia. Estimated 1–3 business days.</small></span><b class="shipTag">${initExp ? money(initExp) : "Free"}</b></label>
       </div>
       <div class="co-step"><h3><span>4</span>Payment</h3>
         <p class="co-pay-note">You'll pay on Stripe's secure payment page. Card details never touch our website.</p>
@@ -120,18 +119,12 @@
     const f = document.getElementById("coForm");
 
     const updateShipUI = () => {
-      const state = f.state.value;
-      const std = sub >= ZAREL.freeShipOver ? 0 : standardFee(state, weight);
-      const exp = sub >= ZAREL.freeShipOver ? 0 : SHIP_EXPRESS;
-      const stdEl = document.getElementById("stdPrice"); if (stdEl) stdEl.textContent = std ? money(std) : "Free";
-      const expEl = document.getElementById("expPrice"); if (expEl) expEl.textContent = exp ? money(exp) : "Free";
-      const ship = shipFee(sub, state, weight);
+      const ship = shipFee(sub);
       const ss = document.getElementById("sumShip"); if (ss) ss.textContent = ship ? money(ship) : "Free";
       const st = document.getElementById("sumTotal"); if (st) st.innerHTML = `${money(sub + ship)} <small>AUD</small>`;
     };
 
     f.querySelectorAll('input[name="shipMethod"]').forEach((r) => r.addEventListener("change", () => { chosenShip = f.shipMethod.value; updateShipUI(); }));
-    f.state.addEventListener("change", updateShipUI);
 
     const lg = document.getElementById("coLogin");
     if (lg) lg.onclick = () => { const b = document.getElementById("acctBtn"); if (b) { window.scrollTo({ top: 0, behavior: "smooth" }); b.click(); } };
