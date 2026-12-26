@@ -1221,7 +1221,7 @@ function zAuthError(e) {
 function zLoginForm(el, onDone, opts) {
   opts = opts || {};
   let email = "", name = "";
-  const esc = (s) => String(s ?? "").replace(/[<>&"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]);
+  const esc = (s) => String(s ?? "").replace(/[<>&"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const done = (j) => { zAuth.account = j.account; zSetAcctLabel((j.account.name || j.account.email).split(/[ @]/)[0]); onDone && onDone(j.account); if (qs("#cartItems") || qs("#coForm")) location.reload(); };
   const passkeyOk = () => window.PublicKeyCredential && typeof window.PublicKeyCredential === "function";
 
