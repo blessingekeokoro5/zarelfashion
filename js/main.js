@@ -880,7 +880,7 @@ function renderProductPage() {
         <div class="acc">
           <details open><summary>The details</summary><p>${p.desc || ""}</p>${p.brand ? `<p class="muted">From the house of ${p.brand}${(BRANDS.find((b) => b.name === p.brand) || {}).region ? ", " + BRANDS.find((b) => b.name === p.brand).region : ""}.</p>` : ""}</details>
           <details><summary>Delivery</summary><p>We ship with Australia Post within Australia and DHL outside Australia. You will be notified by email how your parcel will be delivered.</p></details>
-          <details><summary>Shipping &amp; returns</summary><p>Free express shipping within Australia on orders over ${money(ZAREL.freeShipOver)}. Changed your mind? Return unworn pieces in original, untampered packaging within 30 days for an exchange or store credit. Return postage is paid by the customer. Faulty items are covered by Australian Consumer Law.</p></details>
+          <details><summary>Shipping &amp; returns</summary><p>Free express shipping within Australia on orders over ${money(ZAREL.freeShipOver)}. Changed your mind? Return unworn pieces in original, untampered packaging within 30 days for an exchange or store credit. Return postage is paid by the customer. Faulty items are covered by Australian Consumer Law.</p><p style="margin-top:8px"><a href="#" class="link-line" onclick="openReturnLabel();return false">↺ Download &amp; print return label</a></p></details>
           <details><summary>Need help with sizing?</summary><p>See our <a class="link-line" href="size-guide.html#${sizeGuideAnchor(p)}">size guide</a>, or chat with our team and we'll help you choose.</p></details>
         </div>
       </div>
@@ -1306,6 +1306,7 @@ async function renderOrderSuccess() {
     box.innerHTML = `<div class="ord" style="text-align:left;margin-top:22px"><div class="ord-head"><div><b>Order ${e(o.orderNo)}</b><span>${o.status === "paid" ? "Payment received" : "Payment processing"}</span></div><b>$${Number(o.total).toFixed(2)}</b></div>
       <div class="ord-items">${o.items.map((i) => `<div class="ord-it">${i.img ? `<img src="${e(i.img)}" alt="">` : ""}<div><b>${e(i.name)}</b><span>${e(i.opts || "")} · Qty ${i.qty}</span></div><span>$${(i.price * i.qty).toFixed(2)}</span></div>`).join("")}</div>
       <div class="ord-it" style="display:block"><span>Delivering to</span><br>${e(o.name)}, ${e(o.address.line1)}${o.address.line2 ? ", " + e(o.address.line2) : ""}, ${e(o.address.city)} ${e(o.address.state)} ${e(o.address.postcode)}</div></div>
+      ${o.returnCode ? `<div style="margin-top:18px;padding:14px 18px;border:2px dashed var(--accent-deep,#d1571a);border-radius:8px;background:#fef8f4;text-align:left"><p style="font-size:.88rem;font-weight:600;color:#d1571a;margin:0 0 4px">↺ Your Return Label Code</p><p style="font-size:.82rem;margin:0 0 8px;color:var(--body)">Save this code — it's unique to your order. You'll need it if you want to print a return label.</p><p style="font-family:monospace;font-size:1.05rem;letter-spacing:1px;font-weight:bold;margin:0">${e(o.returnCode)}</p></div>` : ""}
       <p class="muted" style="margin-top:14px">A confirmation has been sent to ${e(o.email)}. ${zAuth.account ? `You can track it any time in <a class="link-line" href="account.html#orders">My orders</a>.` : ""}</p>`;
   } catch (err) {}
 }
@@ -1344,3 +1345,67 @@ document.addEventListener("click", (e) => {
   const open = t.closest(".ft2-col").classList.toggle("open");
   t.setAttribute("aria-expanded", open);
 });
+
+/* ---------- Return label generator ---------- */
+function openReturnLabel() {
+  const overlay = document.createElement("div"); overlay.className = "zoom";
+  overlay.innerHTML = `
+    <div class="rl-dialog" role="dialog" aria-label="Return label">
+      <button class="zoom-x" aria-label="Close">×</button>
+      <h2 style="margin:0 0 6px;font-family:var(--sans);font-size:1.15rem">Download &amp; Print Return Label</h2>
+      <p class="muted" style="font-size:.82rem;margin:0 0 18px">Enter the return code from your order confirmation email. Each return label is unique to your order.</p>
+      <form id="rlForm" autocomplete="on">
+        <label class="field"><span>Return code</span><input name="returnCode" placeholder="e.g. RET-ZFH-11020XXXX-AB3D4Y" required></label>
+        <label class="field"><span>Order number</span><input name="order" placeholder="e.g. ZFH-11020XXXX" required></label>
+        <label class="field"><span>Your full name</span><input name="name" required></label>
+        <label class="field"><span>Your address</span><textarea name="address" rows="2" required></textarea></label>
+        <label class="field"><span>Item(s) being returned</span><input name="items" placeholder="e.g. Black bodycon dress (M)" required></label>
+        <label class="field"><span>Reason for return</span>
+          <select name="reason"><option>Changed my mind</option><option>Wrong size</option><option>Wrong colour</option><option>Item damaged / faulty</option><option>Received wrong item</option><option>Other</option></select></label>
+        <button class="btn btn--block" type="submit">Generate label</button>
+      </form>
+    </div>`;
+  document.body.appendChild(overlay); document.body.style.overflow = "hidden";
+  const closeRL = () => { overlay.remove(); document.body.style.overflow = ""; };
+  overlay.querySelector(".zoom-x").onclick = closeRL;
+  overlay.addEventListener("click", (e) => { if (e.target === overlay) closeRL(); });
+  document.addEventListener("keydown", function k(e) { if (e.key === "Escape") { closeRL(); document.removeEventListener("keydown", k); } });
+
+  qs("#rlForm").onsubmit = function (e) {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(this));
+    const today = new Date().toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" });
+    const esc = (s) => s.replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+    const w = window.open("", "_blank");
+    w.document.write(`<!DOCTYPE html><html><head><title>Return Label — ${ZAREL.name}</title>
+      <style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;padding:24px;max-width:600px;margin:auto}
+      .label{border:3px solid #000;padding:28px 24px;margin:20px 0}.label h1{font-size:1.3rem;margin-bottom:4px}
+      .label h3{font-size:.9rem;font-weight:600;margin:16px 0 4px;text-transform:uppercase;letter-spacing:.04em;color:#555}
+      .label p{font-size:.95rem;line-height:1.5}.row{display:flex;gap:24px;margin-top:14px}.row>div{flex:1}
+      .dashed{border-top:2px dashed #000;margin:22px 0;position:relative}
+      .dashed::after{content:"\\2702";position:absolute;top:-12px;left:-4px;font-size:1rem;background:#fff;padding:0 4px}
+      .ret-code{text-align:center;margin:16px 0 6px;padding:10px;border:2px solid #d1571a;background:#fef8f4;font-family:monospace;font-size:1.15rem;letter-spacing:2px;font-weight:bold}
+      .note{font-size:.78rem;color:#666;margin-top:14px;line-height:1.5}
+      @media print{.no-print{display:none!important}body{padding:0}}</style></head><body>
+      <h2 style="text-align:center;margin-bottom:4px">${esc(ZAREL.name)} — Return Label</h2>
+      <p style="text-align:center;font-size:.85rem;color:#666">Print this label, cut along the dashed line, and attach it to your parcel.</p>
+      <div class="dashed"></div>
+      <div class="label">
+        <h1>RETURN TO</h1>
+        <p><b>${esc(ZAREL.name)}</b><br>Returns Department<br>Australia</p>
+        <div class="ret-code">${esc(d.returnCode)}</div>
+        <div class="row">
+          <div><h3>From</h3><p>${esc(d.name)}<br>${esc(d.address).replace(/\n/g, "<br>")}</p></div>
+          <div><h3>Order #</h3><p>${esc(d.order)}</p><h3>Reason</h3><p>${esc(d.reason)}</p></div>
+        </div>
+        <h3>Item(s)</h3><p>${esc(d.items)}</p>
+        <h3>Date</h3><p>${today}</p>
+      </div>
+      <div class="dashed"></div>
+      <p class="note"><b>Instructions:</b> Pack your return in the original packaging with all tags attached. Attach this label securely to the outside of the parcel. Drop it off at your nearest Australia Post outlet. Return postage is paid by the customer. Keep your receipt as proof of postage. Contact <b>${esc(ZAREL.email)}</b> if you need help.</p>
+      <button class="no-print" onclick="window.print()" style="display:block;margin:20px auto;padding:12px 32px;font-size:1rem;cursor:pointer;background:#222;color:#fff;border:none;border-radius:4px">Print label</button>
+      </body></html>`);
+    w.document.close();
+    closeRL();
+  };
+}

@@ -17,7 +17,7 @@ const ZAREL = {
   nonMemberExtra: 25,
   /* Added to every product price (member and non-member) to cover card processing costs. Never shown as a separate fee. */
   priceUplift: 10,
-  socials: { instagram: "https://www.instagram.com/zarelfashion2026", tiktok: "https://www.tiktok.com/@shopzarelfashion", facebook: "https://www.facebook.com/share/1LEqezbqFo/" },  // ← paste your profile links here
+  socials: { instagram: "https://www.instagram.com/zarelfashion2026", tiktok: "https://www.tiktok.com/@shopzarelfashion", facebook: "https://www.facebook.com/share/1LEqezbqFo/" },
   formAccessKey: ""  // ← add your Web3Forms access key for contact/newsletter delivery
 };
 

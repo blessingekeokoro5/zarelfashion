@@ -4,6 +4,11 @@ import { randomInt } from "node:crypto";
 import { sendMail, layout, esc, CARE_EMAIL, mailReady } from "./mail.mjs";
 
 export const ORDER_PREFIX = "ZFH-11020";
+const RC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+export function newReturnCode(orderNo) {
+  let code = ""; for (let i = 0; i < 6; i++) code += RC[randomInt(0, RC.length)];
+  return `RET-${orderNo}-${code}`;
+}
 /** New unique order number: ZFH-11020 followed by 4 digits (e.g. ZFH-110204821). */
 export async function newOrderNo(s = store()) {
   for (let i = 0; i < 20; i++) {
@@ -48,7 +53,7 @@ export async function updateOrderStatus(orderNo, upd, s = store()) {
 }
 /** Shopper-safe view of an order (no full address or phone). */
 export function publicOrder(o) {
-  return { orderNo: o.orderNo, status: o.status, label: STATUS_LABEL[o.status] || o.status, created: o.created, paidAt: o.paidAt, shippedAt: o.shippedAt, deliveredAt: o.deliveredAt,
+  return { orderNo: o.orderNo, returnCode: o.returnCode || "", status: o.status, label: STATUS_LABEL[o.status] || o.status, created: o.created, paidAt: o.paidAt, shippedAt: o.shippedAt, deliveredAt: o.deliveredAt,
     items: o.items, subtotal: o.subtotal, shipping: o.shipping, total: o.total, city: o.address && `${o.address.city} ${o.address.state}`,
     tracking: o.tracking && o.tracking.number ? { carrier: o.tracking.carrier, number: o.tracking.number, url: trackUrl(o) } : null };
 }

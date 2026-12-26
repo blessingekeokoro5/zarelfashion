@@ -6,7 +6,7 @@
 // Prices always come from js/data.js on the server. Set STRIPE_SECRET_KEY in Netlify (scope: Functions).
 import catalog from "../../js/data.js";
 import { store, validEmail, sessionFrom, emailKey } from "../lib/session.mjs";
-import { hasPaidOrder, MEMBER_FIRST_ORDER_RATE, saveOrder, refreshOrder, newOrderNo } from "../lib/orders.mjs";
+import { hasPaidOrder, MEMBER_FIRST_ORDER_RATE, saveOrder, refreshOrder, newOrderNo, newReturnCode } from "../lib/orders.mjs";
 import { sendMail, layout, esc, CARE_EMAIL, mailReady } from "../lib/mail.mjs";
 
 const { PRODUCTS, ZAREL } = catalog;
@@ -36,7 +36,19 @@ export default async (req) => {
         <tr><td style="padding-top:10px;color:#8f8a85">Shipping</td><td style="text-align:right;padding-top:10px">${o.shipping ? "$" + o.shipping.toFixed(2) : "Free"}</td></tr>
         <tr><td style="font-weight:bold;padding-top:6px">Total</td><td style="text-align:right;font-weight:bold;padding-top:6px">$${o.total.toFixed(2)} AUD</td></tr></table>
         <p style="font-size:13px;margin-top:16px"><b>Delivering to</b><br>${esc(o.name)}<br>${addr}</p>`;
-      sendMail({ to: o.email, replyTo: CARE_EMAIL(), subject: `Your Zarel order ${o.orderNo} is confirmed`, html: layout("Thank you for your order", body + `<p style="font-size:13px;color:#8f8a85">We'll email you to let you know how your parcel will be delivered. Track it any time at ${url.origin}/track.html</p>`) }).catch(() => {});
+      const retCode = o.returnCode || "";
+      const retLabel = retCode ? `
+        <div style="margin-top:22px;padding:18px 20px;border:2px dashed #d1571a;border-radius:8px;background:#fef8f4">
+          <p style="font-size:13px;font-weight:bold;margin:0 0 6px;color:#d1571a">↺ Your Return Label</p>
+          <p style="font-size:12px;margin:0 0 10px;color:#4a4542">If you need to return any item, use this unique return code. It is linked to your order and cannot be reused.</p>
+          <table style="font-size:13px;border-collapse:collapse;width:100%">
+            <tr><td style="padding:4px 0;color:#8f8a85;width:110px">Return code</td><td style="font-weight:bold;letter-spacing:1px">${esc(retCode)}</td></tr>
+            <tr><td style="padding:4px 0;color:#8f8a85">Order</td><td>${esc(o.orderNo)}</td></tr>
+            <tr><td style="padding:4px 0;color:#8f8a85">Customer</td><td>${esc(o.name)}</td></tr>
+          </table>
+          <p style="font-size:12px;margin:12px 0 0;color:#4a4542">To print your return label: visit <a href="${url.origin}/customer-care.html#returns" style="color:#f07228">${url.origin}/customer-care.html</a>, click <b>"Download &amp; print return label"</b>, and enter your return code and order number.</p>
+        </div>` : "";
+      sendMail({ to: o.email, replyTo: CARE_EMAIL(), subject: `Your Zarel order ${o.orderNo} is confirmed`, html: layout("Thank you for your order", body + retLabel + `<p style="font-size:13px;color:#8f8a85;margin-top:16px">We'll email you to let you know how your parcel will be delivered. Track it any time at ${url.origin}/track.html</p>`) }).catch(() => {});
       sendMail({ to: CARE_EMAIL(), replyTo: o.email, subject: `New order ${o.orderNo} — $${o.total.toFixed(2)} — ${o.name}`, html: layout(`New order ${o.orderNo}`, body + `<p style="font-size:13px">Customer: ${esc(o.email)}${o.phone ? " · " + esc(o.phone) : ""}</p>`) }).catch(() => {});
     }
     return json({ order: o });
@@ -125,7 +137,8 @@ export default async (req) => {
       r = await create(f); sess = await r.json();
     }
     if (!r.ok || !sess.url) { console.error("Stripe error", sess && sess.error && sess.error.message); return json({ error: "stripe_error" }, 502); }
-    await saveOrder({ key: `${Date.now().toString(36)}-${sess.id.slice(-10)}`, sessionId: sess.id, orderNo, status: "pending", created: Date.now(),
+    const returnCode = newReturnCode(orderNo);
+    await saveOrder({ key: `${Date.now().toString(36)}-${sess.id.slice(-10)}`, sessionId: sess.id, orderNo, returnCode, status: "pending", created: Date.now(),
       email: customer.email, name: customer.name, phone: customer.phone, address, items: lines, subtotal, shipping, total: subtotal + shipping,
       signedIn: !!ek, memberOffer, discount: Math.round((fullSubtotal - subtotal) * 100) / 100 }, s);
     return json({ url: sess.url, orderNo });
